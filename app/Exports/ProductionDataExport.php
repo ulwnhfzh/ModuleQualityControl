@@ -5,6 +5,7 @@ namespace App\Exports;
 use App\Models\ProductionData;
 use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\FromQuery;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithTitle;
@@ -14,11 +15,22 @@ use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Conditional;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class ProductionDataExport implements FromQuery, WithHeadings, WithMapping, WithTitle, WithColumnWidths, WithStyles, WithEvents
+class ProductionDataExport implements FromQuery, WithHeadings, WithMapping, WithTitle, WithColumnWidths, WithStyles, WithEvents, WithCustomStartCell
 {
+    // Status bulan terakhir yang dianggap "belum verifikasi" (warna kuning)
+    private const PENDING_STATUSES = ['NO VERIFICATION', 'NO VERIF. & CAL.', 'NO CALIBRATION & VERIFICATION'];
+
+    // Baris judul (1), header grup (2), header kolom (3), data mulai baris 4
+    private const HEADER_ROW = 3;
+    private const FIRST_DATA_ROW = 4;
+    private const HEADER_GREEN = 'FF008000';
+    private const LEGEND_FILE = 'images/legenda-status-export.png';
+
     private string $division;
     private ?string $category;
     private ?int $year;
@@ -38,6 +50,12 @@ class ProductionDataExport implements FromQuery, WithHeadings, WithMapping, With
             return 'Data All Produksi';
         }
         return $this->division;
+    }
+
+    // Header kolom ditulis mulai baris 3, sehingga ada ruang untuk judul dan header grup di atasnya
+    public function startCell(): string
+    {
+        return 'A' . self::HEADER_ROW;
     }
 
     public function query(): Builder
@@ -65,9 +83,9 @@ class ProductionDataExport implements FromQuery, WithHeadings, WithMapping, With
         $headers[] = 'CATEGORY';
         array_push($headers,
             'TOOL NAME', 'TYPE', 'SIZE', 'NUMBER SERI', 'NUMBER REG',
-            'PART NAME', 'PART NUMBER', 
+            'PART NAME', 'PART NUMBER',
             'JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN',
-            'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC', 
+            'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
             'NOTE'
         );
 
@@ -77,31 +95,31 @@ class ProductionDataExport implements FromQuery, WithHeadings, WithMapping, With
     public function map($row): array
     {
         $no = ++$this->rowNumber;
-        
+
         $data = [$no];
         if ($this->division === 'ALL') {
             $data[] = $row->division;
         }
         $data[] = $row->category;
         array_push($data,
-            $row->tool_name, 
-            $row->type, 
+            $row->tool_name,
+            $row->type,
             $row->size,
-            $row->number_seri, 
-            $row->number_reg, 
-            $row->part_name, 
+            $row->number_seri,
+            $row->number_reg,
+            $row->part_name,
             $row->part_number,
-            $row->jan, 
-            $row->feb, 
-            $row->mar, 
-            $row->apr, 
-            $row->may, 
+            $row->jan,
+            $row->feb,
+            $row->mar,
+            $row->apr,
+            $row->may,
             $row->jun,
-            $row->jul, 
-            $row->aug, 
-            $row->sep, 
-            $row->oct, 
-            $row->nov, 
+            $row->jul,
+            $row->aug,
+            $row->sep,
+            $row->oct,
+            $row->nov,
             $row->dec,
             $row->note
         );
@@ -132,16 +150,8 @@ class ProductionDataExport implements FromQuery, WithHeadings, WithMapping, With
 
     public function styles(Worksheet $sheet): array
     {
-        $lastColumn = Coordinate::stringFromColumnIndex(count($this->headings()));
-
-        return [
-            1 => [
-                'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF'], 'size' => 10],
-                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1E3A5F']],
-                'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
-                'borders' => ['allBorders' => ['borderStyle' => 'thin', 'color' => ['rgb' => 'CBD5E1']]],
-            ],
-        ];
+        // Semua styling header dilakukan di registerEvents()
+        return [];
     }
 
     public function registerEvents(): array
@@ -149,17 +159,145 @@ class ProductionDataExport implements FromQuery, WithHeadings, WithMapping, With
         return [AfterSheet::class => function (AfterSheet $event): void {
             $sheet = $event->sheet->getDelegate();
             $lastColumn = Coordinate::stringFromColumnIndex(count($this->headings()));
-            $lastRow = max(1, $sheet->getHighestRow());
+            $lastRow = max(self::HEADER_ROW, $sheet->getHighestRow());
 
-            $sheet->freezePane($this->division === 'ALL' ? 'D2' : 'C2');
-            $sheet->setAutoFilter("A1:{$lastColumn}{$lastRow}");
-            $sheet->getRowDimension(1)->setRowHeight(32);
-            if ($lastRow > 1) {
-                $sheet->getStyle("A2:{$lastColumn}{$lastRow}")->getAlignment()
+            $this->addLegend($sheet);
+            $this->applyTitleAndHeader($sheet, $lastColumn);
+
+            $sheet->freezePane($this->division === 'ALL' ? 'D4' : 'C4');
+            $sheet->setAutoFilter('A' . self::HEADER_ROW . ":{$lastColumn}{$lastRow}");
+
+            if ($lastRow >= self::FIRST_DATA_ROW) {
+                $sheet->getStyle('A' . self::FIRST_DATA_ROW . ":{$lastColumn}{$lastRow}")->getAlignment()
                     ->setVertical(Alignment::VERTICAL_CENTER)
                     ->setWrapText(true);
-                $sheet->getStyle("A2:A{$lastRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $sheet->getStyle('A' . self::FIRST_DATA_ROW . ":A{$lastRow}")->getAlignment()
+                    ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+                // Garis tabel: dari header grup (baris 2) sampai baris data terakhir
+                $sheet->getStyle("A2:{$lastColumn}{$lastRow}")->applyFromArray([
+                    'borders' => ['allBorders' => ['borderStyle' => 'thin', 'color' => ['argb' => 'FF000000']]],
+                ]);
+
+                $this->applyStatusColors($sheet, $lastColumn, $lastRow);
+                // Tinggi baris seragam untuk semuda data (tidak mengikuti isi teks yang membungkus)
+                for ($row = self::FIRST_DATA_ROW; $row <= $lastRow; $row++) {
+                    $sheet->getRowDimension($row)->setRowHeight(30);
+                }
             }
         }];
+    }
+
+    /** Keterangan warna di pojok kiri atas, sejajar dengan judul. */
+    private function addLegend(Worksheet $sheet): void
+    {
+        $path = public_path(self::LEGEND_FILE);
+        if (! is_file($path)) {
+            return;
+        }
+
+        $drawing = new Drawing();
+        $drawing->setName('Keterangan Warna');
+        $drawing->setDescription('Keterangan warna status');
+        $drawing->setPath($path);
+        $drawing->setCoordinates('A1');
+        $drawing->setResizeProportional(false);
+        $drawing->setWidth(638);
+        $drawing->setHeight(108);
+        $drawing->setWorksheet($sheet);
+    }
+
+    /**
+     * Judul "LIST UP TOOL MEASUREMENT" di baris 1, serta header dua baris seperti contoh:
+     * baris 2 = label kolom (digabung vertikal dengan baris 3) dan grup RESULT,
+     * baris 3 = bulan JAN..DEC.
+     */
+    private function applyTitleAndHeader(Worksheet $sheet, string $lastColumn): void
+    {
+        $monthStart = $this->division === 'ALL' ? 'K' : 'J';
+        $monthEnd = $this->division === 'ALL' ? 'V' : 'U';
+        $monthStartIndex = Coordinate::columnIndexFromString($monthStart);
+        $monthEndIndex = Coordinate::columnIndexFromString($monthEnd);
+        $lastIndex = Coordinate::columnIndexFromString($lastColumn);
+
+        // Judul
+        $sheet->mergeCells("A1:{$lastColumn}1");
+        $sheet->setCellValue('A1', 'LIST UP TOOL MEASUREMENT');
+        $sheet->getStyle('A1')->applyFromArray([
+            'font' => ['bold' => true, 'size' => 26, 'name' => 'Calibri'],
+            'alignment' => ['horizontal' => 'center', 'vertical' => 'center'],
+        ]);
+        $sheet->getRowDimension(1)->setRowHeight(79.9);
+
+        // Kolom non-bulan (dan NOTE): label dipindah ke baris 2, digabung dengan baris 3
+        for ($index = 1; $index <= $lastIndex; $index++) {
+            if ($index >= $monthStartIndex && $index <= $monthEndIndex) {
+                continue;
+            }
+            $letter = Coordinate::stringFromColumnIndex($index);
+            $label = (string) $sheet->getCell($letter . self::HEADER_ROW)->getValue();
+            $sheet->setCellValue($letter . '2', $label);
+            $sheet->setCellValue($letter . self::HEADER_ROW, null);
+            $sheet->mergeCells($letter . '2:' . $letter . self::HEADER_ROW);
+        }
+
+        // Grup RESULT di atas bulan
+        $sheet->mergeCells("{$monthStart}2:{$monthEnd}2");
+        $sheet->setCellValue("{$monthStart}2", 'RESULT');
+
+        $sheet->getStyle("A2:{$lastColumn}2")->applyFromArray($this->headerStyle(18));
+        $sheet->getStyle("A3:{$lastColumn}3")->applyFromArray($this->headerStyle(16));
+        $sheet->getRowDimension(2)->setRowHeight(45);
+        $sheet->getRowDimension(3)->setRowHeight(30);
+    }
+
+    /**
+     * Warna baris otomatis (berbasis rumus, jadi ikut berubah saat hasil diketik di Excel):
+     *  - merah   : status bulan terakhir = NG (seluruh baris)
+     *  - kuning  : status bulan terakhir = NO VERIFICATION / NO CALIBRATION (seluruh baris)
+     *  - oranye  : belum ada hasil sama sekali (kolom bulan dan NOTE)
+     */
+    private function applyStatusColors(Worksheet $sheet, string $lastColumn, int $lastRow): void
+    {
+        $monthStart = $this->division === 'ALL' ? 'K' : 'J';
+        $monthEnd = $this->division === 'ALL' ? 'V' : 'U';
+        $first = self::FIRST_DATA_ROW;
+        $range = '$' . $monthStart . $first . ':$' . $monthEnd . $first;
+        $lastStatus = 'IFERROR(LOOKUP(2,1/(' . $range . '<>""),' . $range . '),"")';
+
+        $pendingChecks = array_map(
+            fn (string $status): string => $lastStatus . '="' . $status . '"',
+            self::PENDING_STATUSES,
+        );
+
+        $red = $this->conditional('FFFF0000', $lastStatus . '="NG"');
+        $yellow = $this->conditional('FFFFFF00', 'OR(' . implode(',', $pendingChecks) . ')');
+        $orange = $this->conditional('FFFF9900', 'COUNTA(' . $range . ')=0');
+
+        $sheet->getStyle("A{$first}:{$lastColumn}{$lastRow}")->setConditionalStyles([$red, $yellow]);
+        $sheet->getStyle("{$monthStart}{$first}:{$lastColumn}{$lastRow}")->setConditionalStyles([$orange]);
+    }
+
+    /** @return array<string, mixed> */
+    private function headerStyle(int $size): array
+    {
+        return [
+            'font' => ['bold' => true, 'size' => $size, 'color' => ['argb' => 'FFFFFFFF'], 'name' => 'Calibri'],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => self::HEADER_GREEN]],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+            'borders' => ['allBorders' => ['borderStyle' => 'thin', 'color' => ['argb' => 'FF000000']]],
+        ];
+    }
+
+    private function conditional(string $argb, string $formula): Conditional
+    {
+        $conditional = new Conditional();
+        $conditional->setConditionType(Conditional::CONDITION_EXPRESSION);
+        $conditional->addCondition($formula);
+        $conditional->getStyle()->getFill()->setFillType(Fill::FILL_SOLID);
+        $conditional->getStyle()->getFill()->getStartColor()->setARGB($argb);
+        $conditional->getStyle()->getFill()->getEndColor()->setARGB($argb);
+
+        return $conditional;
     }
 }
