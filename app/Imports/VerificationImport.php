@@ -9,6 +9,9 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class VerificationImport implements ToModel, WithHeadingRow
 {
+    // Baris ringkasan yang bukan alat (TOTAL, tanda tangan, dll.) dan tidak boleh diimpor
+    private const BARIS_BUKAN_ALAT = ['TOTAL', 'GRAND TOTAL', 'APPROVED', 'CHECKED', 'ISSUED'];
+
     protected string $tahun;
     protected string $mode;
     protected string $company;
@@ -28,25 +31,26 @@ class VerificationImport implements ToModel, WithHeadingRow
 
     public function model(array $row)
     {
-        if (empty($row['tool_name'])) {
+        $toolName = trim((string) ($row['tool_name'] ?? ''));
+        if ($toolName === '' || in_array(mb_strtoupper($toolName), self::BARIS_BUKAN_ALAT, true)) {
             return null;
         }
 
         $data = [
-            'tool_name' => strtoupper($row['tool_name']),
+            'tool_name' => strtoupper($toolName),
             'tahun'     => $this->tahun,
             'tipe'      => $this->mode,
             'company'   => $this->company,
         ];
 
         if ($this->mode === 'harian') {
-            $data['tanggal'] = SpreadsheetInput::date($row['tanggal'] ?? null, "{$row['tool_name']} / tanggal");
+            $data['tanggal'] = SpreadsheetInput::date($row['tanggal'] ?? null, "{$toolName} / tanggal");
             if ($this->company === 'NISSO GIKEN') {
                 $this->validateNissoSchedule($data);
             }
             $fields = ['qa_1', 'qa_1_2', 'qa_inc', 'qa_insp', 'ppic_1', 'ppic_2', 'line_scc', 'p1', 'p2', 'p3', 'p5', 'p6', 'p7', 'p8', 'eng'];
             foreach ($fields as $field) {
-                $data[$field] = SpreadsheetInput::integer($row[$field] ?? null, "{$row['tool_name']} / {$field}");
+                $data[$field] = SpreadsheetInput::integer($row[$field] ?? null, "{$toolName} / {$field}");
             }
 
             $data['total'] = array_sum([
@@ -57,7 +61,7 @@ class VerificationImport implements ToModel, WithHeadingRow
             ]);
         } else {
             foreach (SpreadsheetInput::MONTH_FIELDS as $month) {
-                $data[$month] = SpreadsheetInput::integer($row[$month] ?? null, "{$row['tool_name']} / {$month}");
+                $data[$month] = SpreadsheetInput::integer($row[$month] ?? null, "{$toolName} / {$month}");
             }
 
             $data['total'] = array_sum([
