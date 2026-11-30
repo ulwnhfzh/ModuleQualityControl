@@ -35,9 +35,10 @@ class SpreadsheetImportHeaders
         ['qty_set'],
     ];
 
+    // Tipe verifikasi diisi dari pilihan form (bulanan/harian), bukan dari kolom file,
+    // jadi kolom "tipe" tidak lagi diwajibkan ada di file.
     public const VERIFICATION_MONTHLY = [
         self::TOOL_NAME,
         ...self::MONTHS,
-        ['tipe'],
     ];
 }
