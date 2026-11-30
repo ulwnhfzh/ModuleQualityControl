@@ -35,10 +35,6 @@ class VerificationController extends Controller
         $mode = $filters['mode'] ?? 'bulanan';
         $company = $filters['company'] ?? 'HAMATETSU';
 
-        if ($company === 'NISSO GIKEN' && $mode !== 'harian') {
-            return redirect()->route('verifikasi.index', ['tahun' => $tahun, 'mode' => 'harian', 'company' => $company]);
-        }
-
         $schedules = Verification::where('tahun', $tahun)
             ->where('company', $company)
             ->where('tipe', $mode)
@@ -352,9 +348,6 @@ class VerificationController extends Controller
         ]);
         $mode = $filters['mode'] ?? 'bulanan';
         $company = $filters['company'] ?? 'HAMATETSU';
-        if ($company === 'NISSO GIKEN') {
-            $mode = 'harian';
-        }
         return view('verification.import', compact('mode', 'company'));
     }
 
@@ -366,10 +359,6 @@ class VerificationController extends Controller
             'mode' => 'required|in:bulanan,harian',
             'company' => 'required|in:HAMATETSU,NISSO GIKEN',
         ]);
-
-        if ($request->company === 'NISSO GIKEN' && $request->mode !== 'harian') {
-            return back()->withInput()->withErrors(['mode' => 'Import NISSO GIKEN harus menggunakan format jadwal Bulanan/enam bulanan.']);
-        }
 
         try {
             $headers = $request->mode === 'harian'
@@ -398,9 +387,9 @@ class VerificationController extends Controller
                 'CREATE',
                 'verifikasi',
                 null,
-                'Import Excel mode ' . strtoupper($request->mode) . ' tahun ' . $request->tahun,
+                'Import Excel mode ' . strtoupper($request->mode) . ' tahun ' . $request->tahun . ' (' . $request->company . ')',
                 null,
-                ['tahun' => $request->tahun, 'mode' => $request->mode, 'file' => $request->file('file')->getClientOriginalName()]
+                ['tahun' => $request->tahun, 'mode' => $request->mode, 'company' => $request->company, 'file' => $request->file('file')->getClientOriginalName()]
             );
 
             return redirect()->route('verifikasi.index', [
