@@ -12,7 +12,7 @@ class Verification extends Model
     protected $table = 'verifikasis';
 
     protected $fillable = [
-        'tool_name', 'tahun', 'company', 'tipe', 'tanggal',
+        'tool_name', 'tahun', 'company', 'tipe', 'periode', 'tanggal',
         // Bulanan
         'jan', 'feb', 'mar', 'apr', 'may', 'jun',
         'jul', 'aug', 'sep', 'oct', 'nov', 'dec',
@@ -25,5 +25,6 @@ class Verification extends Model
 
     protected $casts = [
         'verified_at' => 'datetime',
+        'periode' => 'integer',
     ];
 }

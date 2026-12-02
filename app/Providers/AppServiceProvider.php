@@ -20,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        View::composer('*', function ($view) {
+        View::composer('layout.app', function ($view) {
             if (!Auth::check()) {
                 $view->with('globalNotification', 0);
                 return;
@@ -51,8 +51,11 @@ class AppServiceProvider extends ServiceProvider
                 ->where('total', '>', 0)
                 ->count();
 
-            $jadwalExpiredH5 = app(ScheduleExpiryNotifier::class)->dueItems($hariIni)->count();
-
+            $jadwalExpiredH5 = \Illuminate\Support\Facades\Cache::remember(
+                   'global_notif_jadwal_due_' . $hariIni->toDateString(),
+                   60,
+                   fn () => app(ScheduleExpiryNotifier::class)->dueItems($hariIni)->count()
+            );
             $total = $alatPerluTindakLanjut + $verifikasiBelumDikonfirmasi + $jadwalExpiredH5;
 
             $view->with('globalNotification', $total);
