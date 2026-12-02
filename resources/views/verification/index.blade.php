@@ -36,30 +36,73 @@
                 </a>
             </div>
             @else
-            <div class="rounded border border-blue-200 bg-blue-50 px-3 py-1.5 text-[11px] font-semibold text-blue-800 sm:text-xs">Jadwal NISSO GIKEN — dua kali setahun, jarak minimal 6 bulan</div>
+                <div class="rounded border border-blue-200 bg-blue-50 px-3 py-1.5 text-[11px] font-semibold text-blue-800 sm:text-xs">
+                    Jadwal Tahunan NISSO GIKEN — jumlah verifikasi JAN–DEC
+                </div>
             @endif
         </div>
 
         <div class="feature-toolbar-layout flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3">
-            <form method="GET" action="{{ route('verifikasi.index') }}" class="responsive-filter-grid flex items-center gap-1.5">
+
+            <style>
+                .verif-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+                .verif-item { display: flex; flex-direction: column; gap: 4px; }
+                .verif-select { width: 100%; }
+                .verif-company { min-width: 11rem; }
+                .verif-year { min-width: 6.5rem; }
+                .verif-periode { min-width: 8.5rem; }
+
+                /* Toolbar lebar (fullscreen PC): label di kiri dropdown */
+                @container feature-toolbar (min-width: 1024px) {
+                    .verif-item { flex-direction: row; align-items: center; gap: 8px; }
+                    .verif-select { width: auto; }
+                }
+
+                /* Toolbar sangat sempit (HP): filter ditumpuk satu kolom */
+                @container feature-toolbar (max-width: 520px) {
+                    .verif-filter { flex-direction: column; align-items: stretch; }
+                    .verif-select { width: 100%; }
+                }
+            </style>
+
+            <form method="GET" action="{{ route('verifikasi.index') }}" class="verif-filter min-w-0 md:flex-1">
                 <input type="hidden" name="mode" value="{{ $mode }}">
-                <label class="text-[10px] sm:text-xs font-semibold text-gray-500">PERUSAHAAN</label>
-                <select name="company" onchange="this.form.submit()" class="border border-gray-300 rounded text-xs sm:text-sm bg-white px-2 py-1 sm:px-2.5 sm:py-1.5">
-                    @foreach(['HAMATETSU', 'NISSO GIKEN'] as $companyOption)
-                        <option value="{{ $companyOption }}" @selected($company === $companyOption)>{{ $companyOption }}</option>
-                    @endforeach
-                </select>
-                <label class="text-[10px] sm:text-xs font-semibold text-gray-500">YEAR</label>
-                <select name="tahun" onchange="this.form.submit()"
-                        class="border border-gray-300 rounded text-xs sm:text-sm bg-white px-2 py-1 sm:px-2.5 sm:py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    @for($y = date('Y'); $y >= date('Y') - 12; $y--)
-                        <option value="{{ $y }}" {{ $tahun == $y ? 'selected' : '' }}> {{ $y }}</option>
-                    @endfor
-                </select>
+
+                <div class="verif-item">
+                    <label class="whitespace-nowrap text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-gray-500">Perusahaan</label>
+                    <select name="company" onchange="this.form.submit()"
+                            class="verif-select verif-company border border-gray-300 rounded text-xs sm:text-sm bg-white px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        @foreach(['HAMATETSU', 'NISSO GIKEN'] as $companyOption)
+                            <option value="{{ $companyOption }}" @selected($company === $companyOption)>{{ $companyOption }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="verif-item">
+                    <label class="whitespace-nowrap text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-gray-500">Year</label>
+                    <select name="tahun" onchange="this.form.submit()"
+                            class="verif-select verif-year border border-gray-300 rounded text-xs sm:text-sm bg-white px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        @for($y = date('Y'); $y >= date('Y') - 12; $y--)
+                            <option value="{{ $y }}" @selected($tahun == $y)>{{ $y }}</option>
+                        @endfor
+                    </select>
+                </div>
+
+                {{-- Filter periode: hanya Bulanan HAMATETSU --}}
+                @if($mode === 'harian' && $company === 'HAMATETSU')
+                <div class="verif-item">
+                    <label class="whitespace-nowrap text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-gray-500">Periode</label>
+                    <select name="periode" onchange="this.form.submit()"
+                            class="verif-select verif-periode border border-gray-300 rounded text-xs sm:text-sm bg-white px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="1" @selected((string) $periode === '1')>Periode 1</option>
+                        <option value="2" @selected((string) $periode === '2')>Periode 2</option>
+                    </select>
+                </div>
+                @endif
             </form>
 
-            <div class="flex items-center justify-between md:justify-end gap-2 sm:gap-3">
-                <span class="text-[10px] sm:text-xs text-gray-500 whitespace-nowrap">
+            <div class="flex items-center justify-between md:justify-end gap-2 sm:gap-3 shrink-0">
+                <span class="shrink-0 whitespace-nowrap text-[10px] sm:text-xs text-gray-500">
                     Total <strong class="text-gray-700">{{ $schedules->count() }}</strong>
                 </span>
 
@@ -126,15 +169,19 @@
     <span>←</span> Geser tabel ke kanan untuk lihat semua kolom <span>→</span>
 </p>
 
+@php
+    $needsConfimation = $schedules->contains(fn ($row) => !$row->verified_at && ($row->total ?? 0) > 0);
+@endphp
+
 <div class="bg-white rounded-lg shadow-sm overflow-hidden">
-    <div class="overflow-x-auto" style="-webkit-overflow-scrolling: touch;z">
+    <div class="overflow-x-auto" style="-webkit-overflow-scrolling: touch;">
 
         @if($mode == 'bulanan')
         <table class="w-full text-xs text-left whitespace-nowrap min-w-[1250px]">
             <thead class="table-header uppercase">
                 <tr>
-                    <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs">No</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs min-w-[180px]">Tool Name</th>
+                    <th style="position: sticky; left: 0; z-index: 30; width: 48px;" class="bg-blue-600 px-2 py-2 md:py-3 border-r  border-gray-700 text-[10px] md:text-xs">NO</th>
+                    <th style="posisition: sticky; left: 48px; z-index: 30; min-width: 180px;" class="bg-blue-600 px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs">Tool Name</th>
                     <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs text-center">Jan</th>
                     <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs text-center">Feb</th>
                     <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs text-center">Mar</th>
@@ -148,7 +195,9 @@
                     <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs text-center">Nov</th>
                     <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs text-center">Dec</th>
                     <th class="px-2 py-2 md:py-3 text-[10px] md:text-xs text-center bg-blue-600 text-white">Total</th>
+                    @if($needsConfimation)
                     <th class="px-2 py-2 md:py-3 text-[10px] md:text-xs text-center">Konfirmasi / Pemeriksa</th>
+                    @endif
                     <th class="px-2 py-2 md:py-3 text-[10px] md:text-xs text-center bg-gray-800 text-white sticky right-0 z-10">Aksi</th>
                 </tr>
             </thead>
@@ -170,6 +219,7 @@
                     <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->nov ?? 0 }}</td>
                     <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->dec ?? 0 }}</td>
                     <td class="px-2 py-2 text-center font-bold text-blue-700 bg-blue-50 text-[11px] md:text-xs">{{ $item->total ?? 0 }}</td>
+                    @if($needsConfimation)
                     <td class="px-2 py-2 text-center text-[10px] md:text-xs">
                         @if($item->verified_at)
                             <span class="font-semibold text-blue-700">Sudah diverifikasi</span><br><span class="text-gray-500">{{ $item->verified_by }} · {{ $item->verified_at->format('d/m/Y') }}</span>
@@ -177,6 +227,7 @@
                             <span class="text-amber-700">Belum dikonfirmasi</span>
                         @endif
                     </td>
+                    @endif
                     <td class="px-2 py-2 text-center bg-white sticky right-0 z-10 border-l border-gray-200">
                         @if(Auth::check() && Auth::user()->role === 'admin')
                         <div class="flex justify-center gap-1">
@@ -207,7 +258,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="17" class="text-center py-6 md:py-8 text-gray-500 text-xs md:text-sm px-4">
+                    <td colspan="{{ $needsConfimation ? 17 : 16 }}" class="text-center py-6 md:py-8 text-gray-500 text-xs md:text-sm px-4">
                         Belum ada data tahunan untuk tahun <strong>{{ $tahun }}</strong>.
                     </td>
                 </tr>
@@ -323,7 +374,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="21" class="text-center py-6 md:py-8 text-gray-500 text-xs md:text-sm px-4">
+                    <td colspan="{{ $needsConfimation ? 21 : 20 }}" class="text-center py-6 md:py-8 text-gray-500 text-xs md:text-sm px-4">
                         Belum ada data bulanan untuk tahun <strong>{{ $tahun }}</strong>.
                     </td>
                 </tr>
@@ -349,7 +400,7 @@
                     <td class="px-2 py-2 md:py-3 text-center text-[11px] md:text-xs">{{ $schedules->sum('p8') }}</td>
                     <td class="px-2 py-2 md:py-3 text-center text-[11px] md:text-xs">{{ $schedules->sum('eng') }}</td>
                     <td class="px-2 py-2 md:py-3 text-center bg-blue-200 text-[11px] md:text-xs">{{ $schedules->sum('total') }}</td>
-                    <td class="px-2 py-2 md:py-3"></td>
+                    @if($needsConfimation)<td class="px-2 py-2 md:py-3"></td>@endif
                     <td class="px-2 py-2 md:py-3 bg-blue-100 sticky right-0 z-10 border-l border-blue-300"></td>
                 </tr>
             </tfoot>

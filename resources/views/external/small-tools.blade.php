@@ -2,6 +2,18 @@
 
 @section('content')
 
+@php
+    $jenis = $jenis ?? 'eksternal';
+    $isInternal = $jenis === 'internal';
+    $qtyField = $isInternal ? 'qty' : 'qty_set';
+    $jenisLabel = $isInternal ? 'internal' : 'eksternal';
+    $routeParams = ['tahun' => $tahun, 'company' => $company];
+    $urlCreate = $isInternal ? route('internal.create', $routeParams) : route('eksternal.small.create', $routeParams);
+    $urlImport = $isInternal ? route('internal.import.form', $routeParams) : route('eksternal.small.import.form', $routeParams);
+    $urlExcel = $isInternal ? route('internal.export.excel', $routeParams) : route('eksternal.small.export.excel', $routeParams);
+    $urlPdf = $isInternal ? route('internal.export.pdf', $routeParams) : route('eksternal.small.export.pdf', $routeParams);
+@endphp
+
 @if(session('success'))
 <div class="bg-blue-100 border border-blue-400 text-blue-700 rounded mb-3 md:mb-4 px-3 py-2 text-xs sm:px-4 sm:py-3 sm:text-sm">
     {{ session('success') }}
@@ -20,6 +32,19 @@
             @if(request('sidebar_context') === 'external-list-up')
                 <input type="hidden" name="sidebar_context" value="external-list-up">
             @endif
+
+            {{-- JENIS (type): kalibrasi eksternal / internal --}}
+            <div class="flex items-center gap-2">
+                <label for="jenis-kalibrasi" class="text-[10px] sm:text-xs font-semibold text-gray-500 whitespace-nowrap">JENIS</label>
+                <select id="jenis-kalibrasi" name="jenis" onchange="this.form.submit()"
+                        class="border border-gray-300 rounded text-xs sm:text-sm bg-white px-2 py-1.5 sm:px-3 sm:py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="eksternal" {{ !$isInternal ? 'selected' : '' }}>Kalibrasi Eksternal</option>
+                    <option value="internal" {{ $isInternal ? 'selected' : '' }}>Kalibrasi Internal</option>
+                </select>
+            </div>
+
+            {{-- CATEGORY: hanya untuk kalibrasi eksternal --}}
+            @unless($isInternal)
             <div class="flex items-center gap-2">
                 <label for="kategori-eksternal" class="text-[10px] sm:text-xs font-semibold text-gray-500 whitespace-nowrap">CATEGORY</label>
                 <select id="kategori-eksternal" aria-label="Kategori kalibrasi eksternal"
@@ -30,17 +55,21 @@
                     <option value="{{ route('master-calibrator.index', request('sidebar_context') === 'external-list-up' ? ['sidebar_context' => 'external-list-up'] : []) }}">MASTER KALIBRATOR</option>
                 </select>
             </div>
-            
-            {{-- TAMBAHAN: Dropdown Perusahaan --}}
-            <div id="container-perusahaan" class="flex items-center gap-2">
+            @endunless
+
+            {{-- PERUSAHAAN: hanya untuk kalibrasi internal --}}
+            @if($isInternal)
+            <div class="flex items-center gap-2">
                 <label for="perusahaan" class="text-[10px] sm:text-xs font-semibold text-gray-500 whitespace-nowrap">PERUSAHAAN</label>
                 <select id="perusahaan" name="company" onchange="this.form.submit()"
                         class="border border-gray-300 rounded text-xs sm:text-sm bg-white px-2 py-1.5 sm:px-3 sm:py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="HAMATETSU" {{ ($company ?? 'HAMATETSU') == 'HAMATETSU' ? 'selected' : '' }}>HAMATETSU</option>
-                    <option value="NISSO GIKEN" {{ ($company ?? '') == 'NISSO GIKEN' ? 'selected' : '' }}>NISSO GIKEN</option>
+                    <option value="HAMATETSU" {{ $company == 'HAMATETSU' ? 'selected' : '' }}>HAMATETSU</option>
+                    <option value="NISSO GIKEN" {{ $company == 'NISSO GIKEN' ? 'selected' : '' }}>NISSHO GIKEN</option>
                 </select>
             </div>
+            @endif
 
+            {{-- YEAR --}}
             <div class="flex items-center gap-2">
                 <label for="tahun-eksternal" class="text-[10px] sm:text-xs font-semibold text-gray-500 whitespace-nowrap">YEAR</label>
                 <select id="tahun-eksternal" name="tahun" onchange="this.form.submit()"
@@ -58,7 +87,7 @@
             </p>
 
             @if(Auth::check() && Auth::user()->role === 'admin')
-                <a href="{{ route('eksternal.small.import.form', ['tahun' => $tahun, 'company' => $company]) }}"
+                <a href="{{ $urlImport }}"
                    class="bg-white border border-gray-300 text-gray-700 rounded font-semibold hover:bg-gray-50 transition inline-flex items-center gap-1 whitespace-nowrap
                           px-2.5 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-sm">
                     @include('components.icons.import') Import
@@ -76,7 +105,7 @@
                     <div id="exportMenuEks"
                          class="hidden absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-50 overflow-hidden">
 
-                        <a href="{{ route('eksternal.small.export.excel', ['tahun' => $tahun, 'company' => $company]) }}"
+                        <a href="{{ $urlExcel }}"
                            class="flex items-center gap-2.5 px-3 py-2.5 text-xs text-gray-700 hover:bg-blue-50 transition border-b border-gray-100">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5 shrink-0">
                                 <path fill="#1D6F42" d="M14.5 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7.5L14.5 2z"/>
@@ -86,7 +115,7 @@
                             <span class="font-medium">Export Excel</span>
                         </a>
 
-                        <a href="{{ route('eksternal.small.export.pdf', ['tahun' => $tahun, 'company' => $company]) }}"
+                        <a href="{{ $urlPdf }}"
                            class="flex items-center gap-2.5 px-3 py-2.5 text-xs text-gray-700 hover:bg-red-50 transition">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5 shrink-0">
                                 <path fill="#DC2626" d="M14.5 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7.5L14.5 2z"/>
@@ -99,7 +128,7 @@
                 </div>
             @endif
 
-            <a href="{{ route('eksternal.small.create', ['tahun' => $tahun, 'company' => $company]) }}"
+            <a href="{{ $urlCreate }}"
                class="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded bg-black px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-gray-800 sm:px-3 sm:py-2 sm:text-sm">
                 <span>+</span> Tambah Jadwal
             </a>
@@ -136,6 +165,10 @@
             </thead>
             <tbody>
                 @forelse($schedules as $index => $item)
+                @php
+                    $editUrl = $isInternal ? route('internal.edit', $item->id) : route('eksternal.small.edit', $item->id);
+                    $deleteUrl = $isInternal ? route('internal.destroy', $item->id) : route('eksternal.small.destroy', $item->id);
+                @endphp
                 <tr class="border-b {{ $index % 2 == 0 ? 'table-row-even' : 'table-row-odd' }} hover:bg-blue-50">
                     <td class="px-2 py-2 font-semibold text-[11px] md:text-xs">{{ $index + 1 }}</td>
                     <td class="px-2 py-2 font-medium text-[11px] md:text-xs">{{ strtoupper($item->tool_name) }}</td>
@@ -151,13 +184,13 @@
                     <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->oct ?? 0 }}</td>
                     <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->nov ?? 0 }}</td>
                     <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->dec ?? 0 }}</td>
-                    <td class="px-2 py-2 text-center font-bold text-blue-700 bg-blue-50 text-[11px] md:text-xs">{{ $item->qty_set ?? 0 }}</td>
+                    <td class="px-2 py-2 text-center font-bold text-blue-700 bg-blue-50 text-[11px] md:text-xs">{{ $item->{$qtyField} ?? 0 }}</td>
                     <td class="px-2 py-2 text-center bg-white sticky right-0 z-10 border-l border-gray-200">
                         @if(Auth::check() && Auth::user()->role === 'admin')
                         <div class="flex justify-center gap-1">
-                            <a href="{{ route('eksternal.small.edit', $item->id) }}"
+                            <a href="{{ $editUrl }}"
                                class="rounded bg-blue-600 px-2 py-1 text-[10px] text-white transition hover:bg-blue-700">Edit</a>
-                            <form action="{{ route('eksternal.small.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus?');" class="inline">
+                            <form action="{{ $deleteUrl }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus?');" class="inline">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="rounded bg-rose-600 px-2 py-1 text-[10px] text-white transition hover:bg-rose-700">Hapus</button>
@@ -171,7 +204,7 @@
                 @empty
                 <tr>
                     <td colspan="16" class="text-center py-6 md:py-8 text-gray-500 text-xs md:text-sm px-4">
-                        Belum ada jadwal kalibrasi eksternal untuk tahun <strong>{{ $tahun }}</strong>.
+                        Belum ada jadwal kalibrasi {{ $jenisLabel }} untuk tahun <strong>{{ $tahun }}</strong>.
                     </td>
                 </tr>
                 @endforelse
@@ -192,7 +225,7 @@
                     <td class="px-2 py-2 md:py-3 text-center text-[11px] md:text-xs">{{ $schedules->sum('oct') }}</td>
                     <td class="px-2 py-2 md:py-3 text-center text-[11px] md:text-xs">{{ $schedules->sum('nov') }}</td>
                     <td class="px-2 py-2 md:py-3 text-center text-[11px] md:text-xs">{{ $schedules->sum('dec') }}</td>
-                    <td class="px-2 py-2 md:py-3 text-center bg-blue-200 text-[11px] md:text-xs">{{ $schedules->sum('qty_set') }}</td>
+                    <td class="px-2 py-2 md:py-3 text-center bg-blue-200 text-[11px] md:text-xs">{{ $schedules->sum($qtyField) }}</td>
                     <td class="px-2 py-2 md:py-3 bg-blue-100 sticky right-0 z-10 border-l border-blue-300"></td>
                 </tr>
             </tfoot>
@@ -206,8 +239,8 @@
     $chartValues = collect(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'])
         ->map(fn ($month) => $schedules->sum(fn ($row) => (int) ($row->{$month} ?? 0)))->all();
 @endphp
-<x-monthly-bar-chart chart-id="external-monthly-chart" title="Kalibrasi eksternal per bulan"
-    description="Jumlah aktivitas kalibrasi eksternal Small Tool pada setiap bulan tahun {{ $tahun }}."
+<x-monthly-bar-chart chart-id="external-monthly-chart" title="Kalibrasi {{ $jenisLabel }} per bulan"
+    description="Jumlah aktivitas kalibrasi {{ $jenisLabel }} Small Tool pada setiap bulan tahun {{ $tahun }}."
     :labels="$chartMonths" :values="$chartValues" axis="Kalibrasi" />
 
 <script>
@@ -219,28 +252,6 @@ document.addEventListener('click', function(e) {
     if (dropdown && !dropdown.contains(e.target)) {
         document.getElementById('exportMenuEks').classList.add('hidden');
     }
-});
-
-// Logika untuk memunculkan dropdown perusahaan
-document.addEventListener('DOMContentLoaded', function() {
-    const kategoriSelect = document.getElementById('kategori-eksternal');
-    const containerPerusahaan = document.getElementById('container-perusahaan');
-
-    function togglePerusahaan() {
-        // Cek apakah value dari kategori adalah URL untuk small tool
-        // Karena opsi pertama (Small Tool) memiliki value route eksternal.small
-        if (kategoriSelect.options[kategoriSelect.selectedIndex].text === 'Small Tool') {
-            containerPerusahaan.style.display = 'flex'; // Tampilkan
-        } else {
-            containerPerusahaan.style.display = 'none'; // Sembunyikan
-        }
-    }
-
-    // Jalankan saat halaman dimuat
-    togglePerusahaan();
-
-    // Jalankan saat kategori diganti
-    kategoriSelect.addEventListener('change', togglePerusahaan);
 });
 </script>
 

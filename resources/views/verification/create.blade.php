@@ -44,6 +44,16 @@
             </div>
         </div>
 
+        {{-- PERIODE (hanya Bulanan HAMATETSU) --}}
+        <div id="periode-wrap" class="hidden mb-6">
+            <label class="block text-sm font-semibold mb-1">Periode</label>
+            <select id="periode-select" name="periode" disabled class="w-full md:w-64 border border-gray-300 p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                <option value="">-- Pilih Periode --</option>
+                <option value="1" @selected((string) old('periode') === '1')>Periode 1</option>
+                <option value="2" @selected((string) old('periode') === '2')>Periode 2</option>
+            </select>
+        </div>
+
         {{-- FORM BULANAN --}}
         @if($mode == 'bulanan')
         <h3 class="font-semibold text-gray-700 mb-3 border-b pb-2">Jumlah Verification per Bulan</h3>
@@ -90,30 +100,40 @@
         </div>
         @endif
 
-        <label class="mb-6 flex cursor-pointer items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 p-4">
-            <input type="checkbox" name="sudah_diverifikasi" value="1" @checked(old('sudah_diverifikasi')) class="mt-1 rounded border-blue-400 text-blue-600 focus:ring-blue-500">
-            <span>
-                <span class="block text-sm font-semibold text-blue-900">Konfirmasi sudah diverifikasi</span>
-                <span class="mt-1 block text-xs text-blue-800">Jika dicentang, akun Anda dan waktu konfirmasi akan dicatat sebagai pemeriksa.</span>
-            </span>
-        </label>
-
         <div class="flex flex-wrap gap-2">
             <button type="submit" class="bg-black text-white px-6 py-2 rounded font-semibold hover:bg-gray-800 transition">Simpan</button>
             <button type="submit" name="save_mode" value="another" class="rounded bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Simpan & Tambah Lagi</button>
-            <a href="{{ route('verifikasi.index', ['mode' => $mode]) }}" class="bg-gray-200 text-gray-700 px-6 py-2 rounded font-semibold hover:bg-gray-300 transition">Batal</a>
+            <a href="{{ route('verifikasi.index', ['mode' => $mode, 'tahun' => $tahun, 'company' => $company]) }}" class="bg-gray-200 text-gray-700 px-6 py-2 rounded font-semibold hover:bg-gray-300 transition">Batal</a>
         </div>
     </form>
 </div>
 <script>
 document.querySelector('select[name="company"]')?.addEventListener('change', function () {
     const year = document.querySelector('input[name="tahun"], select[name="tahun"]')?.value || new Date().getFullYear();
-    const mode = this.value === 'NISSO GIKEN' ? 'harian' : @json($mode);
+    const mode = @json($mode);
     const url = new URL(@json(route('verifikasi.create')), window.location.origin);
     url.searchParams.set('company', this.value);
     url.searchParams.set('mode', mode);
     url.searchParams.set('tahun', year);
     window.location.href = url;
 });
+
+// Dropdown periode hanya tampil untuk Bulanan HAMATETSU
+(function () {
+    const companySelect = document.querySelector('select[name="company"]');
+    const wrap = document.getElementById('periode-wrap');
+    const periodeSelect = document.getElementById('periode-select');
+    const tipe = @json($mode);
+
+    function syncPeriode() {
+        const tampil = tipe === 'harian' && companySelect.value === 'HAMATETSU';
+        wrap.classList.toggle('hidden', !tampil);
+        periodeSelect.disabled = !tampil; // select yang disabled tidak ikut dikirim
+        if (!tampil) periodeSelect.value = '';
+    }
+
+    companySelect.addEventListener('change', syncPeriode);
+    syncPeriode();
+})();
 </script>
 @endsection

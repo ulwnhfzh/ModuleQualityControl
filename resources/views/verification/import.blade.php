@@ -16,7 +16,7 @@
             @csrf
             @include('components.company-select-field', ['selectedCompany' => old('company', $company)])
             <input type="hidden" name="mode" value="{{ $mode }}">
-            <p id="nisso-cycle-note" class="mb-4 rounded border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800 {{ $company === 'NISSO GIKEN' ? '' : 'hidden' }}">Import NISSO GIKEN memakai jadwal Bulanan, maksimal dua tanggal per alat dalam setahun dan jarak minimal enam bulan.</p>
+            <p id="nisso-annual-note" class="mb-4 rounded border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800 {{ $company === 'NISSO GIKEN' ? '' : 'hidden' }}">Import jadwal Tahunan NISSO GIKEN membaca sheet berisi Periode 1 (JAN–JUN) dan Periode 2 (JUL–DEC).</p>
 
             <div class="mb-4">
                 <label class="block text-sm font-semibold text-gray-700 mb-1">Tahun</label>
@@ -55,10 +55,15 @@
 <script>
 const companyInput = document.querySelector('select[name="company"]');
 const modeInput = document.querySelector('input[name="mode"]');
-const nissoNote = document.getElementById('nisso-cycle-note');
+const nissoAnnualNote = document.getElementById('nisso-annual-note');
+function syncNissoNotes() {
+    const isNisso = companyInput?.value === 'NISSO GIKEN';
+    if (isNisso) modeInput.value = 'bulanan';
+    nissoAnnualNote?.classList.toggle('hidden', !isNisso);
+}
 companyInput?.addEventListener('change', function () {
-    if (this.value === 'NISSO GIKEN') modeInput.value = 'harian';
-    nissoNote?.classList.toggle('hidden', this.value !== 'NISSO GIKEN');
+    syncNissoNotes();
 });
+syncNissoNotes();
 </script>
 @endsection
