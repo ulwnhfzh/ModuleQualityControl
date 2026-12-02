@@ -31,7 +31,7 @@ class VerificationImport implements ToModel, WithHeadingRow
 
     public function model(array $row)
     {
-        $toolName = trim((string) ($row['tool_name'] ?? ''));
+        $toolName = trim((string) $this->pick($row, SpreadsheetImportHeaders::TOOL_NAME));
         if ($toolName === '' || in_array(mb_strtoupper($toolName), self::BARIS_BUKAN_ALAT, true)) {
             return null;
         }
@@ -50,7 +50,7 @@ class VerificationImport implements ToModel, WithHeadingRow
             }
             $fields = ['qa_1', 'qa_1_2', 'qa_inc', 'qa_insp', 'ppic_1', 'ppic_2', 'line_scc', 'p1', 'p2', 'p3', 'p5', 'p6', 'p7', 'p8', 'eng'];
             foreach ($fields as $field) {
-                $data[$field] = SpreadsheetInput::integer($row[$field] ?? null, "{$toolName} / {$field}");
+                $data[$field] = SpreadsheetInput::integer($this->pick($row, $this->aliases($field)), "{$toolName} / {$field}");
             }
 
             $data['total'] = array_sum([
@@ -60,8 +60,8 @@ class VerificationImport implements ToModel, WithHeadingRow
                 $data['p6'], $data['p7'], $data['p8'], $data['eng']
             ]);
         } else {
-            foreach (SpreadsheetInput::MONTH_FIELDS as $month) {
-                $data[$month] = SpreadsheetInput::integer($row[$month] ?? null, "{$toolName} / {$month}");
+            foreach (SpreadsheetInput::MONTH_FIELDS as $i => $month) {
+                $data[$month] = SpreadsheetInput::integer($this->pick($row, SpreadsheetImportHeaders::MONTHS[$i]), "{$toolName} / {$month}");
             }
 
             $data['total'] = array_sum([
@@ -72,6 +72,25 @@ class VerificationImport implements ToModel, WithHeadingRow
         }
 
         return new Verification($data);
+    }
+
+    Private function aliases(string $field): array
+    {
+        $aliases = [$field, str_replace('_', '', $field)];
+        if ($field === 'qa_1_2') {
+            $aliases[] = 'qa_12'; // header "QA 1.2" di-slug Laravel menjadi qa_12
+        }
+        return $aliases;
+    }
+
+    private function pick(array $row, array $keys): mixed
+    {
+        foreach ($keys as $key) {
+            if (array_key_exists($key, $row) && $row[$key] !== null && $row[$key] !== '') {
+                return $row[$key];
+            }
+        }
+        return null;
     }
 
     private function validateNissoSchedule(array $data): void

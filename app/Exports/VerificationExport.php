@@ -20,6 +20,7 @@ class VerificationExport implements FromCollection, WithHeadings, WithMapping, W
     protected string $mode;
     protected string $company;
     protected $data;
+    protected int $rowNumber = 0;
 
     public function __construct(string $tahun, string $mode = 'bulanan', string $company = 'HAMATETSU')
     {
@@ -78,8 +79,7 @@ class VerificationExport implements FromCollection, WithHeadings, WithMapping, W
 
     public function map($item): array
     {
-        static $no = 0;
-        $no++;
+        $no = ++$this->rowNumber;
 
         if ($this->mode === 'harian') {
             return [

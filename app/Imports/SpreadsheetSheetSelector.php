@@ -17,6 +17,7 @@ class SpreadsheetSheetSelector
         array $requiredHeaderGroups,
         callable $importFactory,
         int $maxHeaderRow = 30,
+        ?int $onlySheetIndex = null,
     ): SelectedSheetsImport {
         $path = $file instanceof UploadedFile ? $file->getRealPath() : $file;
         if ($path === false || ! is_file($path)) {
@@ -30,6 +31,10 @@ class SpreadsheetSheetSelector
 
         try {
             foreach ($spreadsheet->getAllSheets() as $sheetIndex => $sheet) {
+                if ($onlySheetIndex !== null && $sheetIndex !== $onlySheetIndex) {
+                    continue;
+                }
+
                 $lastRow = min($sheet->getHighestDataRow(), $maxHeaderRow);
                 $lastColumn = $sheet->getHighestDataColumn();
 
