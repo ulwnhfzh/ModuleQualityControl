@@ -11,6 +11,7 @@ use App\Exports\InternalCalibrationListUpExport;
 use App\Imports\VerificationPeriodImport;
 use App\Imports\InternalCalibrationListUpImport;
 use App\Imports\AnnualStatusWorkbookImport;
+use App\Imports\VerificationWorkbookRouter;
 use App\Imports\Qc2VerificationImport;
 use App\Exports\Qc2VerificationExport;
 use App\Imports\SpreadsheetImportHeaders;
@@ -346,6 +347,20 @@ class VerificationPeriodController extends Controller
         $annualImport = null;
         try {
             $path = $request->file('file')->getRealPath();
+
+            // === BLOK BARU: deteksi sheet 6 bulan & 1 tahun ===
+            $route =VerificationWorkbookRouter::route($path);
+            if ($route['six_month'] !== null || $route['one_year'] !== null) {
+                $found = collect([
+                    $route['six_month'] ? "6 bulan: {$route['six_month']['title']}" : null,
+                    $route['one_year'] ? "1 tahun: {$route['one_year']['title']}" : null,
+                ])->filter()->implode('; ');
+
+                return redirect()->route('verifikasi.periode.import.form', ['tahun' => $data['tahun'], 'company' => $data['company']])
+                    ->with('success', "Sheet terdeteksi - {$found}. Parser untuk format matriks belum diaktifkan.");
+            }
+            // === AKHIR BLOK BARU ===
+            
             if (AnnualStatusWorkbookImport::supports($path, 'verification', (int) $data['tahun'])) {
                 $annualImport = new AnnualStatusWorkbookImport($path, 'verification', (int) $data['tahun'], $data['company']);
                 $annualImport->import($path);

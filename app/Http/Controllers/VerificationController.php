@@ -7,6 +7,9 @@ use App\Models\Tool;
 use App\Models\DocumentCounter;
 use App\Support\DocumentPdfLayout;
 use App\Imports\VerificationImport;
+use App\Imports\VerificationNissoAnnualImport;
+use App\Imports\VerificationSixMonthImport;
+use App\Imports\VerificationWorkbookRouter;
 use App\Imports\SpreadsheetImportHeaders;
 use App\Imports\SpreadsheetSheetSelector;
 use App\Exports\VerificationExport;
@@ -15,6 +18,8 @@ use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Carbon;
 
 class VerificationController extends Controller
@@ -30,18 +35,27 @@ class VerificationController extends Controller
             'tahun' => 'nullable|integer|between:2000,2100',
             'mode' => 'nullable|in:bulanan,harian',
             'company' => 'nullable|in:HAMATETSU,NISSO GIKEN',
+            'periode' => 'nullable|in:1,2',
         ]);
         $tahun = $filters['tahun'] ?? date('Y');
-        $mode = $filters['mode'] ?? 'bulanan';
         $company = $filters['company'] ?? 'HAMATETSU';
+        $mode = $filters['mode'] ?? ($company === 'NISSO GIKEN' ? 'harian' : 'bulanan');
+        if ($company === 'NISSO GIKEN') {
+            $mode = 'bulanan';
+        }
+        $periode = $filters['periode'] ?? '1';
 
         $schedules = Verification::where('tahun', $tahun)
             ->where('company', $company)
             ->where('tipe', $mode)
+            ->when(
+                $mode === 'harian' && $company === 'HAMATETSU',
+                fn ($query) => $query->where('periode', (int) $periode)
+            )
             ->orderBy('tool_name', 'asc')
             ->get();
 
-        return view('verification.index', compact('schedules', 'tahun', 'mode', 'company'));
+        return view('verification.index', compact('schedules', 'tahun', 'mode', 'company', 'periode'));
     }
 
     // ==========================================
@@ -54,12 +68,11 @@ class VerificationController extends Controller
             'tahun' => 'nullable|integer|between:2000,2100',
             'company' => 'nullable|in:HAMATETSU,NISSO GIKEN',
         ]);
-        $mode = $filters['mode'] ?? 'bulanan';
         $tahun = (int) ($filters['tahun'] ?? date('Y'));
         $company = $filters['company'] ?? 'HAMATETSU';
-
+        $mode = $filters['mode'] ?? ($company === 'NISSO GIKEN' ? 'harian' : 'bulanan');
         if ($company === 'NISSO GIKEN') {
-            $mode = 'harian';
+            $mode = 'bulanan';
         }
 
         $tools = Tool::select('tool_name')
@@ -80,8 +93,8 @@ class VerificationController extends Controller
             'company' => 'required|in:HAMATETSU,NISSO GIKEN',
         ]);
         $mode = $modeData['tipe'];
-        if ($modeData['company'] === 'NISSO GIKEN' && $mode !== 'harian') {
-            return back()->withInput()->withErrors(['tipe' => 'NISSO GIKEN menggunakan jadwal verifikasi enam bulanan. Pilih mode Bulanan.']);
+        if ($modeData['company'] === 'NISSO GIKEN' && $mode !== 'bulanan') {
+            return back()->withInput()->withErrors(['tipe' => 'NISSO GIKEN menggunakan jadwal Tahunan JAN–DEC.']);
         }
         $data['tool_name'] = strtoupper($request->tool_name);
         $data['tahun'] = $request->tahun;
@@ -148,6 +161,16 @@ class VerificationController extends Controller
             ]);
         }
 
+        // Periode 1/2 hanya untuk Bulanan HAMATETSU (Tipe Harian)
+        $data['periode'] = null;
+        if ($mode === 'harian' && $modeData['company'] == 'HAMATETSU') {
+            $data['periode'] = (int) $request->validate([
+                'periode' => 'required|in:1,2',
+            ], [
+                'periode.required' => 'Pilih Periode 1 atau 2.',
+            ])['periode'];
+        }
+
         $data['verified_by'] = $request->boolean('sudah_diverifikasi') ? Auth::user()->name : null;
         $data['verified_at'] = $request->boolean('sudah_diverifikasi') ? now() : null;
 
@@ -183,13 +206,19 @@ class VerificationController extends Controller
         $dataLama = $verifikasi->toArray();
 
         $data['company'] = $request->validate(['company' => 'required|in:HAMATETSU,NISSO GIKEN'])['company'];
-        if ($data['company'] === 'NISSO GIKEN' && $verifikasi->tipe !== 'harian') {
-            return redirect()->route('verifikasi.index', ['tahun' => $verifikasi->tahun, 'mode' => 'harian', 'company' => 'NISSO GIKEN'])
-                ->with('error', 'Jadwal tahunan NISSO GIKEN tidak digunakan. Buat jadwal melalui mode Bulanan.');
-        }
         $data['tool_name'] = strtoupper($request->tool_name);
         $data['tahun'] = $request->tahun;
         $data['tipe'] = $verifikasi->tipe;
+        $data['tipe'] = $verifikasi->tipe;
+
+        // Periode 1/2 hanya  untuk Bulanan HAMATETSU
+        if ($verifikasi->tipe === 'harian' && $data['company'] === 'HAMATETSU') {
+            $data['periode'] = (int) $request->validate([
+                'periode' => 'required|in:1,2',
+            ], [
+                'periode.required' => 'Pilih Periode 1 atau Periode 2.',
+            ])['periode'];
+        }
 
         if ($verifikasi->tipe == 'harian') {
             $request->validate([
@@ -346,13 +375,18 @@ class VerificationController extends Controller
             'mode' => 'nullable|in:bulanan,harian',
             'company' => 'nullable|in:HAMATETSU,NISSO GIKEN',
         ]);
-        $mode = $filters['mode'] ?? 'bulanan';
         $company = $filters['company'] ?? 'HAMATETSU';
+        $mode = $filters['mode'] ?? ($company === 'NISSO GIKEN' ? 'harian' : 'bulanan');
+        if ($company === 'NISSO GIKEN') {
+            $mode = 'bulanan';
+        }
         return view('verification.import', compact('mode', 'company'));
     }
 
     public function importStore(Request $request)
     {
+        set_time_limit(300); // import file besar boleh sampai 5 menit
+
         $request->validate([
             'file' => 'required|mimes:xlsx,xls,csv|max:2048',
             'tahun' => 'required|digits:4',
@@ -360,44 +394,126 @@ class VerificationController extends Controller
             'company' => 'required|in:HAMATETSU,NISSO GIKEN',
         ]);
 
+        $routedSheetIndex = null;
+        $mode = $request->company === 'NISSO GIKEN' ? 'bulanan' : $request->mode;
+
+        if (
+            $request->company === 'NISSO GIKEN'
+            && strtolower($request->file('file')->getClientOriginalExtension()) !== 'csv'
+        ) {
+            try {
+                $count = VerificationNissoAnnualImport::run(
+                    $request->file('file')->getRealPath(),
+                    (int) $request->tahun,
+                );
+
+                $this->logActivity(
+                    'CREATE',
+                    'verifikasi',
+                    null,
+                    'Import Excel tahunan NISSHO GIKEN tahun ' . $request->tahun,
+                    null,
+                    ['tahun' => $request->tahun, 'company' => 'NISSO GIKEN', 'file' => $request->file('file')->getClientOriginalName(), 'baris' => $count]
+                );
+
+                return redirect()->route('verifikasi.index', [
+                    'tahun' => $request->tahun,
+                    'mode' => 'bulanan',
+                    'company' => 'NISSO GIKEN',
+                ])->with('success', $count . ' alat NISSO GIKEN berhasil di-import.');
+            } catch (\Throwable $e) {
+                Log::warning('Import tahunan NISSHO GIKEN gagal: ' . $e->getMessage());
+                return back()->with('error', 'Gagal import: ' . $e->getMessage());
+            }
+        }
+
+        // Workbook HAMATETSU memiliki sheet terpisah untuk jadwal bulanan dan tahunan.
+        if ($request->company === 'HAMATETSU') {
+            try {
+                $path = $request->file('file')->getRealPath();
+                $route = VerificationWorkbookRouter::route($path);
+
+                if ($request->mode === 'harian' && $route['six_month'] !== null) {
+                    $counts = VerificationSixMonthImport::run($path, (int) $request->tahun, $route['six_month']['index']);
+
+                    $this->logActivity(
+                        'CREATE',
+                        'verifikasi',
+                        null,
+                        'Import Excel 6 bulan HAMATETSU tahun ' . $request->tahun,
+                        null,
+                        ['tahun' => $request->tahun, 'company' => 'HAMATETSU', 'file' => $request->file('file')->getClientOriginalName(), 'periode' => $counts]
+                    );
+
+                    return redirect()->route('verifikasi.index', [
+                        'tahun' => $request->tahun,
+                        'mode' => 'harian',
+                        'company' => 'HAMATETSU',
+                    ])->with('success', 'Periode 1: ' . ($counts[1] ?? 0) . ' alat, Periode 2: ' . ($counts[2] ?? 0) . ' alat berhasil di-import.');
+                }
+
+                if ($request->mode === 'bulanan' && $route['one_year'] !== null) {
+                    $routedSheetIndex = $route['one_year']['index'];
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Routing workbook verifikasi gagal: ' . $e->getMessage());
+                return back()->with('error', 'Gagal import: ' . $e->getMessage());
+            }
+        }
+
+        $scope = fn () => Verification::where('tahun', $request->tahun)
+            ->where('company', $request->company)
+            ->where('tipe', $mode);
+
         try {
-            $headers = $request->mode === 'harian'
+            $headers = $mode === 'harian'
                 ? [
                     SpreadsheetImportHeaders::TOOL_NAME,
                     ['tanggal', 'date'],
                     ['qa_1', 'qa1'],
                 ]
                 : SpreadsheetImportHeaders::VERIFICATION_MONTHLY;
+
             $import = SpreadsheetSheetSelector::forHeaders(
                 $request->file('file'),
                 $headers,
                 fn (int $rowHeader) => new VerificationImport(
                     $request->tahun,
-                    $request->mode,
+                    $mode,
                     $request->company,
                     $rowHeader,
                 ),
+                30,
+                $routedSheetIndex,
             );
-            Excel::import(
-                $import,
-                $request->file('file')
-            );
+
+            $before = $scope()->count();
+            // Transaksi: kalau ada 1 baris error, semua dibatalkan (tidak setengah masuk).
+            DB::transaction(fn () => Excel::import($import, $request->file('file')));
+            $imported = $scope()->count() - $before;
+
+            if ($imported === 0) {
+                return back()->with('error', 'File terbaca, tetapi tidak ada baris alat yang tersimpan. '
+                    . 'Pastikan kolom Tool Name terisi dan format file sesuai mode '
+                    . ($mode === 'harian' ? 'Bulanan (Tool Name, Tanggal, QA 1, ...)' : 'Tahunan (Tool Name, Jan ... Dec)') . '.');
+            }
 
             $this->logActivity(
                 'CREATE',
                 'verifikasi',
                 null,
-                'Import Excel mode ' . strtoupper($request->mode) . ' tahun ' . $request->tahun . ' (' . $request->company . ')',
+                'Import Excel mode ' . strtoupper($mode) . ' tahun ' . $request->tahun . ' (' . $request->company . ')',
                 null,
-                ['tahun' => $request->tahun, 'mode' => $request->mode, 'company' => $request->company, 'file' => $request->file('file')->getClientOriginalName()]
+                ['tahun' => $request->tahun, 'mode' => $mode, 'company' => $request->company, 'file' => $request->file('file')->getClientOriginalName(), 'baris' => $imported]
             );
 
             return redirect()->route('verifikasi.index', [
                 'tahun' => $request->tahun,
-                'mode' => $request->mode,
+                'mode' => $mode,
                 'company' => $request->company,
-            ])->with('success', 'Data berhasil di-import.');
-        } catch (\Exception $e) {
+            ])->with('success', $imported . ' baris berhasil di-import.');
+        } catch (\Throwable $e) {
+            Log::warning('Import verifikasi gagal: ' . $e->getMessage());
             return back()->with('error', 'Gagal import: ' . $e->getMessage());
         }
     }
@@ -413,10 +529,10 @@ class VerificationController extends Controller
             'company' => 'nullable|in:HAMATETSU,NISSO GIKEN',
         ]);
         $tahun = $filters['tahun'] ?? date('Y');
-        $mode = $filters['mode'] ?? 'bulanan';
         $company = $filters['company'] ?? 'HAMATETSU';
+        $mode = $filters['mode'] ?? ($company === 'NISSO GIKEN' ? 'harian' : 'bulanan');
         if ($company === 'NISSO GIKEN') {
-            $mode = 'harian';
+            $mode = 'bulanan';
         }
 
         $labelMode = $mode === 'bulanan' ? 'tahunan' : 'bulanan';
@@ -438,10 +554,10 @@ class VerificationController extends Controller
             'company' => 'nullable|in:HAMATETSU,NISSO GIKEN',
         ]);
         $tahun = $filters['tahun'] ?? date('Y');
-        $mode = $filters['mode'] ?? 'bulanan';
         $company = $filters['company'] ?? 'HAMATETSU';
+        $mode = $filters['mode'] ?? ($company === 'NISSO GIKEN' ? 'harian' : 'bulanan');
         if ($company === 'NISSO GIKEN') {
-            $mode = 'harian';
+            $mode = 'bulanan';
         }
 
         $data = Verification::where('tahun', $tahun)
@@ -469,9 +585,10 @@ class VerificationController extends Controller
     public function downloadTemplate(Request $request)
     {
         $filters = $request->validate(['mode' => 'nullable|in:bulanan,harian']);
-        $mode = $filters['mode'] ?? 'bulanan';
-        if ($request->input('company') === 'NISSO GIKEN') {
-            $mode = 'harian';
+        $company = $request->input('company', 'HAMATETSU');
+        $mode = $filters['mode'] ?? ($company === 'NISSO GIKEN' ? 'harian' : 'bulanan');
+        if ($company === 'NISSO GIKEN') {
+            $mode = 'bulanan';
         }
 
         $labelMode = $mode === 'bulanan' ? 'tahunan' : 'bulanan';

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\External;
+use App\Models\Internal;
 use App\Models\ExternalMachine;
 use App\Models\Tool;
 use App\Models\DocumentCounter;
@@ -28,20 +29,29 @@ class CalibrationController extends Controller
     public function eksternalSmall(Request $request)
     {
         $filters = $request->validate([
-            'tahun' => 'nullable|integer|between:2000,2100', 
-            'company' => 'nullable|in:HAMATETSU,NISSO GIKEN'
+            'tahun' => 'nullable|integer|between:2000,2100',
+            'company' => 'nullable|in:HAMATETSU,NISSO GIKEN',
+            'jenis' => 'nullable|in:eksternal,internal',
         ]);
-        
+
         $tahun = $filters['tahun'] ?? date('Y');
         $company = $filters['company'] ?? 'HAMATETSU';
+        $jenis = $filters['jenis'] ?? 'eksternal';
 
-        // UPDATE: Tambahkan filter ->where('company', $company)
-        $schedules = External::where('tahun', $tahun)
-            ->where('company', $company)
-            ->orderBy('tool_name', 'asc')
-            ->get();
+        if ($jenis === 'internal') {
+            // Kalibrasi internal: data difilter per perusahaan (HAMATETSU / NISSO GIKEN)
+            $schedules = Internal::where('tahun', $tahun)
+                ->where('company', $company)
+                ->orderBy('tool_name', 'asc')
+                ->get();
+        } else {
+            // Kalibrasi eksternal: tidak difilter per perusahaan (sesuai use case)
+            $schedules = External::where('tahun', $tahun)
+                ->orderBy('tool_name', 'asc')
+                ->get();
+        }
 
-        return view('external.small-tools', compact('schedules', 'tahun', 'company'));
+        return view('external.small-tools', compact('schedules', 'tahun', 'company', 'jenis'));
     }
 
     public function eksternalSmallCreate(Request $request)
@@ -207,9 +217,8 @@ class CalibrationController extends Controller
         $tahun = $yearData['tahun'] ?? date('Y');
         $company = $yearData['company'] ?? 'HAMATETSU';
 
-        // UPDATE: Tambahkan filter ->where('company', $company)
+        // Kalibrasi eksternal tidak difilter per perusahaan (sesuai use case)
         $data = External::where('tahun', $tahun)
-            ->where('company', $company)
             ->orderBy('tool_name', 'asc')
             ->get();
 
