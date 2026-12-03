@@ -105,6 +105,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/defects', [ToolDefectController::class, 'store'])->name('defects.store');
     Route::get('/defects/import', [ToolDefectController::class, 'importForm'])->name('defects.import.form');
     Route::post('/defects/import', [ToolDefectController::class, 'importStore'])->name('defects.import.store');
+    Route::post('/defect/chart-title', [ToolDefectController::class, 'updateChartTitle'])->name('defects.chart-title.update');
     Route::get('/defects/export/excel', [ToolDefectController::class, 'exportExcel'])->name('defects.export.excel');
     Route::get('/defects/export/pdf', [ToolDefectController::class, 'exportPdf'])->name('defects.export.pdf');
 

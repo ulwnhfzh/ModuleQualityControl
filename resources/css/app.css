@@ -126,6 +126,12 @@
         box-shadow: inset 0 -1px 0 #d9d9d9;
     }
 
+    .notification-target-highlight {
+        outline: 3px solid #2563eb !important;
+        outline-offset: -3px;
+        background-color: #dbeafe !important;
+    }
+
     /* Kolom Aksi (sticky kanan) tetap di atas header lain saat scroll horizontal */
     main .table-sticky-scroll thead th[class*="right-0"],
     main .table-sticky-scroll thead th.sticky-col {

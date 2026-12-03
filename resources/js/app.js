@@ -6,6 +6,26 @@ window.Alpine = Alpine;
 
 Alpine.start();
 
+document.querySelectorAll('[data-auto-dismiss]').forEach((message) => {
+    window.setTimeout(() => {
+        message.style.transition = 'opacity 300ms ease';
+        message.style.opacity = '0';
+        window.setTimeout(() => message.remove(), 300);
+    }, 5000);
+});
+
+const notificationTargetId = window.location.hash.slice(1);
+if (/^(schedule|verifikasi)-\d+$/.test(notificationTargetId)) {
+    const notificationTarget = document.getElementById(notificationTargetId);
+    if (notificationTarget) {
+        notificationTarget.classList.add('notification-target-highlight');
+        notificationTarget.scrollIntoView({ block: 'center' });
+        window.addEventListener('pointermove', () => {
+            notificationTarget.classList.remove('notification-target-highlight');
+        }, { once: true });
+    }
+}
+
 function parseDateEntry(value) {
     const input = value.trim();
     if (!input) return { empty: true, iso: '' };
