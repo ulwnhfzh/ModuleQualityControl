@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Imports\InternalImport;
 use App\Imports\ProductionDataImport;
 use App\Imports\SpreadsheetImportHeaders;
+use App\Imports\SpreadsheetInput;
 use App\Imports\SpreadsheetSheetSelector;
 use App\Models\Internal;
 use App\Models\ProductionData;
@@ -61,6 +62,55 @@ class SpreadsheetSheetSelectorTest extends TestCase
             Internal::query()->orderBy('tool_name')->pluck('tool_name')->all(),
         );
         $this->assertDatabaseMissing('internals', ['tool_name' => 'EXTERNAL ONLY']);
+    }
+
+    public function test_it_imports_nissho_monthly_schedule_from_header_row_six_with_exact_month_totals(): void
+    {
+        $workbook = new Spreadsheet;
+        $sheet = $workbook->getActiveSheet();
+        $sheet->setTitle('2026');
+        $sheet->fromArray([
+            ['JADWAL KALIBRASI INTERNAL'],
+            ['PT. NISSHO GIKEN'],
+            ['TAHUN', 2026],
+            [null],
+            [null],
+            ['NO', 'TOOL NAME', 'QTY', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
+            [1, 'CALIPER', 5, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1],
+            [2, 'DIAL GAUGE', 8, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1],
+            [3, 'HEIGHT GAUGE', 2, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+            [4, 'HOLETESTER', 3, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0],
+            [5, 'OUTSIDE MICROMETER', 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+            [6, 'PICKTESTER', 2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0],
+            [7, 'RING MASTER', 6, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 1, 0],
+            [8, 'TIMBANGAN', 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0],
+        ]);
+
+        $path = tempnam(sys_get_temp_dir(), 'nissho-internal-');
+        (new Xlsx($workbook))->save($path);
+        $workbook->disconnectWorksheets();
+
+        try {
+            $selected = SpreadsheetSheetSelector::forHeaders(
+                $path,
+                SpreadsheetImportHeaders::INTERNAL_MONTHLY,
+                fn (int $rowHeader) => new InternalImport('2026', 'NISSO GIKEN', $rowHeader),
+            );
+            Excel::import($selected, $path);
+        } finally {
+            @unlink($path);
+        }
+
+        $rows = Internal::query()->where('company', 'NISSO GIKEN')->get();
+        $this->assertCount(8, $rows);
+        $this->assertSame(29, (int) $rows->sum('qty'));
+        $this->assertSame(
+            [1, 3, 2, 3, 2, 3, 2, 3, 2, 3, 3, 2],
+            array_map(
+                fn (string $month): int => (int) $rows->sum($month),
+                SpreadsheetInput::MONTH_FIELDS,
+            ),
+        );
     }
 
     public function test_it_rejects_workbooks_without_a_matching_feature_table(): void
