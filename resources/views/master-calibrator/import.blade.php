@@ -3,10 +3,13 @@
 @section('content')
 <div class="mx-auto mt-10 max-w-xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
     <h1 class="mb-1 text-lg font-bold text-slate-800">Import Master Kalibrator</h1>
-    <p class="mb-6 text-sm text-slate-500">Pilih workbook Excel (.xlsx / .xls) untuk diunggah.</p>
+    <p class="mb-6 text-sm text-slate-500">Pilih workbook Excel (.xlsx / .xls). Import membaca kolom Tool Name, Retention Calibration, Start/Next Calibration, dan JAN–DEC, lalu mengabaikan baris TOTAL.</p>
 
     @if($errors->any())
         <div class="mb-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>
+    @endif
+    @if(session('error'))
+        <div class="mb-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ session('error') }}</div>
     @endif
 
     <form action="{{ route('master-calibrator.import') }}" method="POST" enctype="multipart/form-data" class="space-y-4">

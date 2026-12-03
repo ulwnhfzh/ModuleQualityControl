@@ -3,7 +3,7 @@
 @section('content')
 
 @if(session('success'))
-<div class="bg-blue-100 border border-blue-400 text-blue-700 rounded mb-3 md:mb-4 px-3 py-2 text-xs sm:px-4 sm:py-3 sm:text-sm">
+<div data-auto-dismiss class="bg-blue-100 border border-blue-400 text-blue-700 rounded mb-3 md:mb-4 px-3 py-2 text-xs sm:px-4 sm:py-3 sm:text-sm">
     {{ session('success') }}
 </div>
 @endif
@@ -21,6 +21,15 @@
             @if(request('sidebar_context') === 'external-list-up')
                 <input type="hidden" name="sidebar_context" value="external-list-up">
             @endif
+            <div class="flex items-center gap-2">
+                <label for="jenis-kalibrasi" class="text-[10px] sm:text-xs font-semibold text-gray-500 whitespace-nowrap">JENIS</label>
+                <select id="jenis-kalibrasi" name="jenis"
+                        onchange="if (this.value === 'internal') this.form.action = '{{ route('eksternal.small') }}'; this.form.submit()"
+                        class="border border-gray-300 rounded text-xs sm:text-sm bg-white px-2 py-1.5 sm:px-3 sm:py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="eksternal" selected>Kalibrasi Eksternal</option>
+                    <option value="internal">Kalibrasi Internal</option>
+                </select>
+            </div>
             <div class="flex items-center gap-2">
                 <label for="kategori" class="text-[10px] sm:text-xs font-semibold text-gray-500 whitespace-nowrap">KATEGORI</label>
                 <select id="kategori" aria-label="Kategori kalibrasi eksternal"
@@ -91,34 +100,21 @@
 <div class="bg-white rounded-lg shadow-sm overflow-hidden">
     <div class="p-4 border-b border-slate-200">
         <h2 class="text-lg font-bold text-slate-800">Master Kalibrator — {{ $tahun }}</h2>
-        <p class="text-xs text-slate-500 mt-1">Struktur kolom mengikuti workbook master: identitas alat, hasil per bulan, dan catatan.</p>
+        <p class="text-xs text-slate-500 mt-1">Struktur kolom mengikuti workbook: masa retensi, tahun kalibrasi, dan jadwal bulanan.</p>
     </div>
 
-    <div class="overflow-x-auto table-sticky-scroll"style="-webkit-overflow-scrolling: touch;">
-        <table class="data-grid w-full text-xs text-left whitespace-nowrap min-w-[1500px] border-collapse">
+    <div class="overflow-x-auto table-sticky-scroll" style="-webkit-overflow-scrolling: touch;">
+        <table class="data-grid w-full text-xs text-left whitespace-nowrap min-w-[1300px] border-collapse">
             <thead class="table-header uppercase bg-blue-600 text-white">
                 <tr>
                     <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs">No</th>
                     <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs">Tool Name</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs">Type</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs">Size</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs">Number Seri</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs">Number Reg</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs">Part Name</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs">Part Number</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs text-center">Jan</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs text-center">Feb</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs text-center">Mar</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs text-center">Apr</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs text-center">May</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs text-center">Jun</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs text-center">Jul</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs text-center">Aug</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs text-center">Sep</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs text-center">Oct</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs text-center">Nov</th>
-                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs text-center">Dec</th>
-                    <th class="px-2 py-2 md:py-3 text-[10px] md:text-xs">Note</th>
+                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs">Retention Calibration</th>
+                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs">Start Calibration</th>
+                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-[10px] md:text-xs">Next Calibration</th>
+                    @foreach(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] as $month)
+                        <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-center text-[10px] md:text-xs">{{ $month }}</th>
+                    @endforeach
                     @if(Auth::check() && Auth::user()->role === 'admin')
                         <th class="px-2 py-2 md:py-3 text-[10px] md:text-xs text-center sticky right-0 bg-blue-700">Aksi</th>
                     @endif
@@ -129,26 +125,12 @@
                 <tr class="border-b {{ $index % 2 == 0 ? 'bg-white' : 'bg-gray-50' }} hover:bg-blue-50">
                     <td class="px-2 py-2 font-semibold text-[11px] md:text-xs">{{ $index + 1 }}</td>
                     <td class="px-2 py-2 font-medium text-[11px] md:text-xs">{{ $item->tool_name }}</td>
-                    <td class="px-2 py-2 text-[11px] md:text-xs">{{ $item->type ?? '-' }}</td>
-                    <td class="px-2 py-2 text-[11px] md:text-xs">{{ $item->size ?? '-' }}</td>
-                    <td class="px-2 py-2 text-[11px] md:text-xs">{{ $item->number_seri ?? '-' }}</td>
-                    <td class="px-2 py-2 text-[11px] md:text-xs">{{ $item->number_reg ?? '-' }}</td>
-                    <td class="px-2 py-2 text-[11px] md:text-xs">{{ $item->part_name ?? '-' }}</td>
-                    <td class="px-2 py-2 text-[11px] md:text-xs">{{ $item->part_number ?? '-' }}</td>
-                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->jan ?? 0 }}</td>
-                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->feb ?? 0 }}</td>
-                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->mar ?? 0 }}</td>
-                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->apr ?? 0 }}</td>
-                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->may ?? 0 }}</td>
-                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->jun ?? 0 }}</td>
-                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->jul ?? 0 }}</td>
-                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->aug ?? 0 }}</td>
-                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->sep ?? 0 }}</td>
-                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->oct ?? 0 }}</td>
-                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->nov ?? 0 }}</td>
-                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->dec ?? 0 }}</td>
-                    <td class="px-2 py-2 text-[11px] md:text-xs max-w-[200px] truncate" title="{{ $item->note }}">{{ $item->note ?? '-' }}</td>
-
+                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->retention_calibration ?? '-' }}</td>
+                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->start_calibration ?? '-' }}</td>
+                    <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->next_calibration ?? '-' }}</td>
+                    @foreach(['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'] as $month)
+                        <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->{$month} ?? 0 }}</td>
+                    @endforeach
                     @if(Auth::check() && Auth::user()->role === 'admin')
                     <td class="px-2 py-2 text-center bg-white sticky right-0 border-l border-gray-200">
                         <div class="flex justify-center gap-1">
@@ -164,12 +146,25 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="21" class="text-center py-6 md:py-8 text-gray-500 text-xs md:text-sm px-4">
+                    <td colspan="{{ Auth::check() && Auth::user()->role === 'admin' ? 18 : 17 }}" class="text-center py-6 md:py-8 text-gray-500 text-xs md:text-sm px-4">
                         Belum ada data Master Kalibrator untuk tahun <strong>{{ $tahun }}</strong>.
                     </td>
                 </tr>
                 @endforelse
             </tbody>
+            @if($schedules->isNotEmpty())
+                <tfoot>
+                    <tr class="border-t-2 border-slate-400 bg-slate-100 font-bold">
+                        <td colspan="5" class="px-2 py-2 text-right">TOTAL</td>
+                        @foreach(['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'] as $month)
+                            <td class="px-2 py-2 text-center">{{ $schedules->sum(fn ($row) => (int) $row->{$month}) }}</td>
+                        @endforeach
+                        @if(Auth::check() && Auth::user()->role === 'admin')
+                            <td class="sticky right-0 bg-slate-100"></td>
+                        @endif
+                    </tr>
+                </tfoot>
+            @endif
         </table>
     </div>
 </div>

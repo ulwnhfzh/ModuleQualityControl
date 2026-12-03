@@ -23,16 +23,12 @@
             <tr>
                 <th>No</th>
                 <th>Tool Name</th>
-                <th>Type</th>
-                <th>Size</th>
-                <th>Number Seri</th>
-                <th>Number Reg</th>
-                <th>Part Name</th>
-                <th>Part Number</th>
+                <th>Retention Calibration</th>
+                <th>Start Calibration</th>
+                <th>Next Calibration</th>
                 @foreach(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] as $month)
                     <th>{{ $month }}</th>
                 @endforeach
-                <th>Note</th>
             </tr>
         </thead>
         <tbody>
@@ -40,20 +36,24 @@
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <td class="text-left">{{ $item->tool_name }}</td>
-                    <td>{{ $item->type ?: '-' }}</td>
-                    <td>{{ $item->size ?: '-' }}</td>
-                    <td>{{ $item->number_seri ?: '-' }}</td>
-                    <td>{{ $item->number_reg ?: '-' }}</td>
-                    <td>{{ $item->part_name ?: '-' }}</td>
-                    <td>{{ $item->part_number ?: '-' }}</td>
+                    <td>{{ $item->retention_calibration ?? '-' }}</td>
+                    <td>{{ $item->start_calibration ?? '-' }}</td>
+                    <td>{{ $item->next_calibration ?? '-' }}</td>
                     @foreach(['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'] as $month)
-                        <td>{{ $item->{$month} ?? '-' }}</td>
+                        <td>{{ $item->{$month} ?? 0 }}</td>
                     @endforeach
-                    <td class="text-left">{{ $item->note ?: '-' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="21">Belum ada data Master Kalibrator untuk tahun {{ $tahun }}.</td></tr>
+                <tr><td colspan="17">Belum ada data Master Kalibrator untuk tahun {{ $tahun }}.</td></tr>
             @endforelse
+            @if($schedules->isNotEmpty())
+                <tr>
+                    <td colspan="5" style="text-align:right;font-weight:bold;">TOTAL</td>
+                    @foreach(['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'] as $month)
+                        <td><strong>{{ $schedules->sum(fn ($row) => (int) $row->{$month}) }}</strong></td>
+                    @endforeach
+                </tr>
+            @endif
         </tbody>
     </table>
 </body>
