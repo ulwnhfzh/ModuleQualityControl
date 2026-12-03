@@ -3,7 +3,7 @@
 @section('content')
 <div class="feature-toolbar mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 lg:px-5">
     @if(session('success'))
-        <div class="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">{{ session('success') }}</div>
+        <div data-auto-dismiss class="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">{{ session('success') }}</div>
     @endif
     @if($errors->any())
         <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>
@@ -128,7 +128,7 @@
             </thead>
             <tbody>
                 @forelse($schedules as $index => $schedule)
-                    <tr class="{{ $index % 2 ? 'bg-slate-50' : 'bg-white' }} hover:bg-blue-50/50">
+                    <tr id="schedule-{{ $schedule->id }}" class="scroll-mt-24 {{ $index % 2 ? 'bg-slate-50' : 'bg-white' }} hover:bg-blue-50/50">
                         <td class="border px-3 py-3 text-center">{{ ($schedules->firstItem() ?? 1) + $index }}</td>
                         <td class="border px-3 py-3 font-semibold text-slate-800">{{ $schedule->tool_name ?: '-' }}</td>
                         <td class="border px-3 py-3 text-center">{{ $schedule->tool_type ?: '-' }}</td>

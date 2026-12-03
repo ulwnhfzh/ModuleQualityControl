@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="feature-toolbar mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 lg:px-5">
-    @if(session('success'))<div class="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">{{ session('success') }}</div>@endif
+    @if(session('success'))<div data-auto-dismiss class="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">{{ session('success') }}</div>@endif
     @if($errors->any())<div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>@endif
 
     <div class="feature-toolbar-layout flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
@@ -129,7 +129,7 @@
             <tbody>
                 @forelse($schedules as $index => $schedule)
                     @php($hasNg = strtoupper(trim((string) $schedule->jgm)) === 'NG' || strtoupper(trim((string) $schedule->period2_jgm)) === 'NG')
-                    <tr id="schedule-{{ $schedule->id }}" class="target:ring-2 target:ring-blue-500 target:bg-blue-100/70 scroll-mt-24 {{ $hasNg ? 'bg-rose-100 text-rose-900 hover:bg-rose-200' : ($index % 2 ? 'bg-slate-50' : 'bg-white') . ' hover:bg-blue-50' }}">
+                    <tr id="schedule-{{ $schedule->id }}" class="scroll-mt-24 {{ $hasNg ? 'bg-rose-100 text-rose-900 hover:bg-rose-200' : ($index % 2 ? 'bg-slate-50' : 'bg-white') . ' hover:bg-blue-50' }}">
                         <td class="border px-3 py-3 text-center">{{ ($schedules->firstItem() ?? 1) + $index }}</td>
                         <td class="border px-3 py-3 font-semibold {{ $hasNg ? 'text-rose-950' : 'text-slate-800' }}">{{ $schedule->tool_name }}</td>
                         <td class="border px-3 py-3 text-center">{{ $schedule->tool_type }}</td>

@@ -56,6 +56,24 @@ class VerificationPeriodTest extends TestCase
         }
     }
 
+    public function test_list_up_type_dropdown_keeps_qc2_available_for_both_companies(): void
+    {
+        $admin = $this->createAdmin();
+
+        foreach (['HAMATETSU', 'NISSO GIKEN'] as $company) {
+            $response = $this->actingAs($admin)
+                ->get(route('verifikasi.periode.index', [
+                    'tahun' => 2026,
+                    'jenis' => 'verifikasi',
+                    'company' => $company,
+                ]));
+
+            $response->assertOk()
+                ->assertSee('id="option-qc2"', false);
+            $this->assertStringNotContainsString('qc2Option.hidden', $response->getContent());
+        }
+    }
+
     public function test_quality_control_list_up_pages_search_by_tool_and_shop_and_paginate_100_rows(): void
     {
         $admin = $this->createAdmin();
