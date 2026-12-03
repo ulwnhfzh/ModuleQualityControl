@@ -3,7 +3,7 @@
 @section('content')
 
 @if(session('success'))
-<div class="bg-blue-100 border border-blue-400 text-blue-700 rounded mb-3 md:mb-4 px-3 py-2 text-xs sm:px-4 sm:py-3 sm:text-sm">
+<div data-auto-dismiss class="bg-blue-100 border border-blue-400 text-blue-700 rounded mb-3 md:mb-4 px-3 py-2 text-xs sm:px-4 sm:py-3 sm:text-sm">
     {{ session('success') }}
 </div>
 @endif
@@ -16,7 +16,13 @@
 
 <div class="feature-toolbar bg-white rounded-lg shadow-sm mb-3 md:mb-4 p-3 sm:p-4">
     <div class="feature-toolbar-layout flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
-        <form method="GET" action="{{ route('internal.index') }}" class="flex items-center gap-2">
+        <form method="GET" action="{{ route('internal.index') }}" class="flex flex-wrap items-center gap-2">
+            <label for="company" class="text-[10px] sm:text-xs font-semibold text-gray-500 whitespace-nowrap">PERUSAHAAN</label>
+            <select id="company" name="company" onchange="this.form.submit()"
+                    class="border border-gray-300 rounded text-xs sm:text-sm bg-white px-2 py-1.5 sm:px-3 sm:py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="HAMATETSU" {{ $company === 'HAMATETSU' ? 'selected' : '' }}>HAMATETSU</option>
+                <option value="NISSO GIKEN" {{ $company === 'NISSO GIKEN' ? 'selected' : '' }}>NISSHO GIKEN</option>
+            </select>
             <label class="text-[10px] sm:text-xs font-semibold text-gray-500 whitespace-nowrap">TAHUN</label>
             <select name="tahun" onchange="this.form.submit()"
                     class="border border-gray-300 rounded text-xs sm:text-sm bg-white px-2 py-1.5 sm:px-3 sm:py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">

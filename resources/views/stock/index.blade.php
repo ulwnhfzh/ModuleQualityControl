@@ -8,7 +8,7 @@
         $selectedMonthEnd = \Illuminate\Support\Carbon::parse($selectedMonthStart)->endOfMonth()->toDateString();
     @endphp
     @if(session('success'))
-        <div class="border border-blue-300 bg-blue-50 px-4 py-3 text-sm text-blue-900">{{ session('success') }}</div>
+        <div data-auto-dismiss class="border border-blue-300 bg-blue-50 px-4 py-3 text-sm text-blue-900">{{ session('success') }}</div>
     @endif
     @if($errors->any())
         <div class="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">

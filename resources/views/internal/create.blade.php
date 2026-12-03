@@ -4,7 +4,7 @@
 <div class="bg-white p-6 rounded-lg shadow-sm mb-6 max-w-4xl mx-auto">
     <h2 class="text-xl font-bold mb-4">Tambah Jadwal Kalibrasi Internal</h2>
     @if(session('success'))
-        <div class="mb-4 rounded border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">{{ session('success') }}</div>
+        <div data-auto-dismiss class="mb-4 rounded border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">{{ session('success') }}</div>
     @endif
 
     @if ($errors->any())

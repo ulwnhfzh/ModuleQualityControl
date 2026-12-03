@@ -67,7 +67,7 @@
 
 <div class="overflow-hidden rounded-lg bg-white p-3 shadow-sm sm:p-6">
     @if(session('success'))
-        <div class="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">{{ session('success') }}</div>
+        <div data-auto-dismiss class="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">{{ session('success') }}</div>
     @endif
     @if(session('error'))
         <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{{ session('error') }}</div>

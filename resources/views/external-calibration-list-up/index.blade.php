@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-@if(session('success'))<div class="mb-3 rounded border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">{{ session('success') }}</div>@endif
+@if(session('success'))<div data-auto-dismiss class="mb-3 rounded border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">{{ session('success') }}</div>@endif
 @if(session('error'))<div class="mb-3 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ session('error') }}</div>@endif
 @if($errors->any())<div class="mb-3 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>@endif
 
@@ -132,7 +132,7 @@
             <tbody>
                 @forelse($schedules as $index => $item)
                     @php($hasNg = strtoupper(trim((string) $item->jgm)) === 'NG')
-                    <tr id="schedule-{{ $item->id }}" class="target:ring-2 target:ring-blue-500 target:bg-blue-100/70 scroll-mt-24 {{ $hasNg ? 'bg-rose-100 text-rose-900 hover:bg-rose-200' : ($index % 2 ? 'bg-slate-50' : 'bg-white') . ' hover:bg-blue-50' }}">
+                    <tr id="schedule-{{ $item->id }}" class="scroll-mt-24 {{ $hasNg ? 'bg-rose-100 text-rose-900 hover:bg-rose-200' : ($index % 2 ? 'bg-slate-50' : 'bg-white') . ' hover:bg-blue-50' }}">
                         <td class="border border-slate-200 px-3 py-2 text-center">{{ ($schedules->firstItem() ?? 1) + $index }}</td>
                         <td class="border border-slate-200 px-3 py-2 font-semibold {{ $hasNg ? 'text-rose-950' : '' }}">{{ $item->tool_name }}</td>
                         <td class="border border-slate-200 px-3 py-2">{{ $item->specification ?: '-' }}</td>

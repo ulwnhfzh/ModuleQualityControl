@@ -3,7 +3,7 @@
 @section('content')
 
 @if(session('success'))
-<div class="bg-blue-100 border border-blue-400 text-blue-700 rounded mb-3 px-4 py-3 text-sm">
+<div data-auto-dismiss class="bg-blue-100 border border-blue-400 text-blue-700 rounded mb-3 px-4 py-3 text-sm">
     {{ session('success') }}
 </div>
 @endif
