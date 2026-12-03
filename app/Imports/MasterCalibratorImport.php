@@ -3,47 +3,130 @@
 namespace App\Imports;
 
 use App\Models\MasterCalibrator;
-use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\ToCollection;
-use Maatwebsite\Excel\Concerns\WithStartRow;
+use Maatwebsite\Excel\Concerns\ToModel;
+use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
+use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use RuntimeException;
 
-class MasterCalibratorImport implements ToCollection, WithStartRow
+class MasterCalibratorImport implements ToModel, WithCalculatedFormulas, WithHeadingRow
 {
-    public function __construct(private int $year, private int $firstDataRow = 4) {}
+    private const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-    public function startRow(): int { return $this->firstDataRow; }
+    private int $rowOrder = 0;
 
-    public function collection(Collection $rows): void
+    public function __construct(private int $year, private int $rowHeader = 1) {}
+
+    public function headingRow(): int
     {
-        foreach ($rows as $row) {
-            $name = trim((string) ($row[1] ?? ''));
-            if ($name === '') continue;
-
-            $data = [
-                'tahun' => $this->year,
-                'tool_name' => strtoupper($name),
-                'type' => $this->value($row[2] ?? null),
-                'size' => $this->value($row[3] ?? null),
-                'number_seri' => $this->value($row[4] ?? null),
-                'number_reg' => $this->value($row[5] ?? null),
-                'part_name' => $this->value($row[6] ?? null),
-                'part_number' => $this->value($row[7] ?? null),
-                'note' => $this->value($row[20] ?? null),
-            ];
-            foreach (['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'] as $index => $month) {
-                $data[$month] = $this->value($row[8 + $index] ?? null);
-            }
-
-            MasterCalibrator::updateOrCreate(
-                ['tahun' => $data['tahun'], 'tool_name' => $data['tool_name'], 'size' => $data['size'], 'number_reg' => $data['number_reg']],
-                $data
-            );
-        }
+        return $this->rowHeader;
     }
 
-    private function value(mixed $value): ?string
+    public function model(array $row)
+    {
+        $name = trim((string) ($row['tool_name'] ?? ''));
+        if ($name === '' || mb_strtoupper($name) === 'TOTAL') {
+            return null;
+        }
+
+        $data = [
+            'tahun' => $this->year,
+            'tool_name' => mb_strtoupper($name),
+        ];
+
+        $isCalibrationSchedule = $this->hasAny($row, [
+            'retention_calibration', 'retention', 'retensi', 'start_calibration',
+            'start', 'next_calibration', 'next_date',
+        ]);
+        $integerFields = [
+            'retention_calibration' => ['retention_calibration', 'retention', 'retention_period', 'retensi'],
+        ];
+        $textFields = [
+            'start_calibration' => ['start_calibration', 'calibration_start', 'start'],
+            'next_calibration' => ['next_calibration', 'calibration_next', 'next_date', 'next'],
+            'type' => ['type', 'tool_type', 'tipe'],
+            'size' => ['size', 'specification', 'ukuran'],
+            'number_seri' => ['number_seri', 'serial_number', 'nomor_seri'],
+            'number_reg' => ['number_reg', 'number_registration', 'registration_number', 'nomor_registrasi'],
+            'part_name' => ['part_name', 'part'],
+            'part_number' => ['part_number', 'part_no'],
+            'note' => ['note', 'remarks', 'keterangan'],
+        ];
+
+        foreach ($integerFields as $field => $aliases) {
+            if ($this->hasAny($row, $aliases)) {
+                $data[$field] = $this->integer($this->firstValue($row, $aliases), 'RETENTION CALIBRATION', $name);
+            }
+        }
+
+        foreach ($textFields as $field => $aliases) {
+            if ($this->hasAny($row, $aliases)) {
+                $data[$field] = $this->text($this->firstValue($row, $aliases));
+            }
+        }
+
+        foreach (self::MONTHS as $month) {
+            if (array_key_exists($month, $row)) {
+                $data[$month] = $isCalibrationSchedule
+                    ? ($this->integer($row[$month], strtoupper($month), $name) ?? 0)
+                    : $this->text($row[$month]);
+            }
+        }
+
+        $data['sort_order'] = $this->integer($row['no'] ?? null, 'NO', $name) ?? ++$this->rowOrder;
+
+        $identity = ['tahun' => $this->year, 'tool_name' => $data['tool_name']];
+        if (! $isCalibrationSchedule && $this->hasAny($row, [...$textFields['size'], ...$textFields['number_reg']])) {
+            $identity['size'] = $data['size'] ?? null;
+            $identity['number_reg'] = $data['number_reg'] ?? null;
+        }
+
+        MasterCalibrator::updateOrCreate($identity, $data);
+
+        return null;
+    }
+
+    private function hasAny(array $row, array $keys): bool
+    {
+        foreach ($keys as $key) {
+            if (array_key_exists($key, $row)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function firstValue(array $row, array $keys): mixed
+    {
+        foreach ($keys as $key) {
+            $value = $row[$key] ?? null;
+            if ($value !== null && trim((string) $value) !== '' && trim((string) $value) !== '-') {
+                return $value;
+            }
+        }
+
+        return null;
+    }
+
+    private function integer(mixed $value, string $field, string $toolName): ?int
     {
         $value = trim((string) ($value ?? ''));
+
+        if ($value === '' || $value === '-') {
+            return null;
+        }
+
+        if (! is_numeric($value) || (float) $value !== (float) (int) $value) {
+            throw new RuntimeException("Nilai {$field} untuk {$toolName} harus berupa bilangan bulat.");
+        }
+
+        return (int) $value;
+    }
+
+    private function text(mixed $value): ?string
+    {
+        $value = trim((string) ($value ?? ''));
+
         return $value === '' || $value === '-' ? null : $value;
     }
 }
