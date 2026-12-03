@@ -31,6 +31,7 @@ class InternalExport implements FromCollection, WithHeadings, WithMapping, WithS
     public function collection()
     {
         $this->data = Internal::where('tahun', $this->tahun)
+            ->where('company', $this->company)
             ->orderBy('tool_name', 'asc')
             ->get();
 

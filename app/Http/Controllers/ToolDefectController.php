@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\ToolDefect;
 use App\Models\ListUpNg;
+use App\Models\ChartTitle;
 use App\Imports\ToolDefectsImport;
 use App\Exports\ToolDefectsExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -55,7 +57,6 @@ class ToolDefectController extends Controller
                 ->select('tool_name', DB::raw('COUNT(*) as total'))
                 ->groupBy('tool_name')
                 ->orderByDesc('total')
-                ->limit(20)
                 ->get()
                 ->map(fn ($row) => ['label' => $row->tool_name, 'value' => (int) $row->total])
                 ->all();
@@ -122,10 +123,29 @@ class ToolDefectController extends Controller
 
         $existingDefects = $rawData->keyBy('division');
 
+        $chartTitles = ChartTitle::titles();
+
         return view('defects.index', compact(
             'tahun', 'bulanFilter', 'jenisKerusakan', 'sortedData', 'footerTotals', 'existingDefects', 'isListUpNgRecap', 'hasYearData',
-            'monthLabels', 'monthlyTotals', 'defectTotals', 'divisionTotals', 'toolNameTotals'
+            'monthLabels', 'monthlyTotals', 'defectTotals', 'divisionTotals', 'toolNameTotals', 'chartTitles'
         ));
+    }
+
+    public function updateChartTitle(Request $request)
+    {
+        abort_unless(Auth::check() && Auth::user()->role === 'admin', 403);
+
+        $data = $request->validate([
+            'chart_key' => 'required|in:' . implode(',', array_keys(ChartTitle::DEFAULTS)),
+            'title' => 'required|string|max:200',
+        ]);
+
+        ChartTitle::updateOrCreate(
+            ['chart_key' => $data['chart_key']],
+            ['title' => trim($data['title'])]
+        );
+
+        return back()->with('success', 'Judul grafik berhasil diubah.');
     }
 
     private function defectValue(ToolDefect $row, string $field): int

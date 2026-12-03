@@ -35,6 +35,12 @@ class SpreadsheetImportHeaders
         ['qty_set'],
     ];
 
+    // Import kalibrasi eksternal small tool:: qty_set dihitung dari bulan, jadi tidak wajib ada di file
+    public const EXTERNAL_SMALL_IMPORT = [
+        self::TOOL_NAME,
+        ...self::MONTHS,
+    ];
+
     // Tipe verifikasi diisi dari pilihan form (bulanan/harian), bukan dari kolom file,
     // jadi kolom "tipe" tidak lagi diwajibkan ada di file.
     public const VERIFICATION_MONTHLY = [

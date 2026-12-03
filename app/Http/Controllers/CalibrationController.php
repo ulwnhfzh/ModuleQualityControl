@@ -174,7 +174,7 @@ class CalibrationController extends Controller
         try {
             $import = SpreadsheetSheetSelector::forHeaders(
                 $request->file('file'),
-                SpreadsheetImportHeaders::EXTERNAL_MONTHLY,
+                SpreadsheetImportHeaders::EXTERNAL_SMALL_IMPORT,
                 fn (int $rowHeader) => new ExternalImport($request->tahun, $request->company, $rowHeader),
             );
             Excel::import($import, $request->file('file'));
@@ -420,7 +420,7 @@ class CalibrationController extends Controller
                     SpreadsheetImportHeaders::TOOL_NAME,
                     ['machine_model', 'model_mesin'],
                     ['serial_number', 'number_seri', 'nomor_seri'],
-                    ['next_date', 'tanggal_berikutnya'],
+                    ['next_date', 'tanggal_berikutnya', 'next_calibration'],
                 ],
                 fn (int $rowHeader) => new MachineImport($request->tahun, $request->company, $rowHeader),
             );

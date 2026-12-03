@@ -26,6 +26,7 @@ class InternalController extends Controller
         $company = $filters['company'] ?? 'HAMATETSU';
 
         $schedules = Internal::where('tahun', $tahun)
+            ->where('company', $company)
             ->orderBy('tool_name', 'asc')
             ->get();
 
@@ -194,6 +195,7 @@ class InternalController extends Controller
         $company = $yearData['company'] ?? 'HAMATETSU';
 
         $data = Internal::where('tahun', $tahun)
+            ->where('company', $company)
             ->orderBy('tool_name', 'asc')
             ->get();
 
