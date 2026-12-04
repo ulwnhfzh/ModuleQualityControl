@@ -421,6 +421,8 @@
         :labels="$chartMonths" :values="$chartValues" axis="Verification" />
 @endif
 
+@include('verification.achievement-panel')
+
 <script>
 function toggleExportVerif() {
     document.getElementById('exportMenuVerif').classList.toggle('hidden');

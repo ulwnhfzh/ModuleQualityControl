@@ -6,7 +6,6 @@
     <meta name="theme-color" content="#0070f2">
     <title>Selamat Datang - QC Measurement Tools</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }

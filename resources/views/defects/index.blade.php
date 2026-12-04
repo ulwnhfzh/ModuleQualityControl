@@ -67,7 +67,7 @@
 
 <div class="overflow-hidden rounded-lg bg-white p-3 shadow-sm sm:p-6">
     @if(session('success'))
-        <div data-auto-dismiss class="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">{{ session('success') }}</div>
+        <div class="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">{{ session('success') }}</div>
     @endif
     @if(session('error'))
         <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{{ session('error') }}</div>
@@ -191,33 +191,57 @@
     .rekap-ng-section-title { font-weight: 700; text-transform: uppercase; color: #222; }
 </style>
 <section class="mb-5 mt-6">
+    @php
+        $isAdmin = Auth::check() && Auth::user()->role === 'admin';
+        $ngCards = [
+            ['key' => 'monthly', 'canvas' => 'ngMonthlyChart', 'ranked' => false],
+            ['key' => 'defect', 'canvas' => 'ngDefectChart', 'ranked' => true],
+            ['key' => 'division', 'canvas' => 'ngDivisionChart', 'ranked' => true],
+            ['key' => 'tool', 'canvas' => 'ngToolChart', 'ranked' => true],
+        ];
+    @endphp
     <div class="mb-3">
         <h2 class="text-base rekap-ng-section-title">Analisis NG {{ $tahun }}</h2>
         <p class="text-xs text-slate-500">Tren bulanan dan kontribusi kerusakan berdasarkan rekap tahunan.</p>
     </div>
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <article class="rekap-ng-card">
-            <h3 class="rekap-ng-title">Frekuensi NG per bulan</h3>
-            <div class="h-64"><canvas id="ngMonthlyChart"></canvas></div>
-        </article>
-        <article class="rekap-ng-card">
-            <h3 class="rekap-ng-title">Jenis kerusakan — semua divisi</h3>
-            <div class="h-64"><canvas id="ngDefectChart"></canvas></div>
-        </article>
-        <article class="rekap-ng-card">
-            <h3 class="rekap-ng-title">Kontribusi divisi</h3>
-            <div class="h-64"><canvas id="ngDivisionChart"></canvas></div>
-        </article>
-        <article class="rekap-ng-card">
-            <h3 class="rekap-ng-title">Nama alat penyumbang NG terbanyak</h3>
-            @if(count($toolNameTotals))
-                <div class="h-64"><canvas id="ngToolChart"></canvas></div>
-            @else
-                <div class="flex h-64 items-center justify-center rounded-md bg-slate-50 px-6 text-center text-sm text-slate-500">
-                    Belum ada detail nama alat. Impor workbook yang berisi sheet <strong class="mx-1">LIST UP NG</strong> untuk mengisi grafik ini.
+        @foreach($ngCards as $card)
+            @php $key = $card['key']; @endphp
+            <article class="rekap-ng-card">
+                <div class="mb-2 flex items-start justify-between gap-2">
+                    <h3 class="rekap-ng-title flex-1 text-left">{{ $chartTitles[$key] }}</h3>
+                    @if($isAdmin)
+                        <button type="button" onclick="toggleChartTitleForm('{{ $key }}')" class="shrink-0 text-xs font-semibold text-blue-600 hover:underline">Ubah judul</button>
+                    @endif
                 </div>
-            @endif
-        </article>
+
+                @if($isAdmin)
+                    <form id="chartTitleForm-{{ $key }}" method="POST" action="{{ route('defects.chart-title.update') }}" class="mb-3 flex hidden items-center gap-2">
+                        @csrf
+                        <input type="hidden" name="chart_key" value="{{ $key }}">
+                        <input type="text" name="title" value="{{ $chartTitles[$key] }}" maxlength="200" required
+                               class="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button type="submit" class="rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700">Simpan</button>
+                    </form>
+                @endif
+
+                @if($card['ranked'])
+                    <div class="mb-2 flex items-center gap-2 text-xs text-slate-600">
+                        <label for="ngFilter-{{ $key }}" class="font-semibold">Tampilkan</label>
+                        <select id="ngFilter-{{ $key }}" class="rounded border border-slate-300 bg-white px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+                        <span class="text-slate-400">diurutkan dari terbesar</span>
+                    </div>
+                @endif
+
+                @if($key === 'tool' && !count($toolNameTotals))
+                    <div class="flex h-64 items-center justify-center rounded-md bg-slate-50 px-6 text-center text-sm text-slate-500">
+                        Belum ada detail nama alat. Impor workbook yang berisi sheet <strong class="mx-1">LIST UP NG</strong> untuk mengisi grafik ini.
+                    </div>
+                @else
+                    <div class="h-64"><canvas id="{{ $card['canvas'] }}"></canvas></div>
+                @endif
+            </article>
+        @endforeach
     </div>
 </section>
 @else
@@ -242,16 +266,26 @@
             : 0);
     };
     const LABEL_BOX = (bg) => ({ anchor: ctx => (Number(ctx.dataset.data[ctx.dataIndex]) === 0 ? 'center' : 'end'), align: ctx => (Number(ctx.dataset.data[ctx.dataIndex]) === 0 ? 'top' : 'end'), offset: ctx => (Number(ctx.dataset.data[ctx.dataIndex]) === 0 ? 14 : 0), backgroundColor: bg, borderColor: '#7f7f7f', borderWidth: 1, borderRadius: 2, color: '#000000', font: { weight: 'bold', size: 11 }, padding: 3 });
-    const LINE_LABEL = { anchor: 'center', align: ctx => (Number(ctx.dataset.data[ctx.dataIndex]) === 0 ? 'bottom' : 'top'), offset: 4, backgroundColor: '#b7dee8', borderColor: '#7f7f7f', borderWidth: 1, borderRadius: 2, color: '#000000', font: { size: 10, weight: 'bold' }, padding: 2, formatter: v => Math.round(v) + '%' };
-    const makePareto = (canvasId, labels, values, opt = {}) => {
+    const LINE_LABEL = { display: ctx => Number(ctx.dataset.data[ctx.dataIndex]) !== 0, anchor: 'center', align: ctx => (Number(ctx.dataset.data[ctx.dataIndex]) === 0 ? 'bottom' : 'top'), offset: 4, backgroundColor: '#b7dee8', borderColor: '#7f7f7f', borderWidth: 1, borderRadius: 2, color: '#000000', font: { size: 10, weight: 'bold' }, padding: 2, formatter: v => Math.round(v) + '%' };
+    if (window.Chart && window.ChartDataLabels) Chart.register(ChartDataLabels);
+
+    const ngCanvasIds = { defect: 'ngDefectChart', division: 'ngDivisionChart', tool: 'ngToolChart' };
+    const ngRanked = {
+        defect: { labels: ngDefectLabels, values: ngDefectValues, barBox: '#ffff99', lineColor: '#c0504d' },
+        division: { labels: ngDivisionLabels, values: ngDivisionValues, barBox: '#ffff99', lineColor: '#4f81bd' },
+        tool: { labels: ngToolRows.map(row => row.label), values: ngToolRows.map(row => row.value), barBox: '#d99694', lineColor: '#4f81bd' },
+    };
+    const ngCharts = {};
+
+    const makePareto = (canvasId, labels, values, percents, opt = {}) => {
         const canvas = document.getElementById(canvasId);
-        if (!canvas || !window.Chart) return;
-        new Chart(canvas, {
+        if (!canvas || !window.Chart) return null;
+        return new Chart(canvas, {
             data: {
                 labels,
                 datasets: [
-                    { type: 'bar', label: 'Frekuensi', data: values, backgroundColor: opt.barColor ?? '#c4d79b', borderRadius: 2, yAxisID: 'y', datalabels: LABEL_BOX(opt.barBox ?? '#ffff99') },
-                    { type: 'line', label: '% dari Total NG', data: ngPercentShare(values), borderColor: opt.lineColor ?? '#4f81bd', backgroundColor: opt.lineColor ?? '#4f81bd', pointRadius: 3, tension: 0.25, yAxisID: 'y1', datalabels: LINE_LABEL }
+                    { type: 'bar', label: 'Frekuensi', data: values, backgroundColor: opt.barColor ?? '#c4d79b', borderRadius: 2, maxBarThickness: 48, yAxisID: 'y', datalabels: LABEL_BOX(opt.barBox ?? '#ffff99') },
+                    { type: 'line', label: '% dari Total NG', data: percents, borderColor: opt.lineColor ?? '#4f81bd', backgroundColor: opt.lineColor ?? '#4f81bd', pointRadius: 3, tension: 0.25, yAxisID: 'y1', datalabels: LINE_LABEL }
                 ]
             },
             options: {
@@ -265,13 +299,69 @@
             }
         });
     };
-    if (window.Chart && window.ChartDataLabels) Chart.register(ChartDataLabels);
+
+    // Data diurutkan dari terbesar ke terkecil. Persentase selalu dihitung terhadap total seluruh data.
+    const ngSortedRows = (key) => ngRanked[key].labels
+        .map((label, index) => ({ label, value: Number(ngRanked[key].values[index] || 0) }))
+        .sort((a, b) => b.value - a.value);
+
+    const ngPercentOfTotal = (rows, grandTotal) => rows.map(row => grandTotal
+        ? Math.round((row.value / grandTotal) * 1000) / 10
+        : 0);
+
+    const renderRanked = (key, limit) => {
+        const chart = ngCharts[key];
+        if (!chart) return;
+        const rows = ngSortedRows(key);
+        const grandTotal = rows.reduce((sum, row) => sum + row.value, 0);
+        const shown = limit ? rows.slice(0, limit) : rows;
+        chart.data.labels = shown.map(row => row.label);
+        chart.data.datasets[0].data = shown.map(row => row.value);
+        chart.data.datasets[1].data = ngPercentOfTotal(shown, grandTotal);
+        chart.update();
+    };
+
+    const setupRankedChart = (key) => {
+        if (!document.getElementById(ngCanvasIds[key])) return;
+
+        const rows = ngSortedRows(key);
+        const grandTotal = rows.reduce((sum, row) => sum + row.value, 0);
+        ngCharts[key] = makePareto(
+            ngCanvasIds[key],
+            rows.map(row => row.label),
+            rows.map(row => row.value),
+            ngPercentOfTotal(rows, grandTotal),
+            { barBox: ngRanked[key].barBox, lineColor: ngRanked[key].lineColor }
+        );
+
+        const select = document.getElementById('ngFilter-' + key);
+        if (!select) return;
+        if (!rows.length) {
+            select.closest('.mb-2')?.classList.add('hidden');
+            return;
+        }
+
+        for (let i = 1; i <= rows.length; i++) {
+            select.add(new Option(i + ' data', String(i)));
+        }
+        select.add(new Option('Semua (' + rows.length + ')', 'all'));
+        select.value = 'all';
+        select.addEventListener('change', () => {
+            renderRanked(key, select.value === 'all' ? null : Number(select.value));
+        });
+    };
+
+    function toggleChartTitleForm(key) {
+        document.getElementById('chartTitleForm-' + key)?.classList.toggle('hidden');
+    }
+
     if (window.Chart) {
         Chart.defaults.font.family = 'Inter, ui-sans-serif, system-ui, sans-serif';
         Chart.defaults.color = '#333333';
+
         const monthlyCanvas = document.getElementById('ngMonthlyChart');
         if (monthlyCanvas) {
-            new Chart(monthlyCanvas, {
+            ngCharts.monthly = new Chart(monthlyCanvas, {
                 data: { labels: ngMonths, datasets: [
                     { type: 'bar', label: 'Frekuensi NG', data: ngMonthlyValues, backgroundColor: '#9bbb59', borderRadius: 2, yAxisID: 'y', datalabels: LABEL_BOX('#ffff99') },
                     { type: 'line', label: '% dari Total NG Tahunan', data: ngPercentShare(ngMonthlyValues), borderColor: '#4f81bd', backgroundColor: '#4f81bd', pointRadius: 3, datalabels: { display: false }, tension: 0.2, yAxisID: 'y1' }
@@ -282,10 +372,10 @@
                 } }
             });
         }
-        makePareto('ngDefectChart', ngDefectLabels, ngDefectValues, { barBox: '#ffff99', lineColor: '#c0504d' });
-        makePareto('ngDivisionChart', ngDivisionLabels, ngDivisionValues, { barBox: '#ffff99', lineColor: '#4f81bd' });
-        if (ngToolRows.length) makePareto('ngToolChart', ngToolRows.map(row => row.label), ngToolRows.map(row => row.value), { barBox: '#d99694', lineColor: '#4f81bd' });
+
+        ['defect', 'division', 'tool'].forEach(setupRankedChart);
     }
+
     function toggleExportNg() {
         const dropdown = document.getElementById('exportDropdownNg');
         const menu = document.getElementById('exportMenuNg');

@@ -18,11 +18,16 @@
                 @endforeach
             </select>
             
-            <label for="jenis-list-up" class="text-xs font-semibold text-slate-500">TYPE LIST UP</label>
-            <select id="jenis-list-up" name="jenis" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
-                <option value="verifikasi" {{ $jenis === 'verifikasi' ? 'selected' : '' }}>Verification Internal</option>
-                <option value="verifikasi_qc2" id="option-qc2" {{ $jenis === 'verifikasi_qc2' ? 'selected' : '' }}>Verification Internal QC2</option>
-            </select>
+            @if($company === 'NISSO GIKEN')
+                <input type="hidden" name="jenis" value="verifikasi">
+                <span class="text-xs font-semibold text-slate-600">Verification Internal</span>
+            @else
+                <label for="jenis-list-up" class="text-xs font-semibold text-slate-500">TYPE LIST UP</label>
+                <select id="jenis-list-up" name="jenis" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
+                    <option value="verifikasi" {{ $jenis === 'verifikasi' ? 'selected' : '' }}>Verification Internal</option>
+                    <option value="verifikasi_qc2" id="option-qc2" {{ $jenis === 'verifikasi_qc2' ? 'selected' : '' }}>Verification Internal QC2</option>
+                </select>
+            @endif
 
             <label for="tahun" class="text-xs font-semibold text-slate-500">YEAR</label>
             <select id="tahun" name="tahun" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
@@ -91,6 +96,10 @@
         </div>
     </div>
 </div>
+
+@if($jenis === 'verifikasi')
+    @include('verification.achievement-panel')
+@endif
 
 <div class="mb-2 flex items-center justify-between text-xs text-slate-500">
     <span>{{ $schedules->count() }} alat pada halaman ini</span>

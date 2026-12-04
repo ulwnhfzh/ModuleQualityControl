@@ -96,6 +96,10 @@
     </div>
 </div>
 
+@if($company === 'HAMATETSU')
+    @include('verification.achievement-panel')
+@endif
+
 <div class="mb-2 flex items-center justify-between text-xs text-slate-500">
     <span>{{ $schedules->count() }} alat pada halaman ini (QC2)</span>
     <span class="md:hidden">Geser tabel ke samping →</span>
