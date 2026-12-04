@@ -17,10 +17,14 @@ use App\Exports\Qc2VerificationExport;
 use App\Imports\SpreadsheetImportHeaders;
 use App\Imports\SpreadsheetSheetSelector;
 use App\Services\ListUpNgStatusSynchronizer;
+use App\Services\AchievementCalculator;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 
 class VerificationPeriodController extends Controller
@@ -37,6 +41,9 @@ class VerificationPeriodController extends Controller
         $tahun = (int) ($filters['tahun'] ?? date('Y'));
         $jenis = $filters['jenis'] ?? 'verifikasi';
         $company = $filters['company'] ?? 'HAMATETSU';
+        if ($company === 'NISSO GIKEN' && $jenis === 'verifikasi_qc2') {
+            $jenis = 'verifikasi';
+        }
         $toolName = trim($filters['tool_name'] ?? '');
         $shop = $filters['shop'] ?? '';
         if ($jenis === 'verifikasi_qc2') {
@@ -266,6 +273,235 @@ class VerificationPeriodController extends Controller
     // ==========================================
     // METHOD VERIFIKASI INTERNAL
     // ==========================================
+
+    public function achievement(Request $request)
+    {
+        $filters = $request->validate([
+            'tahun' => 'nullable|integer|between:2000,2100',
+            'bulan' => 'nullable|integer|between:1,12',
+            'company' => 'nullable|in:HAMATETSU,NISSO GIKEN',
+            'jenis' => 'nullable|in:verifikasi,verifikasi_qc2',
+        ]);
+        $tahun = (int) ($filters['tahun'] ?? date('Y'));
+        $selectedMonth = (int) ($filters['bulan'] ?? date('n'));
+        $company = $filters['company'] ?? 'HAMATETSU';
+        $jenis = $company === 'NISSO GIKEN' ? 'verifikasi' : ($filters['jenis'] ?? 'verifikasi');
+        $calculator = new AchievementCalculator($company, $jenis);
+        $tools = $calculator->toolNames($tahun);
+        $toolFilter = $request->validate([
+            'tool' => ['nullable', 'string', Rule::in(array_merge(['SEMUA'], $tools))],
+        ]);
+        $selected = (string) ($toolFilter['tool'] ?? 'SEMUA');
+        $list = [$selected];
+
+        $monthly = $calculator->monthlyBreakdown($tahun);
+        $weekly = $calculator->weeklyBreakdown($tahun, $selectedMonth);
+        $weeks = $calculator->weekPeriods($tahun, $selectedMonth);
+
+        $month = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $plan = $actual = 0;
+            foreach ($list as $t) {
+                $plan += $monthly[$t][$m]['plan'];
+                $actual += $monthly[$t][$m]['actual'];
+            }
+            $month[$m] = $this->figures($plan, $actual);
+        }
+
+        $annual = $calculator->annualBreakdown($tahun)[$selected];
+        $week = [];
+        foreach ($weeks as $weekNumber => $period) {
+            $plan = $actual = $before = 0;
+            foreach ($list as $t) {
+                $plan += $weekly[$t][$weekNumber]['plan'];
+                $actual += $weekly[$t][$weekNumber]['actual'];
+                $before += $weekly[$t][$weekNumber]['before'];
+            }
+            $week[$weekNumber] = $this->figures($plan, $actual, $before) + $period;
+        }
+
+        return view('verification.achievement', [
+            'tahun' => $tahun,
+            'company' => $company,
+            'jenis' => $jenis,
+            'jenisLabel' => $jenis === 'verifikasi_qc2' ? 'Verification Internal QC2' : 'Verification Internal',
+            'selectedMonth' => $selectedMonth,
+            'daysInMonth' => cal_days_in_month(CAL_GREGORIAN, $selectedMonth, $tahun),
+            'tools' => $tools,
+            'selected' => $selected,
+            'weeks' => $weeks,
+            'targetGrid' => $calculator->targetGrid($tahun, $selected, $selectedMonth),
+            'month' => $month,
+            'week' => $week,
+            'total1' => $this->rangeTotal($month, 1, 6),
+            'total2' => $this->rangeTotal($month, 7, 12),
+            'totalYear' => $this->figures($annual['plan'], $annual['actual'], $annual['before']),
+            'labels' => ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'],
+        ]);
+    }
+
+    public function updateAchievementTargets(Request $request)
+    {
+        $rules = [
+            'tahun' => 'required|integer|between:2000,2100',
+            'company' => 'required|in:HAMATETSU,NISSO GIKEN',
+            'jenis' => 'nullable|in:verifikasi,verifikasi_qc2',
+            'bulan' => 'required|integer|between:1,12',
+            'annual_target' => 'required|integer|min:0|max:1000000',
+            'annual_before' => 'required|integer|min:-1000000|max:1000000',
+            'monthly_target' => 'required|integer|min:0|max:1000000',
+            'weeks' => 'required|array|min:1|max:6',
+            'weeks.*.from_day' => 'required|integer|min:1|max:31',
+            'weeks.*.to_day' => 'required|integer|min:1|max:31',
+            'weeks.*.target_qty' => 'required|integer|min:0|max:1000000',
+            'weeks.*.before_qty' => 'required|integer|min:-1000000|max:1000000',
+        ];
+
+        $data = $request->validate($rules);
+        $data['jenis'] = $data['company'] === 'NISSO GIKEN'
+            ? 'verifikasi'
+            : ($data['jenis'] ?? 'verifikasi');
+        $availableTools = (new AchievementCalculator($data['company'], $data['jenis']))->toolNames((int) $data['tahun']);
+        $data['tool'] = $request->validate([
+            'tool' => ['required', 'string', Rule::in(array_merge(['SEMUA'], $availableTools))],
+        ])['tool'];
+        $weeks = array_values($data['weeks']);
+        $daysInMonth = cal_days_in_month(CAL_GREGORIAN, (int) $data['bulan'], (int) $data['tahun']);
+        $nextDay = 1;
+        foreach ($weeks as $index => $week) {
+            $fromDay = (int) $week['from_day'];
+            $toDay = (int) $week['to_day'];
+            if ($fromDay !== $nextDay || $toDay < $fromDay || $toDay > $daysInMonth) {
+                throw ValidationException::withMessages([
+                    "weeks.{$index}.from_day" => 'Rentang minggu harus berurutan, tidak tumpang tindih, dan sesuai jumlah hari bulan.',
+                ]);
+            }
+            $nextDay = $toDay + 1;
+        }
+        if ($nextDay !== $daysInMonth + 1) {
+            throw ValidationException::withMessages([
+                'weeks' => "Rentang minggu harus mencakup seluruh tanggal 1 sampai {$daysInMonth}.",
+            ]);
+        }
+
+        $now = now();
+        $userId = (int) $request->user()->getAuthIdentifier();
+        $annualTarget = (int) $data['annual_target'];
+        $annualBefore = (int) $data['annual_before'];
+        $monthlyTarget = (int) $data['monthly_target'];
+
+        DB::transaction(function () use ($data, $weeks, $now, $userId, $annualTarget, $annualBefore, $monthlyTarget): void {
+            $periodRows = [];
+            $targetRows = [[
+                'company' => $data['company'],
+                'jenis' => $data['jenis'],
+                'tool_name' => $data['tool'],
+                'tahun' => (int) $data['tahun'],
+                'bulan' => 0,
+                'minggu_ke' => 0,
+                'target_qty' => $annualTarget,
+                'before_qty' => $annualBefore,
+                'created_by' => $userId,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ], [
+                'company' => $data['company'],
+                'jenis' => $data['jenis'],
+                'tool_name' => $data['tool'],
+                'tahun' => (int) $data['tahun'],
+                'bulan' => (int) $data['bulan'],
+                'minggu_ke' => 0,
+                'target_qty' => $monthlyTarget,
+                'before_qty' => null,
+                'created_by' => $userId,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]];
+            foreach ($weeks as $index => $week) {
+                $weekNumber = $index + 1;
+                $periodRows[] = [
+                    'company' => $data['company'],
+                    'jenis' => $data['jenis'],
+                    'tahun' => (int) $data['tahun'],
+                    'bulan' => (int) $data['bulan'],
+                    'minggu_ke' => $weekNumber,
+                    'from_day' => (int) $week['from_day'],
+                    'to_day' => (int) $week['to_day'],
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+                $targetRows[] = [
+                    'company' => $data['company'],
+                    'jenis' => $data['jenis'],
+                    'tool_name' => $data['tool'],
+                    'tahun' => (int) $data['tahun'],
+                    'bulan' => (int) $data['bulan'],
+                    'minggu_ke' => $weekNumber,
+                    'target_qty' => (int) $week['target_qty'],
+                    'before_qty' => (int) $week['before_qty'],
+                    'created_by' => $userId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            DB::table('achievement_week_periods')
+                ->where('company', $data['company'])
+                ->where('jenis', $data['jenis'])
+                ->where('tahun', $data['tahun'])
+                ->where('bulan', $data['bulan'])
+                ->delete();
+            DB::table('achievement_week_periods')->insert($periodRows);
+
+            DB::table('tool_targets')
+                ->where('company', $data['company'])
+                ->where('jenis', $data['jenis'])
+                ->where('tool_name', $data['tool'])
+                ->where('tahun', $data['tahun'])
+                ->where('bulan', $data['bulan'])
+                ->where('minggu_ke', '>', 0)
+                ->delete();
+            DB::table('tool_targets')->upsert(
+                $targetRows,
+                ['company', 'jenis', 'tool_name', 'tahun', 'bulan', 'minggu_ke'],
+                ['target_qty', 'before_qty', 'created_by', 'updated_at']
+            );
+        });
+
+        $redirectFilters = [
+            'tahun' => $data['tahun'],
+            'company' => $data['company'],
+        ];
+        if ($data['jenis'] === 'verifikasi_qc2') {
+            $redirectFilters['jenis'] = $data['jenis'];
+        }
+        $redirectFilters['tool'] = $data['tool'];
+        $redirectFilters['bulan'] = $data['bulan'];
+
+        return redirect()->route('verifikasi.achievement', $redirectFilters)
+            ->with('success', 'Target pencapaian berhasil disimpan.');
+    }
+
+    private function figures(int $plan, int $actual, ?int $before = null): array
+    {
+        return [
+            'plan' => $plan,
+            'actual' => $actual,
+            'before' => $before ?? ($plan - $actual),
+            'pct' => $plan > 0 ? round($actual / $plan * 100, 1) : null,
+        ];
+    }
+
+    private function rangeTotal(array $month, int $from, int $to): array
+    {
+        $plan = $actual = 0;
+        for ($m = $from; $m <= $to; $m++) {
+            $plan += $month[$m]['plan'];
+            $actual += $month[$m]['actual'];
+        }
+
+        return $this->figures($plan, $actual);
+    }
 
     public function create(Request $request)
     {

@@ -15,11 +15,17 @@ class Qc2Verification extends Model
     protected $fillable = [
         'tool_id', 'tool_name', 'tool_type', 'specification', 'serial_number',
         'registration_number', 'tahun', 'company', 'shop',
-        'verification_date', 'next_verification_date', 'jgm', // Hanya 1 periode
+        'verification_date', 'next_verification_date', 'jgm',
+        'period1_verification_date', 'period1_next_verification_date', 'period1_jgm',
+        'period2_verification_date', 'period2_next_verification_date', 'period2_jgm',
     ];
 
     protected $casts = [
         'verification_date' => ValidDate::class,
         'next_verification_date' => ValidDate::class,
+        'period1_verification_date' => ValidDate::class,
+        'period1_next_verification_date' => ValidDate::class,
+        'period2_verification_date' => ValidDate::class,
+        'period2_next_verification_date' => ValidDate::class,
     ];
 }
