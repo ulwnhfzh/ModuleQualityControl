@@ -35,6 +35,7 @@ Route::get('/view', [GuestController::class, 'index'])->name('guest.index');
 Route::get('/tools', [ToolController::class, 'index'])->name('tools.index');
 Route::get('/verifikasi', [VerificationController::class, 'index'])->name('verifikasi.index');
 Route::get('/verifikasi/periode', [VerificationPeriodController::class, 'index'])->name('verifikasi.periode.index');
+Route::get('/verifikasi/achievement', [VerificationPeriodController::class, 'achievement'])->name('verifikasi.achievement');
 Route::get('/internal', [InternalController::class, 'index'])->name('internal.index');
 Route::get('/eksternal-small', [CalibrationController::class, 'eksternalSmall'])->name('eksternal.small');
 Route::get('/mesin', [CalibrationController::class, 'mesin'])->name('mesin.index');
@@ -142,6 +143,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/verifikasi/download-template', [VerificationController::class, 'downloadTemplate'])->name('verifikasi.template');
 
     // ===== LIST UP PERIODE =====
+    Route::post('/verifikasi/achievement/targets', [VerificationPeriodController::class, 'updateAchievementTargets'])->name('verifikasi.achievement.targets.update');
     Route::get('/verifikasi/periode/create', [VerificationPeriodController::class, 'create'])->name('verifikasi.periode.create');
     Route::get('/verifikasi/periode/import/form', [VerificationPeriodController::class, 'importForm'])->name('verifikasi.periode.import.form');
     Route::post('/verifikasi/periode/import', [VerificationPeriodController::class, 'import'])->name('verifikasi.periode.import');

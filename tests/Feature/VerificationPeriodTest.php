@@ -56,22 +56,42 @@ class VerificationPeriodTest extends TestCase
         }
     }
 
-    public function test_list_up_type_dropdown_keeps_qc2_available_for_both_companies(): void
+    public function test_nisso_list_up_has_only_internal_verification_type(): void
     {
         $admin = $this->createAdmin();
 
-        foreach (['HAMATETSU', 'NISSO GIKEN'] as $company) {
-            $response = $this->actingAs($admin)
-                ->get(route('verifikasi.periode.index', [
-                    'tahun' => 2026,
-                    'jenis' => 'verifikasi',
-                    'company' => $company,
-                ]));
+        $hamatetsu = $this->actingAs($admin)
+            ->get(route('verifikasi.periode.index', [
+                'tahun' => 2026,
+                'jenis' => 'verifikasi',
+                'company' => 'HAMATETSU',
+            ]));
+        $hamatetsu->assertOk()
+            ->assertSee('TYPE LIST UP')
+            ->assertSee('id="option-qc2"', false);
 
-            $response->assertOk()
-                ->assertSee('id="option-qc2"', false);
-            $this->assertStringNotContainsString('qc2Option.hidden', $response->getContent());
-        }
+        $this->actingAs($admin)
+            ->get(route('verifikasi.periode.index', [
+                'tahun' => 2026,
+                'jenis' => 'verifikasi_qc2',
+                'company' => 'HAMATETSU',
+            ]))
+            ->assertOk()
+            ->assertSee('Target pencapaian Verification Internal QC2')
+            ->assertSee('jenis=verifikasi_qc2', false);
+
+        $nisso = $this->actingAs($admin)
+            ->get(route('verifikasi.periode.index', [
+                'tahun' => 2026,
+                'jenis' => 'verifikasi_qc2',
+                'company' => 'NISSO GIKEN',
+            ]));
+        $nisso->assertOk()
+            ->assertViewHas('jenis', 'verifikasi')
+            ->assertDontSee('TYPE LIST UP')
+            ->assertDontSee('option-qc2')
+            ->assertSee('Verification Internal')
+            ->assertSee('Target pencapaian Verification Internal');
     }
 
     public function test_quality_control_list_up_pages_search_by_tool_and_shop_and_paginate_100_rows(): void
