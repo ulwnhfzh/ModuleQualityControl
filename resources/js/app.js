@@ -155,17 +155,12 @@ function setupFillScreenTables() {
         const container = wrap.closest('main > div');
         if (!container) return;
 
-        // padding bawah pembungkus halaman dihilangkan agar tabel benar-benar mentok ke bawah layar
-        container.style.paddingBottom = '0px';
-
         const wrapRect = wrap.getBoundingClientRect();
         const containerRect = container.getBoundingClientRect();
 
-        // yang ada di bawah tabel (pagination, catatan, tepi kartu) tetap diberi tempat
+        // Sisakan ruang untuk konten setelah tabel, seperti pagination atau catatan.
         const belowTable = Math.max(0, containerRect.bottom - wrapRect.bottom);
-        const topOnPage = wrapRect.top + window.scrollY;
-
-        const height = Math.max(MIN_HEIGHT, Math.floor(window.innerHeight - topOnPage - belowTable));
+        const height = Math.max(MIN_HEIGHT, Math.floor(window.innerHeight - wrapRect.top - belowTable));
         wrap.style.maxHeight = `${height}px`;
     };
 
