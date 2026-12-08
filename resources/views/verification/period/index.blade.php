@@ -8,56 +8,68 @@
     @if($errors->any())
         <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>
     @endif
-    <div class="feature-toolbar-layout flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <form method="GET" action="{{ route('verifikasi.periode.index') }}" class="grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-3 gap-y-3 sm:flex sm:flex-wrap">
 
-            <label for="company-list-up" class="text-xs font-semibold text-slate-500">PERUSAHAAN</label>
-            <select id="company-list-up" name="company" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
-                @foreach(['HAMATETSU', 'NISSO GIKEN'] as $companyOption)
-                    <option value="{{ $companyOption }}" @selected($company === $companyOption)>{{ $companyOption }}</option>
-                @endforeach
-            </select>
-            
+    <div class="feature-toolbar-layout flex flex-col gap-3">
+        <form method="GET" action="{{ route('verifikasi.periode.index') }}" class="grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-3 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-4 sm:gap-y-3">
+
+            <div class="contents sm:flex sm:items-center sm:gap-2">
+                <label for="company-list-up" class="text-xs font-semibold text-slate-500">PERUSAHAAN</label>
+                <select id="company-list-up" name="company" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
+                    @foreach(['HAMATETSU', 'NISSO GIKEN'] as $companyOption)
+                        <option value="{{ $companyOption }}" @selected($company === $companyOption)>{{ $companyOption }}</option>
+                    @endforeach
+                </select>
+            </div>
+
             @if($company === 'NISSO GIKEN')
                 <input type="hidden" name="jenis" value="verifikasi">
                 <span class="text-xs font-semibold text-slate-600">Verification Internal</span>
             @else
-                <label for="jenis-list-up" class="text-xs font-semibold text-slate-500">TYPE LIST UP</label>
-                <select id="jenis-list-up" name="jenis" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
-                    <option value="verifikasi" {{ $jenis === 'verifikasi' ? 'selected' : '' }}>Verification Internal</option>
-                    <option value="verifikasi_qc2" id="option-qc2" {{ $jenis === 'verifikasi_qc2' ? 'selected' : '' }}>Verification Internal QC2</option>
-                </select>
+                <div class="contents sm:flex sm:items-center sm:gap-2">
+                    <label for="jenis-list-up" class="text-xs font-semibold text-slate-500">TYPE LIST UP</label>
+                    <select id="jenis-list-up" name="jenis" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
+                        <option value="verifikasi" {{ $jenis === 'verifikasi' ? 'selected' : '' }}>Verification Internal</option>
+                        <option value="verifikasi_qc2" {{ $jenis === 'verifikasi_qc2' ? 'selected' : '' }}>Verification Internal QC2</option>
+                    </select>
+                </div>
             @endif
 
-            <label for="tahun" class="text-xs font-semibold text-slate-500">YEAR</label>
-            <select id="tahun" name="tahun" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
-                @for($y = max((int) date('Y') + 2, $tahun); $y >= date('Y') - 12; $y--)
-                    <option value="{{ $y }}" @selected($tahun === $y)>{{ $y }}</option>
-                @endfor
-            </select>
+            <div class="contents sm:flex sm:items-center sm:gap-2">
+                <label for="tahun" class="text-xs font-semibold text-slate-500">YEAR</label>
+                <select id="tahun" name="tahun" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
+                    @for($y = max((int) date('Y') + 2, $tahun); $y >= date('Y') - 12; $y--)
+                        <option value="{{ $y }}" @selected($tahun === $y)>{{ $y }}</option>
+                    @endfor
+                </select>
+            </div>
 
-            <label for="verification-shop" class="text-xs font-semibold text-slate-500">SHOP</label>
-            <select id="verification-shop" name="shop" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
-                <option value="">ALL SHOP</option>
-                @foreach($shops as $shopOption)
-                    <option value="{{ $shopOption }}" @selected($shop === $shopOption)>{{ $shopOption }}</option>
-                @endforeach
-            </select>
+            <div class="contents sm:flex sm:items-center sm:gap-2">
+                <label for="verification-shop" class="text-xs font-semibold text-slate-500">SHOP</label>
+                <select id="verification-shop" name="shop" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
+                    <option value="">ALL SHOP</option>
+                    @foreach($shops as $shopOption)
+                        <option value="{{ $shopOption }}" @selected($shop === $shopOption)>{{ $shopOption }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-            <label for="verification-tool-name" class="text-xs font-semibold text-slate-500">TOOL NAME</label>
-            <select id="verification-tool-name" name="tool_name" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-48">
-                <option value="">ALL TOOL</option>
-                @foreach($toolNameList as $toolOption)
-                    <option value="{{ $toolOption }}" @selected($toolName === $toolOption)>{{ $toolOption }}</option>
-                @endforeach
-            </select>
+            <div class="contents sm:flex sm:items-center sm:gap-2">
+                <label for="verification-tool-name" class="text-xs font-semibold text-slate-500">TOOL NAME</label>
+                <select id="verification-tool-name" name="tool_name" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-48">
+                    <option value="">ALL TOOL</option>
+                    @foreach($toolNameList as $toolOption)
+                        <option value="{{ $toolOption }}" @selected($toolName === $toolOption)>{{ $toolOption }}</option>
+                    @endforeach
+                </select>
+            </div>
+
             <span></span>
             <button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700">Cari</button>
         </form>
-        
+
         <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
             <p class="text-xs text-slate-500 mr-1">Halaman ini {{ $schedules->count() }} jadwal (maks. 100)</p>
-            
+
             @if(Auth::check() && Auth::user()->role === 'admin')
                 <!-- Tombol Import -->
                 <a href="{{ route('verifikasi.periode.import.form', ['tahun' => $tahun, 'company' => $company]) }}" class="bg-white border border-gray-300 text-gray-700 rounded font-semibold hover:bg-gray-50 transition inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-sm">
@@ -97,10 +109,6 @@
     </div>
 </div>
 
-@if($jenis === 'verifikasi')
-    @include('verification.achievement-panel')
-@endif
-
 <div class="mb-2 flex items-center justify-between text-xs text-slate-500">
     <span>{{ $schedules->count() }} alat pada halaman ini</span>
     <span class="md:hidden">Geser tabel ke samping untuk melihat semua periode →</span>
@@ -126,12 +134,12 @@
                     <th rowspan="3" class="border border-slate-600 px-3 py-3 align-middle">Number Seri</th>
                     <th rowspan="3" class="border border-slate-600 px-3 py-3 align-middle">Number Registration</th>
                     <th rowspan="3" class="border border-slate-600 px-3 py-3 align-middle">Shop</th>
-                    
+
                     <!-- Header Tahun -->
                     <th colspan="6" class="border border-slate-600 px-3 py-2 text-center bg-slate-700">Year {{ $tahun }}</th>
-                    
-                    @if(Auth::check() && Auth::user()->role === 'admin') 
-                        <th rowspan="3" class="border border-slate-600 px-3 py-3 align-middle">Aksi</th> 
+
+                    @if(Auth::check() && Auth::user()->role === 'admin')
+                        <th rowspan="3" class="border border-slate-600 px-3 py-3 align-middle">Aksi</th>
                     @endif
                 </tr>
 
@@ -162,17 +170,17 @@
                         <td class="border border-slate-200 px-3 py-3 text-center">{{ $schedule->serial_number ?: '-' }}</td>
                         <td class="border border-slate-200 px-3 py-3 text-center">{{ $schedule->registration_number ?: '-' }}</td>
                         <td class="border border-slate-200 px-3 py-3 text-center">{{ $schedule->shop ?: '-' }}</td>
-                        
+
                         <!-- Data Periode 1 -->
                         <td class="border border-slate-200 px-3 py-3 text-center">{{ $schedule->period1_verification_date?->format('d M Y') ?? '-' }}</td>
                         <td class="border border-slate-200 px-3 py-3 text-center">{{ $schedule->period1_next_verification_date?->format('d M Y') ?? '-' }}</td>
                         <td class="border border-slate-200 px-3 py-3 text-center">@if(strtoupper(trim((string) $schedule->period1_jgm)) === 'NG')<span class="rounded bg-rose-600 px-2 py-1 font-bold text-white">NG</span>@elseif(strtoupper(trim((string) $schedule->period1_jgm)) === 'OK')<span class="rounded bg-blue-600 px-2 py-1 font-semibold text-white">OK</span>@else{{ $schedule->period1_jgm ?: '-' }}@endif</td>
-                        
+
                         <!-- Data Periode 2 -->
                         <td class="border border-slate-200 px-3 py-3 text-center">{{ $schedule->period2_verification_date?->format('d M Y') ?? '-' }}</td>
                         <td class="border border-slate-200 px-3 py-3 text-center">{{ $schedule->period2_next_verification_date?->format('d M Y') ?? '-' }}</td>
                         <td class="border border-slate-200 px-3 py-3 text-center">@if(strtoupper(trim((string) $schedule->period2_jgm)) === 'NG')<span class="rounded bg-rose-600 px-2 py-1 font-bold text-white">NG</span>@elseif(strtoupper(trim((string) $schedule->period2_jgm)) === 'OK')<span class="rounded bg-blue-600 px-2 py-1 font-semibold text-white">OK</span>@else{{ $schedule->period2_jgm ?: '-' }}@endif</td>
-                        
+
                         @if(Auth::check() && Auth::user()->role === 'admin')
                             <td class="border border-slate-200 px-3 py-3">
                                 <div class="flex justify-center gap-2">
@@ -211,6 +219,5 @@ document.addEventListener('click', function(e) {
         document.getElementById('exportMenuVerif').classList.add('hidden');
     }
 });
-
 </script>
 @endsection

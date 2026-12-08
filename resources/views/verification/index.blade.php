@@ -174,14 +174,14 @@
 @endphp
 
 <div class="bg-white rounded-lg shadow-sm overflow-hidden">
-    <div class="overflow-x-auto" style="-webkit-overflow-scrolling: touch;">
+    <div class="overflow-x-auto table-sticky-scroll" style="-webkit-overflow-scrolling: touch;">
 
         @if($mode == 'bulanan')
         <table class="w-full text-xs text-left whitespace-nowrap min-w-[1250px]">
             <thead class="table-header uppercase">
                 <tr>
-                    <th style="position: sticky; left: 0; z-index: 30; width: 48px;" class="bg-blue-600 px-2 py-2 md:py-3 border-r  border-gray-700 text-[10px] md:text-xs">NO</th>
-                    <th style="posisition: sticky; left: 48px; z-index: 30; min-width: 180px;" class="bg-blue-600 px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs">Tool Name</th>
+                    <th style="width: 48px;" class="bg-blue-600 px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs">NO</th>
+                    <th style="min-width: 180px;" class="bg-blue-600 px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs">Tool Name</th>
                     <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs text-center">Jan</th>
                     <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs text-center">Feb</th>
                     <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs text-center">Mar</th>
@@ -421,7 +421,6 @@
         :labels="$chartMonths" :values="$chartValues" axis="Verification" />
 @endif
 
-@include('verification.achievement-panel')
 
 <script>
 function toggleExportVerif() {

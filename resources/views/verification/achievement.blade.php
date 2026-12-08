@@ -44,9 +44,11 @@
     .ach-week-layout { display:grid; grid-template-columns:minmax(220px,.7fr) minmax(0,2fr); align-items:center; gap:16px; }
     .ach-week-chart { position:relative; height:270px; }
     .ach-period-chart { position:relative; height:240px; margin-top:8px; }
-    .ach-qty-plan { background:#4472c4; color:#fff !important; }
-    .ach-qty-actual { background:#00b050; color:#0f172a !important; }
-    .ach-qty-before { background:#ffff00; color:#0f172a !important; }
+    .ach-qty-table tbody tr:hover > td { box-shadow: inset 0 -2px 0 #94a3b8; }
+    .ach-qty-table tbody tr:hover > td.ach-qty-plan { background-color: #4472c4 !important; color: #ffffff !important; }
+    .ach-qty-table tbody tr:hover > td.ach-qty-actual { background-color: #00b050 !important; color: #0f172a !important; }
+    .ach-qty-table tbody tr:hover > td.ach-qty-before { background-color: #ffff00 !important; color: #0f172a; }
+    .ach-qty-table tbody tr:hover > td:not([class]) { background-color: #e8f0fe !important; }
     .ach-qty-table td { text-align:center; }
     .ach-table-wrap { overflow-x:auto; margin-top:12px; }
     .ach-table { width:100%; border-collapse:collapse; font-size:12px; }

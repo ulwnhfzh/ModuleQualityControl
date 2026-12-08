@@ -97,7 +97,6 @@
 </div>
 
 @if($company === 'HAMATETSU')
-    @include('verification.achievement-panel')
 @endif
 
 <div class="mb-2 flex items-center justify-between text-xs text-slate-500">
