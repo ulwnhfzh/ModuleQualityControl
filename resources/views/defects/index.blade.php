@@ -7,7 +7,7 @@
 @endphp
 
 <div class="feature-toolbar relative z-10 mb-3 overflow-visible bg-white px-3 py-2.5 shadow-sm sm:mb-4 sm:px-4 sm:py-3">
-    <div class="feature-toolbar-layout flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div class="feature-toolbar-layout flex flex-col gap-3">
         <div class="flex min-w-0 flex-wrap items-center gap-3">
             <h1 class="text-sm font-bold uppercase text-slate-800 sm:text-base">Data NG</h1>
             <form method="GET" action="{{ route('defects.index') }}" class="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -89,7 +89,7 @@
     </style>
 
     <!-- TABEL REKAPITULASI -->
-    <div class="overflow-x-auto rounded-lg border border-slate-200" style="isolation:isolate">
+    <div class="overflow-x-auto table-sticky-scroll rounded-lg border border-slate-200" style="isolation:isolate">
         <table class="defect-grid w-full min-w-[1040px] table-fixed border-collapse text-center text-[11px] text-slate-700">
             <colgroup>
                 <col style="width:40px">
