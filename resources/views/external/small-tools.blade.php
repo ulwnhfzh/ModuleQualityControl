@@ -27,7 +27,7 @@
 @endif
 
 <div class="feature-toolbar bg-white rounded-lg shadow-sm mb-3 md:mb-4 p-3 sm:p-4">
-    <div class="feature-toolbar-layout flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+    <div class="feature-toolbar-layout flex flex-col gap-3">
         <form method="GET" action="{{ route('eksternal.small') }}" class="flex items-center gap-2 flex-wrap">
             @if(request('sidebar_context') === 'external-list-up')
                 <input type="hidden" name="sidebar_context" value="external-list-up">

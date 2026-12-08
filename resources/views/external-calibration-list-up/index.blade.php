@@ -6,7 +6,7 @@
 @if($errors->any())<div class="mb-3 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>@endif
 
 <div class="feature-toolbar mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 lg:px-5">
-    <div class="feature-toolbar-layout flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="feature-toolbar-layout flex flex-col gap-3">
         
         {{-- BAGIAN KIRI: FILTER --}}
         <div class="flex flex-wrap items-center gap-3">
