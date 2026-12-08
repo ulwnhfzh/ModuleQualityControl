@@ -29,7 +29,7 @@
                     <label for="jenis-list-up" class="text-xs font-semibold text-slate-500">TYPE LIST UP</label>
                     <select id="jenis-list-up" name="jenis" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
                         <option value="verifikasi" {{ $jenis === 'verifikasi' ? 'selected' : '' }}>Verification Internal</option>
-                        <option value="verifikasi_qc2" {{ $jenis === 'verifikasi_qc2' ? 'selected' : '' }}>Verification Internal QC2</option>
+                        <option id="option-qc2" value="verifikasi_qc2" {{ $jenis === 'verifikasi_qc2' ? 'selected' : '' }}>Verification Internal QC2</option>
                     </select>
                 </div>
             @endif
@@ -108,6 +108,8 @@
         </div>
     </div>
 </div>
+
+@include('verification.achievement-panel')
 
 <div class="mb-2 flex items-center justify-between text-xs text-slate-500">
     <span>{{ $schedules->count() }} alat pada halaman ini</span>
