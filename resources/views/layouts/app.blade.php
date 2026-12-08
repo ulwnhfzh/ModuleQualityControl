@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="theme-color" content="#0070f2">
-    <title>@yield('title', 'Quality Management - QC Tools')</title>\
+    <title>@yield('title', 'Quality Management - QC Tools')</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -90,6 +90,7 @@
             border-color: #d9d9d9;
             color: #1d2d3e;
         }
+
         .main-content table tfoot th,
         .main-content table tfoot td {
             background-color: #eaf3fc;
@@ -448,7 +449,7 @@
                     <svg class="chevron w-4 h-4" :class="verifikasiOpen ? 'rotate-90' : ''" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
                 </button>
                 <div x-show="verifikasiOpen" x-cloak class="pl-3 space-y-1 mt-1">
-                    <a href="{{ route('verifikasi.index') }}" @click="sidebarOpen = false" class="sidebar-sublink {{ request()->routeIs('verifikasi.index') || request()->routeIs('verifikasi.create') || request()->routeIs('verifikasi.edit') ? 'active' : '' }}"><span class="dot"></span><span>Jadwal Verification Internal</span></a>
+                    <a href="{{ route('verifikasi.index') }}" @click="sidebarOpen = false" class="sidebar-sublink {{ request()->routeIs('verifikasi.index') || request()->routeIs('verifikasi.create') || request()->routeIs('verifikasi.edit') ? 'active' : '' }}"><span class="dot"></span><span>Jadwal Internal Verification</span></a>
                     <a href="{{ route('verifikasi.periode.index') }}" @click="sidebarOpen = false" class="sidebar-sublink {{ !$internalCalibrationSidebarContext && (request()->routeIs('verifikasi.periode.index') || request()->routeIs('verifikasi.periode.create') || request()->routeIs('verifikasi.periode.edit')) ? 'active' : '' }}"><span class="dot"></span><span>List Up Internal Verification</span></a>
                 </div>
 
