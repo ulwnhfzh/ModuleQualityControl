@@ -9,7 +9,7 @@ use App\Models\ToolDefect;
 use Illuminate\Http\Request;
 use App\Imports\ListUpNgImport;
 use App\Imports\SpreadsheetSheetSelector;
-use App\Exports\ListUpNgExport;
+use App\Exports\NgWorkbookExport;
 use App\Services\EquipmentIdentityMatcher;
 use App\Services\ListUpNgRecapSynchronizer;
 use App\Services\ListUpNgStatusSynchronizer;
@@ -209,10 +209,10 @@ class ListUpNgController extends Controller
             );
 
             DB::transaction(function () use ($import, $sheetImports, $request, $validated): void {
-                $oldRecords = ListUpNg::where('tahun', $validated['tahun'])
-                    ->get()
-                    ->map(fn (ListUpNg $row): array => $row->getAttributes())
-                    ->all();
+                $oldRecords = [];
+                foreach (ListUpNg::where('tahun', $validated['tahun'])->get() as $row) {
+                    $oldRecords[] = $row->getAttributes();
+                }
 
                 ListUpNgStatusSynchronizer::withoutAutomaticSync(function () use ($import, $sheetImports, $request, $validated): void {
                     ListUpNgRecapSynchronizer::withoutAutomaticSync(function () use ($import, $sheetImports, $request, $validated): void {
@@ -229,10 +229,10 @@ class ListUpNgController extends Controller
                     });
                 });
 
-                $newRecords = ListUpNg::where('tahun', $validated['tahun'])
-                    ->get()
-                    ->map(fn (ListUpNg $row): array => $row->getAttributes())
-                    ->all();
+                $newRecords = [];
+                foreach (ListUpNg::where('tahun', $validated['tahun'])->get() as $row) {
+                    $newRecords[] = $row->getAttributes();
+                }
                 app(ListUpNgStatusSynchronizer::class)->syncYear((int) $validated['tahun']);
                 app(ListUpNgRecapSynchronizer::class)->syncChanges($oldRecords, $newRecords);
             });
@@ -244,6 +244,10 @@ class ListUpNgController extends Controller
         }
     }
 
+    /**
+     * Export Excel List Up NG: satu file berisi LIST UP NG, Data NG, dan Grafik NG.
+     * Garis persen pada grafik ditambahkan setelah file dibuat.
+     */
     public function exportExcel(Request $request)
     {
         $tahun = $request->input('tahun', date('Y'));
@@ -251,7 +255,16 @@ class ListUpNgController extends Controller
         $division = $request->input('division');
         $categoryNg = $request->input('category_ng');
 
-        return Excel::download(new ListUpNgExport($tahun, $division, $categoryNg, $bulan), "List_Up_NG_{$tahun}.xlsx");
+        $isi = Excel::raw(
+            new NgWorkbookExport((int) $tahun, $division, $categoryNg, $bulan),
+            \Maatwebsite\Excel\Excel::XLSX
+        );
+        $isi = NgWorkbookExport::tambahGarisPersen($isi);
+
+        return response($isi, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="List_Up_NG_' . $tahun . '.xlsx"',
+        ]);
     }
 
     public function exportPdf(Request $request)
@@ -349,15 +362,16 @@ class ListUpNgController extends Controller
      */
     private function categoryOptions(): array
     {
-        $masters = ListUpNgCategory::orderBy('id')
-            ->get(['id', 'name', 'is_default'])
-            ->map(fn (ListUpNgCategory $cat): array => [
-                'id' => $cat->id,
-                'name' => $cat->name,
-                'is_default' => (bool) $cat->is_default,
-            ]);
+        $masters = [];
+        foreach (ListUpNgCategory::orderBy('id')->get(['id', 'name', 'is_default']) as $category) {
+            $masters[] = [
+                'id' => $category->id,
+                'name' => $category->name,
+                'is_default' => (bool) $category->is_default,
+            ];
+        }
 
-        $knownNames = $masters->pluck('name')->all();
+        $knownNames = array_column($masters, 'name');
 
         $legacy = ListUpNg::whereNotNull('category_ng')
             ->where('category_ng', '<>', '')
@@ -368,7 +382,7 @@ class ListUpNgController extends Controller
             ->unique()
             ->map(fn (string $name): array => ['id' => null, 'name' => $name, 'is_default' => true]);
 
-        return $masters->concat($legacy)->values()->all();
+        return array_merge($masters, $legacy->all());
     }
 
     private function resolveCategorySelection(array $validated): array
@@ -429,10 +443,10 @@ class ListUpNgController extends Controller
             ->where('year', (int) ($data['tahun'] ?? date('Y')))
             ->get();
 
-        if ($masterRows->contains(fn (ProductionData $row): bool =>
-            $this->normalizeKey($row->type) === $this->normalizeKey($type)
-        )) {
-            return;
+        foreach ($masterRows as $row) {
+            if ($this->normalizeKey($row->type) === $this->normalizeKey($type)) {
+                return;
+            }
         }
 
         if ($masterRows->isEmpty()) {

@@ -37,7 +37,12 @@ class ProductionDataController extends Controller
             ->whereNotNull('category')
             ->distinct()
             ->orderBy('category')
-            ->pluck('category');
+            ->pluck('category')
+            ->reject(fn ($category) => preg_match(
+                '/^DATA ALAT UKUR ALL PRODUKSI(?:\s+TAHUN\s+20\d{2})?$/i',
+                trim($category)
+            ) === 1)
+            ->values();
 
         if ($selectedDivision !== 'ALL' && !in_array($selectedDivision, $divisionList)) {
             $selectedDivision = 'ALL';

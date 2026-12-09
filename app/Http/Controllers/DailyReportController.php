@@ -25,9 +25,9 @@ class DailyReportController extends Controller
         $tanggalCarbon = Carbon::parse($tanggal)->startOfDay();
 
         // ===== STATISTIK =====
-        $totalAktivitas = ActivityLog::whereDate('created_at', $tanggal)->count();
+        $totalAktivitas = ActivityLog::tanggal($tanggal)->count();
 
-        $verifikasiHariIni = ActivityLog::whereDate('created_at', $tanggal)
+        $verifikasiHariIni = ActivityLog::tanggal($tanggal)
             ->where('jenis_data', 'verifikasi')
             ->whereIn('aksi', ['CREATE', 'UPDATE'])
             ->count();
