@@ -60,7 +60,10 @@ class ActivityLog extends Model
      */
     public function scopeTanggal($query, $tanggal)
     {
-        return $query->whereDate('created_at', $tanggal);
+        $awal = \Carbon\Carbon::parse($tanggal)->startOfDay();
+        $akhir = \Carbon\Carbon::parse($tanggal)->endOfDay();
+
+        return $query->whereBetween('created_at', [$awal, $akhir]);
     }
 
     /**
