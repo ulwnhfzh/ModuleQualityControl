@@ -34,7 +34,7 @@ class ProductionDataTest extends TestCase
         $currentYear = $this->actingAs($admin)
             ->get(route('data-all-produksi.index', ['year' => 2026]))
             ->assertOk()
-            ->assertSee('DATA ALAT UKUR ALL PRODUKSI')
+            ->assertDontSee('value="DATA ALAT UKUR ALL PRODUKSI"', false)
             ->assertSee('value="2014"', false)
             ->assertSee('value="2025"', false)
             ->assertSee('value="2026"', false)

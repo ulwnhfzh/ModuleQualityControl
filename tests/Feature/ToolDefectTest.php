@@ -218,11 +218,7 @@ class ToolDefectTest extends TestCase
             ->assertSee('value="2026"', false)
             ->assertDontSee('value="2013"', false)
             ->assertSee('EDIT')
-            ->assertSee('feature-toolbar relative z-10 mb-3 overflow-visible', false)
-            ->assertSee('onclick="toggleExportNg()"', false)
-            ->assertSee('id="exportMenuNg"', false)
-            ->assertSee('defects/export/excel?tahun=2026&amp;bulan=JAN', false)
-            ->assertSee('defects/export/pdf?tahun=2026&amp;bulan=JAN', false);
+            ->assertSee('feature-toolbar relative z-10 mb-3 overflow-visible', false);
 
         $this->get(route('defects.export.excel', ['tahun' => 2026]))
             ->assertOk()

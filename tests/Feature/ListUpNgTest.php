@@ -144,6 +144,16 @@ class ListUpNgTest extends TestCase
             ->assertViewHas('ngs', fn ($ngs) => $ngs->count() === 1);
     }
 
+    public function test_excel_export_downloads_the_list_up_ng_workbook(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->get(route('list-up-ng.export.excel', ['tahun' => 2026]))
+            ->assertOk()
+            ->assertDownload('List_Up_NG_2026.xlsx');
+    }
+
     public function test_import_ignores_split_stock_and_order_columns_after_note(): void
     {
         $productionRow = ProductionData::create([
