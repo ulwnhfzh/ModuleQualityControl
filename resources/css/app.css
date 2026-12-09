@@ -429,8 +429,7 @@
             gap: 0.75rem;
         }
 
-        .feature-toolbar-layout form.responsive-filter-grid,
-        .feature-toolbar-layout form[class*="grid"] {
+        .feature-toolbar-layout form.responsive-filter-grid {
             display: grid !important;
             grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr) !important;
             align-items: center;
@@ -438,21 +437,64 @@
             row-gap: 0.75rem;
         }
 
-        .feature-toolbar-layout form.responsive-filter-grid label,
-        .feature-toolbar-layout form[class*="grid"] label {
+        .feature-toolbar-layout form.responsive-filter-grid label {
             min-width: 0;
             white-space: nowrap;
         }
 
-        .feature-toolbar-layout form.responsive-filter-grid select,
-        .feature-toolbar-layout form[class*="grid"] select {
+        .feature-toolbar-layout form.responsive-filter-grid select {
             width: 100%;
         }
 
-        .feature-toolbar-layout form.responsive-filter-grid > button,
-        .feature-toolbar-layout form[class*="grid"] > button {
+        .feature-toolbar-layout form.responsive-filter-grid > button {
             grid-column: 2;
             justify-self: start;
+        }
+
+        /* Transisi halus untuk layout filter toolbar */
+        .feature-toolbar-layout form {
+            transition: gap 0.3s ease, row-gap 0.3s ease, column-gap 0.3s ease;
+        }
+
+        .feature-toolbar-layout form > div,
+        .feature-toolbar-layout form > button,
+        .feature-toolbar-layout form > input {
+            transition: width 0.3s ease, max-width 0.3s ease, min-width 0.3s ease,
+                        padding 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .feature-toolbar-layout form select,
+        .feature-toolbar-layout form button {
+            transition: width 0.3s ease, padding 0.3s ease,
+                        border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        @keyframes toolbar-field-in {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feature-toolbar-layout form > div,
+        .feature-toolbar-layout form > button {
+            animation: toolbar-field-in 0.3s ease both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .feature-toolbar-layout form,
+            .feature-toolbar-layout form > div,
+            .feature-toolbar-layout form > button,
+            .feature-toolbar-layout form > input,
+            .feature-toolbar-layout form select,
+            .feature-toolbar-layout form button {
+                transition: none !important;
+                animation: none !important;
+            }
         }
 
         .feature-toolbar-layout form select,

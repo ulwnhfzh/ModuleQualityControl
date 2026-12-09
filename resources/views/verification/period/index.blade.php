@@ -10,11 +10,11 @@
     @endif
 
     <div class="feature-toolbar-layout flex flex-col gap-3">
-        <form method="GET" action="{{ route('verifikasi.periode.index') }}" class="grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-3 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-4 sm:gap-y-3">
+        <form method="GET" action="{{ route('verifikasi.periode.index') }}" class="period-filter flex flex-wrap items-end gap-3">
 
-            <div class="contents sm:flex sm:items-center sm:gap-2">
-                <label for="company-list-up" class="text-xs font-semibold text-slate-500">PERUSAHAAN</label>
-                <select id="company-list-up" name="company" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
+            <div class="flex w-full flex-col gap-1 sm:w-48">
+                <label for="company-list-up" class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">PERUSAHAAN</label>
+                <select id="company-list-up" name="company" onchange="this.form.submit()" class="w-full rounded-lg border-slate-300 bg-white px-3 py-2 text-sm">
                     @foreach(['HAMATETSU', 'NISSO GIKEN'] as $companyOption)
                         <option value="{{ $companyOption }}" @selected($company === $companyOption)>{{ $companyOption }}</option>
                     @endforeach
@@ -23,29 +23,28 @@
 
             @if($company === 'NISSO GIKEN')
                 <input type="hidden" name="jenis" value="verifikasi">
-                <span class="text-xs font-semibold text-slate-600">Verification Internal</span>
             @else
-                <div class="contents sm:flex sm:items-center sm:gap-2">
-                    <label for="jenis-list-up" class="text-xs font-semibold text-slate-500">TYPE LIST UP</label>
-                    <select id="jenis-list-up" name="jenis" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
+                <div class="flex w-full flex-col gap-1 sm:w-48">
+                    <label for="jenis-list-up" class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TYPE LIST UP</label>
+                    <select id="jenis-list-up" name="jenis" onchange="this.form.submit()" class="w-full rounded-lg border-slate-300 bg-white px-3 py-2 text-sm">
                         <option value="verifikasi" {{ $jenis === 'verifikasi' ? 'selected' : '' }}>Verification Internal</option>
                         <option id="option-qc2" value="verifikasi_qc2" {{ $jenis === 'verifikasi_qc2' ? 'selected' : '' }}>Verification Internal QC2</option>
                     </select>
                 </div>
             @endif
 
-            <div class="contents sm:flex sm:items-center sm:gap-2">
-                <label for="tahun" class="text-xs font-semibold text-slate-500">YEAR</label>
-                <select id="tahun" name="tahun" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
+            <div class="flex w-full flex-col gap-1 sm:w-48">
+                <label for="tahun" class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">YEAR</label>
+                <select id="tahun" name="tahun" onchange="this.form.submit()" class="w-full rounded-lg border-slate-300 bg-white px-3 py-2 text-sm">
                     @for($y = max((int) date('Y') + 2, $tahun); $y >= date('Y') - 12; $y--)
                         <option value="{{ $y }}" @selected($tahun === $y)>{{ $y }}</option>
                     @endfor
                 </select>
             </div>
 
-            <div class="contents sm:flex sm:items-center sm:gap-2">
-                <label for="verification-shop" class="text-xs font-semibold text-slate-500">SHOP</label>
-                <select id="verification-shop" name="shop" onchange="this.form.submit()" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto">
+            <div class="flex w-full flex-col gap-1 sm:w-48">
+                <label for="verification-shop" class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">SHOP</label>
+                <select id="verification-shop" name="shop" onchange="this.form.submit()" class="w-full rounded-lg border-slate-300 bg-white px-3 py-2 text-sm">
                     <option value="">ALL SHOP</option>
                     @foreach($shops as $shopOption)
                         <option value="{{ $shopOption }}" @selected($shop === $shopOption)>{{ $shopOption }}</option>
@@ -53,9 +52,9 @@
                 </select>
             </div>
 
-            <div class="contents sm:flex sm:items-center sm:gap-2">
-                <label for="verification-tool-name" class="text-xs font-semibold text-slate-500">TOOL NAME</label>
-                <select id="verification-tool-name" name="tool_name" class="w-full min-w-0 rounded-lg border-slate-300 bg-white px-3 py-2 text-sm sm:w-48">
+            <div class="flex w-full flex-col gap-1 sm:w-48">
+                <label for="verification-tool-name" class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TOOL NAME</label>
+                <select id="verification-tool-name" name="tool_name" class="w-full rounded-lg border-slate-300 bg-white px-3 py-2 text-sm">
                     <option value="">ALL TOOL</option>
                     @foreach($toolNameList as $toolOption)
                         <option value="{{ $toolOption }}" @selected($toolName === $toolOption)>{{ $toolOption }}</option>
@@ -63,8 +62,7 @@
                 </select>
             </div>
 
-            <span></span>
-            <button type="submit" class="rounded-lg bg-slate-800 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700">Cari</button>
+            <button type="submit" class="self-end rounded-lg bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">Cari</button>
         </form>
 
         <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">

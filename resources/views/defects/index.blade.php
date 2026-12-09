@@ -31,37 +31,13 @@
         </div>
 
         <div class="feature-toolbar-actions flex flex-wrap items-center justify-end gap-2">
-            <a href="{{ route('defects.import.form') }}" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded border border-blue-600 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-blue-700 transition hover:bg-blue-50 sm:px-3 sm:py-2 sm:text-sm">
-                @include('components.icons.import') Import
+        @if($isListUpNgRecap)
+            <span class="rounded bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">Rekap otomatis</span>
+        @else
+            <a href="{{ route('defects.create') }}" class="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded bg-blue-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-blue-700 sm:px-4 sm:py-2 sm:text-sm">
+                <span>+</span> Tambah
             </a>
-            <div class="relative inline-block" id="exportDropdownNg">
-                <button type="button" onclick="toggleExportNg()" aria-controls="exportMenuNg" aria-expanded="false"
-                        class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded bg-blue-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-blue-700 sm:px-3 sm:py-2 sm:text-sm">
-                    @include('components.icons.export') Export
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </button>
-                <div id="exportMenuNg"
-                     class="absolute right-0 z-50 mt-1 hidden w-44 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg">
-                    <a href="{{ route('defects.export.excel', ['tahun' => $tahun, 'bulan' => $bulanFilter]) }}"
-                       class="flex items-center gap-2 px-3 py-2.5 text-xs font-medium text-slate-700 transition hover:bg-blue-50">
-                        <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-blue-700 text-[10px] font-bold text-white" aria-hidden="true">X</span> Export Excel
-                    </a>
-                    <a href="{{ route('defects.export.pdf', ['tahun' => $tahun, 'bulan' => $bulanFilter]) }}"
-                       class="flex items-center gap-2 border-t border-gray-100 px-3 py-2.5 text-xs font-medium text-slate-700 transition hover:bg-blue-50">
-                        <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-rose-600 text-[8px] font-bold text-white" aria-hidden="true">PDF</span> Export PDF
-                    </a>
-                </div>
-            </div>
-            @if($isListUpNgRecap)
-                <span class="rounded bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">Rekap otomatis</span>
-            @else
-                <a href="{{ route('defects.create') }}" class="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded bg-blue-600 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-blue-700 sm:px-4 sm:py-2 sm:text-sm">
-                    <span>+</span> Tambah
-                </a>
-            @endif
-        </div>
+        @endif
     </div>
 </div>
 
