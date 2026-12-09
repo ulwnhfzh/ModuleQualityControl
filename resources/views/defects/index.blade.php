@@ -40,6 +40,7 @@
         @endif
     </div>
 </div>
+</div>
 
 <div class="overflow-hidden rounded-lg bg-white p-3 shadow-sm sm:p-6">
     @if(session('success'))
