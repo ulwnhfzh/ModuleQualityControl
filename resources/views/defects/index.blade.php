@@ -193,7 +193,7 @@
                 </div>
 
                 @if($isAdmin)
-                    <form id="chartTitleForm-{{ $key }}" method="POST" action="{{ route('defects.chart-title.update') }}" class="mb-3 flex hidden items-center gap-2">
+                    <form id="chartTitleForm-{{ $key }}" method="POST" action="{{ route('defects.chart-title.update') }}" class="mb-3 hidden items-center gap-2">
                         @csrf
                         <input type="hidden" name="chart_key" value="{{ $key }}">
                         <input type="text" name="title" value="{{ $chartTitles[$key] }}" maxlength="200" required
@@ -329,7 +329,11 @@
     };
 
     function toggleChartTitleForm(key) {
-        document.getElementById('chartTitleForm-' + key)?.classList.toggle('hidden');
+        const form = document.getElementById('chartTitleForm-' + key);
+        if (!form) return;
+
+        const isHidden = form.classList.toggle('hidden');
+        form.classList.toggle('flex', !isHidden);
     }
 
     if (window.Chart) {
