@@ -12,14 +12,8 @@
     <div class="feature-toolbar-layout flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <!-- KIRI: Filter -->
         <form method="GET" action="{{ route('verifikasi.periode.index') }}" class="flex w-full min-w-0 flex-wrap items-end gap-2 xl:w-auto xl:flex-nowrap xl:items-center xl:gap-3">
-            <div class="flex min-w-0 basis-[calc(50%-0.25rem)] flex-col gap-1 sm:basis-auto xl:flex-row xl:items-center xl:gap-1.5">
-                <label for="company-list-up" class="whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide text-slate-500">PERUSAHAAN</label>
-                <select id="company-list-up" name="company" onchange="this.form.submit()" class="w-full min-w-0 rounded-md border-slate-300 bg-white py-1.5 pl-2 pr-8 text-xs focus:border-blue-500 focus:ring-blue-500 sm:w-auto xl:w-[130px]">
-                    @foreach(['HAMATETSU', 'NISSO GIKEN'] as $companyOption)
-                        <option value="{{ $companyOption }}" @selected($company === $companyOption)>{{ $companyOption }}</option>
-                    @endforeach
-                </select>
-            </div>
+            <input type="hidden" name="company" value="HAMATETSU">
+            <div class="flex h-8 items-center rounded-md border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-800">HAMATETSU · QC2</div>
 
             <div class="flex min-w-0 basis-full flex-col gap-1 sm:basis-auto xl:flex-row xl:items-center xl:gap-1.5">
                 <label for="jenis-list-up" class="whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide text-slate-500">JENIS LIST UP</label>
@@ -95,9 +89,6 @@
         </div>
     </div>
 </div>
-
-@if($company === 'HAMATETSU')
-@endif
 
 @include('verification.achievement-panel')
 

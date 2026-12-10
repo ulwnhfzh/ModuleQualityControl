@@ -11,7 +11,10 @@
 
     <form action="{{ route('verifikasi.periode.import') }}" method="POST" enctype="multipart/form-data">
         @csrf
-        @include('components.company-select-field', ['selectedCompany' => old('company', $company)])
+        <input type="hidden" name="company" value="{{ $company }}">
+        <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">
+            Perusahaan: {{ $company === 'NISSO GIKEN' ? 'NISSHO GIKEN' : $company }}
+        </div>
         <div class="mb-4">
             <label for="tahun" class="mb-1 block text-sm font-semibold text-slate-700">Tahun Data</label>
             <select id="tahun" name="tahun" required class="w-full rounded-lg border-slate-300 text-sm focus:border-blue-500 focus:ring-blue-500">
@@ -33,7 +36,7 @@
 
         <div class="flex gap-2">
             <button type="submit" class="rounded-lg bg-slate-800 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-700">Import</button>
-            <a href="{{ route('verifikasi.periode.index', ['tahun' => $tahun]) }}" class="rounded-lg bg-gray-200 px-5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-300">Batal</a>
+            <a href="{{ route('verifikasi.periode.index', ['tahun' => $tahun, 'company' => $company]) }}" class="rounded-lg bg-gray-200 px-5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-300">Batal</a>
         </div>
     </form>
 </div>

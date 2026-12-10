@@ -36,7 +36,8 @@
         <form method="POST" action="{{ $editing ? route('verifikasi.qc2.update', $schedule) : route('verifikasi.qc2.store') }}" class="p-6 sm:p-8 space-y-8" x-data="{ isNewType: false, isNewShop: false }">
             @csrf @if($editing) @method('PUT') @endif
             <input type="hidden" name="tahun" value="{{ $tahun }}">
-            @include('components.company-select-field', ['selectedCompany' => old('company', $company)])
+            <input type="hidden" name="company" value="HAMATETSU">
+            <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">Perusahaan: HAMATETSU</div>
 
             <!-- BAGIAN 1: INFORMASI ALAT -->
             <div>

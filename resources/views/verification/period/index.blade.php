@@ -15,9 +15,8 @@
             <div class="flex w-full flex-col gap-1 sm:w-48">
                 <label for="company-list-up" class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">PERUSAHAAN</label>
                 <select id="company-list-up" name="company" onchange="this.form.submit()" class="w-full rounded-lg border-slate-300 bg-white px-3 py-2 text-sm">
-                    @foreach(['HAMATETSU', 'NISSO GIKEN'] as $companyOption)
-                        <option value="{{ $companyOption }}" @selected($company === $companyOption)>{{ $companyOption }}</option>
-                    @endforeach
+                    <option value="HAMATETSU" @selected($company === 'HAMATETSU')>HAMATETSU</option>
+                    <option value="NISSO GIKEN" @selected($company === 'NISSO GIKEN')>NISSHO GIKEN</option>
                 </select>
             </div>
 
@@ -42,15 +41,17 @@
                 </select>
             </div>
 
-            <div class="flex w-full flex-col gap-1 sm:w-48">
-                <label for="verification-shop" class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">SHOP</label>
-                <select id="verification-shop" name="shop" onchange="this.form.submit()" class="w-full rounded-lg border-slate-300 bg-white px-3 py-2 text-sm">
-                    <option value="">ALL SHOP</option>
-                    @foreach($shops as $shopOption)
-                        <option value="{{ $shopOption }}" @selected($shop === $shopOption)>{{ $shopOption }}</option>
-                    @endforeach
-                </select>
-            </div>
+            @if($showShop)
+                <div class="flex w-full flex-col gap-1 sm:w-48">
+                    <label for="verification-shop" class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">SHOP</label>
+                    <select id="verification-shop" name="shop" onchange="this.form.submit()" class="w-full rounded-lg border-slate-300 bg-white px-3 py-2 text-sm">
+                        <option value="">ALL SHOP</option>
+                        @foreach($shops as $shopOption)
+                            <option value="{{ $shopOption }}" @selected($shop === $shopOption)>{{ $shopOption }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
 
             <div class="flex w-full flex-col gap-1 sm:w-48">
                 <label for="verification-tool-name" class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TOOL NAME</label>
@@ -83,7 +84,7 @@
                         </svg>
                     </button>
                     <div id="exportMenuVerif" class="hidden absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-50 overflow-hidden">
-                        <a href="{{ route('verifikasi.periode.export', ['tahun' => $tahun, 'company' => $company]) }}" class="flex items-center gap-2.5 px-3 py-2.5 text-xs text-gray-700 hover:bg-blue-50 transition border-b border-gray-100">
+                        <a href="{{ route('verifikasi.periode.export', ['tahun' => $tahun, 'company' => $company, 'jenis' => $jenis]) }}" class="flex items-center gap-2.5 px-3 py-2.5 text-xs text-gray-700 hover:bg-blue-50 transition border-b border-gray-100">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5 shrink-0">
                                 <path fill="#1D6F42" d="M14.5 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7.5L14.5 2z"/>
                                 <path fill="#FFFFFF" d="M14 2v6h6L14 2z" opacity=".3"/>
@@ -91,7 +92,7 @@
                             </svg>
                             <span class="font-medium">Export Excel</span>
                         </a>
-                        <a href="{{ route('verifikasi.periode.export.pdf', ['tahun' => $tahun, 'company' => $company]) }}" class="flex items-center gap-2.5 px-3 py-2.5 text-xs text-gray-700 hover:bg-red-50 transition">
+                        <a href="{{ route('verifikasi.periode.export.pdf', ['tahun' => $tahun, 'company' => $company, 'jenis' => $jenis]) }}" class="flex items-center gap-2.5 px-3 py-2.5 text-xs text-gray-700 hover:bg-red-50 transition">
                             <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-red-600 text-[8px] font-bold text-white">PDF</span>
                             <span class="font-medium">Export PDF</span>
                         </a>
@@ -116,10 +117,11 @@
 
 <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
     <div class="overflow-x-auto table-sticky-scroll table-fill-screen">
-        <table class="period-grid data-grid w-full min-w-[1550px] table-fixed border-collapse text-xs text-slate-700">
+        <table class="period-grid data-grid w-full table-fixed border-collapse text-xs text-slate-700" style="min-width: {{ $showShop ? '1550px' : '1450px' }}">
             <colgroup>
                 <col style="width:52px"><col style="width:190px"><col style="width:100px"><col style="width:145px">
-                <col style="width:125px"><col style="width:175px"><col style="width:105px">
+                <col style="width:125px"><col style="width:175px">
+                @if($showShop)<col style="width:105px">@endif
                 <col style="width:145px"><col style="width:165px"><col style="width:70px">
                 <col style="width:145px"><col style="width:165px"><col style="width:70px">
                 @if(Auth::check() && Auth::user()->role === 'admin')<col style="width:130px">@endif
@@ -133,7 +135,7 @@
                     <th rowspan="3" class="border border-slate-600 px-3 py-3 align-middle">Specification</th>
                     <th rowspan="3" class="border border-slate-600 px-3 py-3 align-middle">Number Seri</th>
                     <th rowspan="3" class="border border-slate-600 px-3 py-3 align-middle">Number Registration</th>
-                    <th rowspan="3" class="border border-slate-600 px-3 py-3 align-middle">Shop</th>
+                    @if($showShop)<th rowspan="3" class="border border-slate-600 px-3 py-3 align-middle">Shop</th>@endif
 
                     <!-- Header Tahun -->
                     <th colspan="6" class="border border-slate-600 px-3 py-2 text-center bg-slate-700">Year {{ $tahun }}</th>
@@ -169,7 +171,7 @@
                         <td class="border border-slate-200 px-3 py-3">{{ $schedule->specification ?: '-' }}</td>
                         <td class="border border-slate-200 px-3 py-3 text-center">{{ $schedule->serial_number ?: '-' }}</td>
                         <td class="border border-slate-200 px-3 py-3 text-center">{{ $schedule->registration_number ?: '-' }}</td>
-                        <td class="border border-slate-200 px-3 py-3 text-center">{{ $schedule->shop ?: '-' }}</td>
+                        @if($showShop)<td class="border border-slate-200 px-3 py-3 text-center">{{ $schedule->shop ?: '-' }}</td>@endif
 
                         <!-- Data Periode 1 -->
                         <td class="border border-slate-200 px-3 py-3 text-center">{{ $schedule->period1_verification_date?->format('d M Y') ?? '-' }}</td>
@@ -195,7 +197,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ Auth::check() && Auth::user()->role === 'admin' ? 14 : 13 }}" class="px-4 py-12 text-center text-slate-500">
+                        <td colspan="{{ (Auth::check() && Auth::user()->role === 'admin' ? 13 : 12) + ($showShop ? 1 : 0) }}" class="px-4 py-12 text-center text-slate-500">
                             Belum ada jadwal periode untuk tahun {{ $tahun }}. Tambahkan jadwal untuk mulai mengisi daftar ini.
                         </td>
                     </tr>

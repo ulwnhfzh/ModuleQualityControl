@@ -5,7 +5,7 @@
     <div class="mb-4">
         <a href="{{ route('verifikasi.periode.index', ['tahun' => $tahun, 'jenis' => 'verifikasi_qc2', 'company' => $company]) }}" class="text-sm font-medium text-blue-700">← Kembali ke Tabel QC2</a>
         <h1 class="mt-3 text-xl font-bold text-slate-800">Import Data Verification QC2</h1>
-        <p class="text-sm text-slate-500 mt-1">Pastikan file Excel memiliki header: TOOL NAME, TYPE, SPECIFICATION, NUMBER SERI, NUMBER REGISTRATION, SHOP, VERIFICATION DATE, NEXT VERIFICATION DATE, JGM.</p>
+        <p class="text-sm text-slate-500 mt-1">File QC2 standar menggunakan header TOOL NAME, TYPE, SPECIFICATION, NUMBER SERI, NUMBER REGISTRATION, SHOP, VERIFICATION DATE, NEXT VERIFICATION DATE, JGM. Workbook Stock QA 2 multi-sheet juga didukung.</p>
     </div>
 
     @if($errors->any())
@@ -15,7 +15,8 @@
     <form method="POST" action="{{ route('verifikasi.qc2.import') }}" enctype="multipart/form-data" class="space-y-4">
         @csrf
         <input type="hidden" name="tahun" value="{{ $tahun }}">
-        @include('components.company-select-field', ['selectedCompany' => old('company', $company)])
+        <input type="hidden" name="company" value="HAMATETSU">
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">Perusahaan: HAMATETSU</div>
 
         <div>
             <label class="text-sm font-semibold text-slate-700">File Excel (.xlsx, .xls, .csv)</label>
