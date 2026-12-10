@@ -127,6 +127,23 @@
         </div>
     </div>
 
+        {{-- WARNA PERIODE VERIFIKASI --}}
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm mb-4">
+        <h2 class="font-bold text-slate-800 mb-1">Warna Periode Verifikasi</h2>
+        <p class="text-xs text-gray-500 mb-4">Warna tanda verifikasi internal per periode 6 bulan. Tampil di Dashboard.</p>
+
+        <div class="flex flex-wrap gap-6">
+            @foreach($periodeWarna as $p)
+                <label class="flex items-center gap-3">
+                    <input type="color" name="warna[{{ $p['kunci'] }}]"
+                           value="{{ $p['warna'] }}"
+                           class="h-9 w-14 rounded border border-gray-300 cursor-pointer">
+                    <span class="text-sm text-gray-700">{{ $p['label'] }}</span>
+                </label>
+            @endforeach
+        </div>
+    </div>
+
     {{-- TOMBOL SIMPAN --}}
     <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
         <p class="text-xs text-gray-500">

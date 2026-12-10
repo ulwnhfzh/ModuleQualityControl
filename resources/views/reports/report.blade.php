@@ -330,6 +330,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         display: context => labels.length <= 12 && context.dataset.data[context.dataIndex] > 0,
                         anchor: 'end',
                         align: 'top',
+                        offset: 12,
                         color: '#334155',
                         font: { size: 10, weight: 'bold' },
                         formatter: value => value,
