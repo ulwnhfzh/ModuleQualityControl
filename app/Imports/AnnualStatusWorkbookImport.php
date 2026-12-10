@@ -9,6 +9,8 @@ use App\Models\ListUpNg;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use RuntimeException;
 
 class InvalidAnnualStatusDate extends RuntimeException
@@ -41,9 +43,10 @@ class AnnualStatusWorkbookImport
 
         $category = match ($kind) {
             'internal_calibration' => 'KALIBRASI',
-            'external_calibration' => 'KALIBRASI EKSTENAL',
+            'external_calibration' => 'KALIBRASI EKSTERNAL',
             default => 'VERIFIKASI',
         };
+
         $this->ngRecords = ListUpNg::query()
             ->where('tahun', $year)
             ->whereRaw('UPPER(TRIM(category_ng)) = ?', [$category])
@@ -66,19 +69,25 @@ class AnnualStatusWorkbookImport
             DB::transaction(function () use ($spreadsheet, $maxColumn): void {
                 foreach ($this->sheetIndexes as $index => $startRow) {
                     $sheet = $spreadsheet->getSheet($index);
+
                     for ($rowIndex = $startRow; $rowIndex <= $sheet->getHighestDataRow(); $rowIndex++) {
                         $row = [];
+
                         for ($column = 1; $column <= $maxColumn; $column++) {
                             $cell = $sheet->getCell([$column, $rowIndex]);
                             $value = $cell->getValue();
+
                             if ($cell->getDataType() === 'f') {
                                 $value = $cell->getOldCalculatedValue();
                             }
+
                             $row[$column - 1] = $value;
                         }
+
                         $this->processRow($row, $sheet->getTitle(), $rowIndex);
                     }
                 }
+
                 if ($this->kind === 'verification' && $this->year === (int) now()->year) {
                     InternalVerificationSchedule::syncAllProductionRows();
                 }
@@ -91,6 +100,7 @@ class AnnualStatusWorkbookImport
     private function processRow(array $data, string $sheetTitle, int $rowIndex): void
     {
         $name = trim((string) ($data[1] ?? ''));
+
         if (! is_numeric($data[0] ?? null)
             || $name === ''
             || in_array(mb_strtoupper($name), ['APPROVED', 'CHECKED', 'ISSUED', 'TOTAL', 'GRAND TOTAL'], true)) {
@@ -109,8 +119,10 @@ class AnnualStatusWorkbookImport
 
             return;
         }
+
         if ($this->conflictsWithListUpNg($record)) {
             $this->skippedConflictCount++;
+
             return;
         }
 
@@ -168,6 +180,9 @@ class AnnualStatusWorkbookImport
             ];
         }
 
+        $period1Date = $this->date($row[7] ?? null, "{$name} / period1_verification_date");
+        $period2Date = $this->date($row[10] ?? null, "{$name} / period2_verification_date");
+
         return [
             'tool_name' => mb_strtoupper($name),
             'tool_type' => $this->text($row[2] ?? null),
@@ -175,12 +190,12 @@ class AnnualStatusWorkbookImport
             'serial_number' => $this->text($row[4] ?? null),
             'registration_number' => $this->text($row[5] ?? null),
             'shop' => $this->text($row[6] ?? null),
-            'period1_verification_date' => $this->date($row[7] ?? null, "{$name} / period1_verification_date"),
-            'period1_next_verification_date' => $this->date($row[8] ?? null, "{$name} / period1_next_verification_date"),
-            'period1_jgm' => $this->status($row[9] ?? null, $name),
-            'period2_verification_date' => $this->date($row[10] ?? null, "{$name} / period2_verification_date"),
-            'period2_next_verification_date' => $this->date($row[11] ?? null, "{$name} / period2_next_verification_date"),
-            'period2_jgm' => $this->status($row[12] ?? null, $name),
+            'period1_verification_date' => $period1Date,
+            'period1_next_verification_date' => $period1Date === null ? null : $this->date($row[8] ?? null, "{$name} / period1_next_verification_date"),
+            'period1_jgm' => $period1Date === null ? null : $this->status($row[9] ?? null, $name),
+            'period2_verification_date' => $period2Date,
+            'period2_next_verification_date' => $period2Date === null ? null : $this->date($row[11] ?? null, "{$name} / period2_next_verification_date"),
+            'period2_jgm' => $period2Date === null ? null : $this->status($row[12] ?? null, $name),
         ];
     }
 
@@ -189,7 +204,6 @@ class AnnualStatusWorkbookImport
         if ($this->kind === 'internal_calibration') {
             $identity = [
                 'tahun' => $this->year,
-                'company' => $this->company,
                 'tool_name' => $record['tool_name'],
                 'tool_type' => $record['tool_type'],
                 'specification' => $record['specification'],
@@ -197,10 +211,13 @@ class AnnualStatusWorkbookImport
                 'registration_number' => $record['registration_number'],
                 'shop' => $record['shop'],
             ];
+
             if ($this->hasNoEquipmentNumber($record)) {
                 $identity['calibration_date'] = $record['calibration_date'];
             }
+
             $values = $this->withoutNulls($record);
+
             $this->preserveExistingOk(
                 InternalCalibrationListUp::class,
                 $identity,
@@ -208,6 +225,7 @@ class AnnualStatusWorkbookImport
                 $values,
                 [['date' => 'calibration_date', 'status' => 'jgm']],
             );
+
             InternalCalibrationListUp::updateOrCreate($identity, $values);
 
             return;
@@ -222,10 +240,13 @@ class AnnualStatusWorkbookImport
                 'registration_number' => $record['registration_number'],
                 'shop' => $record['shop'],
             ];
+
             if ($this->hasNoEquipmentNumber($record)) {
                 $identity['calibration_date'] = $record['calibration_date'];
             }
+
             $values = $this->withoutNulls($record);
+
             $this->preserveExistingOk(
                 ExternalCalibrationListUp::class,
                 $identity,
@@ -233,6 +254,7 @@ class AnnualStatusWorkbookImport
                 $values,
                 [['date' => 'calibration_date', 'status' => 'jgm']],
             );
+
             ExternalCalibrationListUp::updateOrCreate($identity, $values);
 
             return;
@@ -248,11 +270,14 @@ class AnnualStatusWorkbookImport
             'registration_number' => $record['registration_number'],
             'shop' => $record['shop'],
         ];
+
         if ($this->hasNoEquipmentNumber($record)) {
             $identity['period1_verification_date'] = $record['period1_verification_date'];
             $identity['period2_verification_date'] = $record['period2_verification_date'];
         }
+
         $values = $this->withoutNulls($record);
+
         $this->preserveExistingOk(
             InternalVerificationSchedule::class,
             $identity,
@@ -263,6 +288,7 @@ class AnnualStatusWorkbookImport
                 ['date' => 'period2_verification_date', 'status' => 'period2_jgm'],
             ],
         );
+
         InternalVerificationSchedule::withoutEvents(
             fn () => InternalVerificationSchedule::updateOrCreate($identity, $values),
         );
@@ -271,6 +297,7 @@ class AnnualStatusWorkbookImport
     private function preserveExistingOk(string $modelClass, array $identity, array $record, array &$values, array $periods): void
     {
         $existing = $modelClass::query()->where($identity)->first();
+
         if (! $existing) {
             return;
         }
@@ -283,6 +310,7 @@ class AnnualStatusWorkbookImport
 
             $existingDate = $existing->getAttribute($period['date']);
             $incomingDate = $record[$period['date']] ?? null;
+
             if ($existingDate && $incomingDate
                 && substr((string) $existingDate, 0, 7) !== substr((string) $incomingDate, 0, 7)) {
                 continue;
@@ -301,84 +329,62 @@ class AnnualStatusWorkbookImport
 
     private function conflictsWithListUpNg(array $record): bool
     {
-        $periods = match ($this->kind) {
-            'internal_calibration' => [['date' => 'calibration_date', 'status' => 'jgm']],
-            'external_calibration' => [['date' => 'calibration_date', 'status' => 'jgm']],
-            default => [
-                ['date' => 'period1_verification_date', 'status' => 'period1_jgm'],
-                ['date' => 'period2_verification_date', 'status' => 'period2_jgm'],
-            ],
-        };
+        $recordCategory = $this->kind === 'verification'
+            ? 'VERIFIKASI'
+            : ($this->kind === 'internal_calibration' ? 'KALIBRASI' : 'KALIBRASI EKSTERNAL');
 
         foreach ($this->ngRecords as $ng) {
-            if (! $this->matchesIdentity($ng->getAttributes(), $record)) {
+            if (mb_strtoupper(trim((string) $ng->category_ng)) !== $recordCategory) {
                 continue;
             }
 
-            foreach ($periods as $period) {
-                $status = strtoupper(trim((string) ($record[$period['status']] ?? '')));
-                $recordDate = $record[$period['date']] ?? null;
-                if ($status !== 'OK' || $recordDate === null || $ng->ng_date === null) {
-                    continue;
-                }
-                if (substr((string) $recordDate, 0, 7) === $ng->ng_date->format('Y-m')) {
-                    return true;
-                }
+            if ($this->matchesNgRecord($record, $ng)) {
+                return true;
             }
         }
 
         return false;
     }
 
-    private function matchesIdentity(array $ng, array $record): bool
+    private function matchesNgRecord(array $record, ListUpNg $ng): bool
     {
-        if ($this->normalize($ng['tool_name'] ?? null) !== $this->normalize($record['tool_name'] ?? null)
-            || $this->canonicalDivision($ng['division'] ?? null) !== $this->canonicalDivision($record['shop'] ?? null)
-            || $this->normalize($ng['size'] ?? null) !== $this->normalize($record['specification'] ?? null)) {
+        if ($this->normalize($record['tool_name'] ?? null) !== $this->normalize($ng->tool_name)) {
             return false;
         }
 
-        if ($this->kind !== 'external_calibration'
-            && $this->normalize($ng['type'] ?? null) !== $this->normalize($record['tool_type'] ?? null)) {
-            return false;
+        $serial = $this->normalize($record['serial_number'] ?? null);
+        $ngSerial = $this->normalize($ng->serial_number);
+
+        if ($serial !== '' && $ngSerial !== '') {
+            return $serial === $ngSerial;
         }
 
-        $sourceReg = $this->normalize($ng['number_reg'] ?? null);
-        $targetReg = $this->normalize($record['registration_number'] ?? null);
-        if ($sourceReg !== '' && $targetReg !== '') {
-            return $sourceReg === $targetReg;
+        $registration = $this->normalize($record['registration_number'] ?? null);
+        $ngRegistration = $this->normalize($ng->registration_number);
+
+        if ($registration !== '' && $ngRegistration !== '') {
+            return $registration === $ngRegistration;
         }
 
-        $sourceSerial = $this->normalize($ng['number_seri'] ?? null);
-        $targetSerial = $this->normalize($record['serial_number'] ?? null);
-        if ($sourceSerial !== '' && $targetSerial !== '') {
-            return $sourceSerial === $targetSerial;
+        $type = $this->normalize($record['tool_type'] ?? null);
+        $ngType = $this->normalize($ng->tool_type);
+
+        if ($type !== '' && $ngType !== '') {
+            return $type === $ngType;
         }
 
-        return $sourceReg === ''
-            && $targetReg === ''
-            && $sourceSerial === ''
-            && $targetSerial === '';
-    }
-
-    private function withoutNulls(array $record): array
-    {
-        $values = $record;
-        foreach ($values as $field => $value) {
-            if ($value === null) {
-                unset($values[$field]);
-            }
-        }
-
-        return $values;
+        return $this->normalize($record['specification'] ?? null)
+            === $this->normalize($ng->specification);
     }
 
     private function status(mixed $value, string $name): ?string
     {
-        $status = strtoupper(trim((string) ($value ?? '')));
-        if ($status === '') {
+        $status = mb_strtoupper(trim((string) ($value ?? '')));
+
+        if ($status === '' || in_array($status, ['-', 'N/A', 'NA'], true)) {
             return null;
         }
+
         if (! in_array($status, ['OK', 'NG'], true)) {
             throw new RuntimeException("Status JGM tidak valid pada {$name}: {$status}.");
         }
@@ -391,6 +397,7 @@ class AnnualStatusWorkbookImport
         if (! in_array($kind, ['internal_calibration', 'external_calibration', 'verification'], true)) {
             return [];
         }
+
         if (! is_file($path)) {
             throw new RuntimeException('File workbook tidak dapat dibaca.');
         }
@@ -413,9 +420,10 @@ class AnnualStatusWorkbookImport
         return $selected;
     }
 
-    private static function hasExpectedHeaders($sheet, string $kind, int $year): bool
+    private static function hasExpectedHeaders(Worksheet $sheet, string $kind, int $year): bool
     {
         $read = fn (string $cell): string => self::header($sheet->getCell($cell)->getValue());
+
         if ($read('B3') !== 'toolname') {
             return false;
         }
@@ -451,6 +459,13 @@ class AnnualStatusWorkbookImport
             && $read('M5') === 'jgm';
     }
 
+    private static function header(mixed $value): string
+    {
+        $value = mb_strtolower(trim((string) ($value ?? '')));
+
+        return preg_replace('/[^[:alnum:]]/u', '', $value) ?? '';
+    }
+
     private function text(mixed $value): ?string
     {
         $value = trim((string) ($value ?? ''));
@@ -460,10 +475,29 @@ class AnnualStatusWorkbookImport
 
     private function date(mixed $value, string $context): ?string
     {
+        if ($value === null || (is_string($value) && trim($value) === '')) {
+            return null;
+        }
+
         try {
-            return SpreadsheetInput::date($this->text($value), $context);
+            if ($value instanceof \DateTimeInterface) {
+                $date = \DateTimeImmutable::createFromInterface($value);
+            } elseif (is_numeric($value)) {
+                $date = ExcelDate::excelToDateTimeObject((float) $value);
+            } else {
+                return SpreadsheetInput::date((string) $value, $context);
+            }
+
+            // Excel stores empty formula results as serial 181 (year 1900) in this workbook.
+            return (int) $date->format('Y') < 2000 ? null : $date->format('Y-m-d');
         } catch (RuntimeException $exception) {
             throw new InvalidAnnualStatusDate($exception->getMessage(), 0, $exception);
+        } catch (\Throwable $exception) {
+            throw new InvalidAnnualStatusDate(
+                "{$context} harus berisi tanggal yang valid.",
+                0,
+                $exception,
+            );
         }
     }
 
@@ -475,25 +509,11 @@ class AnnualStatusWorkbookImport
         return in_array($value, ['-', 'N/A', 'NA'], true) ? '' : $value;
     }
 
-    private function canonicalDivision(mixed $value): ?string
+    private function withoutNulls(array $record): array
     {
-        $value = $this->normalize($value);
-        if ($value === '') {
-            return null;
-        }
-
-        return match ($value) {
-            'QA1' => 'QA 1',
-            'QA2' => 'QA 2',
-            'LSCC', 'L.SCC' => 'LINE SCC',
-            'QA INCOMING' => 'QA INC',
-            'QA INSPECTION' => 'QA INSP',
-            default => $value,
-        };
-    }
-
-    private static function header(mixed $value): string
-    {
-        return preg_replace('/[^[:alnum:]]/u', '', mb_strtolower(trim((string) $value))) ?? '';
+        return array_filter(
+            $record,
+            static fn (mixed $value): bool => $value !== null,
+        );
     }
 }
