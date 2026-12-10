@@ -12,7 +12,10 @@ use App\Imports\VerificationSixMonthImport;
 use App\Imports\VerificationWorkbookRouter;
 use App\Imports\SpreadsheetImportHeaders;
 use App\Imports\SpreadsheetSheetSelector;
+use App\Exports\VerificationBulananExport;
+use App\Exports\VerificationWorkbookExport;
 use App\Exports\VerificationExport;
+use App\Exports\NissoVerificationAnnualExport;
 use App\Traits\LogsActivity;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -530,17 +533,24 @@ class VerificationController extends Controller
         ]);
         $tahun = $filters['tahun'] ?? date('Y');
         $company = $filters['company'] ?? 'HAMATETSU';
-        $mode = $filters['mode'] ?? ($company === 'NISSO GIKEN' ? 'harian' : 'bulanan');
-        if ($company === 'NISSO GIKEN') {
-            $mode = 'bulanan';
+
+        if ($company === 'HAMATETSU') {
+            $this->logExport('verifikasi', 'Export Excel HAMATETSU tahun ' . $tahun . ' (Bulanan + Tahunan)');
+
+            //Satu file berisi dua sheet: Verification Bulanan dan Verification Tahunan.
+            return Excel::download(
+                new VerificationWorkbookExport($tahun, $company),
+                'PLAN SCHEDULE VERIFIKASI ' . $tahun . '.xlsx'
+            );
         }
 
-        $labelMode = $mode === 'bulanan' ? 'tahunan' : 'bulanan';
-        $filename = 'verifikasi-' . $labelMode . '-' . strtolower(str_replace(' ', '-', $company)) . '-' . $tahun . '.xlsx';
+        // NISSO GIKEN: export tahunan dengan layout tabel sederhana.
+        $this->logExport('verifikasi', 'Export Excel NISSO GIKEN tahun ' . $tahun);
 
-        $this->logExport('verifikasi', 'Export Excel mode ' . strtoupper($mode) . ' tahun ' . $tahun);
-
-        return Excel::download(new VerificationExport($tahun, $mode, $company), $filename);
+        return Excel::download(
+            new NissoVerificationAnnualExport((string) $tahun, $company),
+            'PLAN SCHEDULE VERIFIKASI ' . $tahun . '.xlsx'
+        );
     }
 
     /**

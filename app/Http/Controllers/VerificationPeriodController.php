@@ -13,12 +13,16 @@ use App\Imports\InternalCalibrationListUpImport;
 use App\Imports\AnnualStatusWorkbookImport;
 use App\Imports\VerificationWorkbookRouter;
 use App\Imports\Qc2VerificationImport;
+use App\Imports\Qc2StockWorkbookImport;
 use App\Exports\Qc2VerificationExport;
 use App\Imports\SpreadsheetImportHeaders;
+use App\Imports\SpreadsheetInput;
 use App\Imports\SpreadsheetSheetSelector;
 use App\Services\ListUpNgStatusSynchronizer;
 use App\Services\AchievementCalculator;
 use Barryvdh\DomPDF\Facade\Pdf;
+use DateTimeImmutable;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -26,6 +30,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class VerificationPeriodController extends Controller
 {
@@ -45,7 +51,8 @@ class VerificationPeriodController extends Controller
             $jenis = 'verifikasi';
         }
         $toolName = trim($filters['tool_name'] ?? '');
-        $shop = $filters['shop'] ?? '';
+        $showShop = $company !== 'NISSO GIKEN';
+        $shop = $showShop ? ($filters['shop'] ?? '') : '';
         if ($jenis === 'verifikasi_qc2') {
             $toolNameList = $this->productionToolNameOptions($tahun, $shop);
             if ($toolName !== '' && !$toolNameList->contains($toolName)) {
@@ -82,9 +89,13 @@ class VerificationPeriodController extends Controller
         $query = InternalVerificationSchedule::query()
             ->where('tahun', $tahun)
             ->where('company', $company);
-        $shops = (clone $query)->whereNotNull('shop')->where('shop', '<>', '')
-            ->distinct()->orderBy('shop')->pluck('shop');
-        $shops = $this->mergeProductionShopOptions($tahun, $shops);
+        $shops = $showShop
+            ? (clone $query)->whereNotNull('shop')->where('shop', '<>', '')
+                ->distinct()->orderBy('shop')->pluck('shop')
+            : collect();
+        if ($showShop) {
+            $shops = $this->mergeProductionShopOptions($tahun, $shops);
+        }
         $toolNameList = $this->scheduleToolNameOptions(clone $query, $shop);
         if ($toolName !== '' && !$toolNameList->contains($toolName)) {
             $toolName = '';
@@ -98,7 +109,7 @@ class VerificationPeriodController extends Controller
             ->orderBy('tool_type')
             ->pluck('tool_type');
 
-        return view('verification.period.index', compact('schedules', 'tahun', 'types', 'jenis', 'company', 'shops', 'toolNameList', 'toolName', 'shop'));
+        return view('verification.period.index', compact('schedules', 'tahun', 'types', 'jenis', 'company', 'shops', 'toolNameList', 'toolName', 'shop', 'showShop'));
     }
 
     private function scheduleToolNameOptions(Builder $query, string $shop): Collection
@@ -581,11 +592,12 @@ class VerificationPeriodController extends Controller
             'file' => 'required|file|mimes:xlsx,xls,csv|max:10240',
         ]);
         $annualImport = null;
+        $stackedCount = null;
         try {
             $path = $request->file('file')->getRealPath();
 
             // === BLOK BARU: deteksi sheet 6 bulan & 1 tahun ===
-            $route =VerificationWorkbookRouter::route($path);
+            $route = VerificationWorkbookRouter::route($path);
             if ($route['six_month'] !== null || $route['one_year'] !== null) {
                 $found = collect([
                     $route['six_month'] ? "6 bulan: {$route['six_month']['title']}" : null,
@@ -596,21 +608,26 @@ class VerificationPeriodController extends Controller
                     ->with('success', "Sheet terdeteksi - {$found}. Parser untuk format matriks belum diaktifkan.");
             }
             // === AKHIR BLOK BARU ===
-            
-            if (AnnualStatusWorkbookImport::supports($path, 'verification', (int) $data['tahun'])) {
-                $annualImport = new AnnualStatusWorkbookImport($path, 'verification', (int) $data['tahun'], $data['company']);
-                $annualImport->import($path);
-            } else {
-                $import = SpreadsheetSheetSelector::forHeaders(
-                    $request->file('file'),
-                    [
-                        SpreadsheetImportHeaders::TOOL_NAME,
-                        SpreadsheetImportHeaders::TYPE,
-                        ['period1_verification_date', 'period_1_verification_date', 'verification_date', 'tanggal_verifikasi'],
-                    ],
-                    fn (int $rowHeader) => new VerificationPeriodImport((int) $data['tahun'], $data['company'], $rowHeader),
-                );
-                Excel::import($import, $request->file('file'));
+
+            // Format dua periode bertingkat (TOOL NAME/TYPE, lalu PERIODE 1/PERIODE 2).
+            $stackedCount = $this->importStackedListUp($path, (int) $data['tahun'], $data['company']);
+
+            if ($stackedCount === null) {
+                if (AnnualStatusWorkbookImport::supports($path, 'verification', (int) $data['tahun'])) {
+                    $annualImport = new AnnualStatusWorkbookImport($path, 'verification', (int) $data['tahun'], $data['company']);
+                    $annualImport->import($path);
+                } else {
+                    $import = SpreadsheetSheetSelector::forHeaders(
+                        $request->file('file'),
+                        [
+                            SpreadsheetImportHeaders::TOOL_NAME,
+                            SpreadsheetImportHeaders::TYPE,
+                            ['period1_verification_date', 'period_1_verification_date', 'verification_date', 'tanggal_verifikasi'],
+                        ],
+                        fn (int $rowHeader) => new VerificationPeriodImport((int) $data['tahun'], $data['company'], $rowHeader),
+                    );
+                    Excel::import($import, $request->file('file'));
+                }
             }
         } catch (\Throwable $exception) {
             return redirect()->route('verifikasi.periode.import.form', ['tahun' => $data['tahun'], 'company' => $data['company']])
@@ -619,6 +636,9 @@ class VerificationPeriodController extends Controller
 
         app(ListUpNgStatusSynchronizer::class)->syncYear((int) $data['tahun']);
         $message = 'Data List Up berhasil diimpor.';
+        if ($stackedCount !== null) {
+            $message .= " Baris alat diproses: {$stackedCount}.";
+        }
         if ($annualImport !== null) {
             $message .= ' Baris diproses: ' . $annualImport->getImportedCount()
                 . '; konflik status dilewati: ' . $annualImport->getSkippedConflictCount()
@@ -633,11 +653,41 @@ class VerificationPeriodController extends Controller
     {
         $tahun = $this->validatedYear($request);
         $company = $this->validatedCompany($request);
-        return Excel::download(new VerificationPeriodExport($tahun, $company), "list-up-verifikasi-{$company}-{$tahun}.xlsx");
+        $jenis = $request->validate(['jenis' => 'nullable|in:verifikasi,verifikasi_qc2'])['jenis'] ?? 'verifikasi';
+
+        if ($company === 'HAMATETSU' && $jenis === 'verifikasi_qc2') {
+            return Excel::download(
+                new Qc2VerificationExport($tahun, $company),
+                "LIST UP VERIFIKASI QC2 {$company} {$tahun}.xlsx"
+            );
+        }
+
+        $companyName = $company === 'NISSO GIKEN' ? 'NISSHO GIKEN' : $company;
+        return Excel::download(
+            new VerificationPeriodExport($tahun, $company),
+            "LIST UP VERIFIKASI {$companyName} {$tahun}.xlsx"
+        );
     }
 
     public function exportPdf(Request $request)
     {
+        $company = $this->validatedCompany($request);
+        $jenis = $request->validate(['jenis' => 'nullable|in:verifikasi,verifikasi_qc2'])['jenis'] ?? 'verifikasi';
+
+        if ($company === 'HAMATETSU' && $jenis === 'verifikasi_qc2') {
+            return $this->downloadPeriodPdf($request, Qc2Verification::class, 'Jadwal Verification Internal QC2', [
+                ['label' => 'Tool Name', 'key' => 'tool_name'],
+                ['label' => 'Type', 'key' => 'tool_type'],
+                ['label' => 'Specification', 'key' => 'specification'],
+                ['label' => 'Serial No.', 'key' => 'serial_number'],
+                ['label' => 'Registration No.', 'key' => 'registration_number'],
+                ['label' => 'Shop', 'key' => 'shop'],
+                ['label' => 'Verification Date', 'key' => 'verification_date'],
+                ['label' => 'Next Verification Date', 'key' => 'next_verification_date'],
+                ['label' => 'JGM', 'key' => 'jgm'],
+            ], 'list-up-qc2');
+        }
+
         return $this->downloadPeriodPdf($request, InternalVerificationSchedule::class, 'Jadwal Verification Internal', [
             ['label' => 'Tool Name', 'key' => 'tool_name'],
             ['label' => 'Type', 'key' => 'tool_type'],
@@ -661,7 +711,7 @@ class VerificationPeriodController extends Controller
     public function qc2Create(Request $request)
     {
         $tahun = $this->validatedYear($request);
-        $company = $this->validatedCompany($request);
+        $company = 'HAMATETSU';
         $tools = $this->productionToolsForYear($tahun);
         $types = Qc2Verification::whereNotNull('tool_type')->where('tool_type', '<>', '')
             ->distinct()->orderBy('tool_type')->pluck('tool_type');
@@ -689,7 +739,8 @@ class VerificationPeriodController extends Controller
 
     public function qc2Edit(Qc2Verification $schedule)
     {
-        $tahun = $schedule->tahun; $company = $schedule->company;
+        abort_unless($schedule->company === 'HAMATETSU', 404);
+        $tahun = $schedule->tahun; $company = 'HAMATETSU';
         $tools = $this->productionToolsForYear($tahun, $schedule->tool_name);
         $types = Qc2Verification::whereNotNull('tool_type')->where('tool_type', '<>', '')
             ->distinct()->orderBy('tool_type')->pluck('tool_type');
@@ -703,6 +754,7 @@ class VerificationPeriodController extends Controller
 
     public function qc2Update(Request $request, Qc2Verification $schedule)
     {
+        abort_unless($schedule->company === 'HAMATETSU', 404);
         $schedule->update($this->validatedQc2Data($request));
 
         return redirect()->route('verifikasi.periode.index', ['tahun' => $schedule->tahun, 'jenis' => 'verifikasi_qc2', 'company' => $schedule->company])
@@ -711,6 +763,7 @@ class VerificationPeriodController extends Controller
 
     public function qc2Destroy(Qc2Verification $schedule)
     {
+        abort_unless($schedule->company === 'HAMATETSU', 404);
         $tahun = $schedule->tahun;
         $schedule->delete();
 
@@ -721,7 +774,7 @@ class VerificationPeriodController extends Controller
     public function qc2ImportForm(Request $request)
     {
         $tahun = $this->validatedYear($request);
-        $company = $this->validatedCompany($request);
+        $company = 'HAMATETSU';
         return view('verification.period.qc2-import', compact('tahun', 'company'));
     }
 
@@ -729,10 +782,18 @@ class VerificationPeriodController extends Controller
     {
         $data = $request->validate([
             'tahun' => 'required|integer|between:2000,2100',
-            'company' => 'required|in:HAMATETSU,NISSO GIKEN',
+            'company' => 'required|in:HAMATETSU',
             'file' => 'required|file|mimes:xlsx,xls,csv|max:10240',
         ]);
         try {
+            $path = $request->file('file')->getRealPath();
+            if (Qc2StockWorkbookImport::supports($path, (int) $data['tahun'])) {
+                $count = (new Qc2StockWorkbookImport((int) $data['tahun'], $data['company']))->import($path);
+
+                return redirect()->route('verifikasi.periode.index', ['tahun' => $data['tahun'], 'jenis' => 'verifikasi_qc2', 'company' => $data['company']])
+                    ->with('success', "{$count} data QC2 dari seluruh sheet Stock QA 2 berhasil diimpor.");
+            }
+
             $import = SpreadsheetSheetSelector::forHeaders(
                 $request->file('file'),
                 [
@@ -754,12 +815,16 @@ class VerificationPeriodController extends Controller
     public function qc2ExportExcel(Request $request)
     {
         $tahun = $this->validatedYear($request);
-        $company = $this->validatedCompany($request);
-        return Excel::download(new Qc2VerificationExport($tahun, $company), "list-up-qc2-{$company}-{$tahun}.xlsx");
+        $company = 'HAMATETSU';
+        return Excel::download(
+            new Qc2VerificationExport($tahun, $company),
+            "LIST UP VERIFIKASI QC2 {$company} {$tahun}.xlsx"
+        );
     }
 
     public function qc2ExportPdf(Request $request)
     {
+        $request->merge(['company' => 'HAMATETSU']);
         return $this->downloadPeriodPdf($request, Qc2Verification::class, 'Jadwal Verification Internal QC2', [
             ['label' => 'Tool Name', 'key' => 'tool_name'],
             ['label' => 'Type', 'key' => 'tool_type'],
@@ -787,6 +852,249 @@ class VerificationPeriodController extends Controller
         return Pdf::loadView('verification.period.pdf', compact('schedules', 'tahun', 'title', 'columns', 'company'))
             ->setPaper('a4', 'landscape')
             ->download("{$filename}-{$tahun}.pdf");
+    }
+
+    // ==========================================
+    // IMPORT FORMAT DUA PERIODE (LIST UP VERIFIKASI)
+    // ==========================================
+
+    /** Import format dua periode bertingkat. Mengembalikan jumlah alat, atau null jika bukan format ini. */
+    private function importStackedListUp(string $path, int $tahun, string $company): ?int
+    {
+        if (! is_file($path)) {
+            throw new \RuntimeException('File Excel tidak dapat dibaca.');
+        }
+
+        $reader = IOFactory::createReaderForFile($path);
+        $reader->setReadDataOnly(true);
+        $spreadsheet = $reader->load($path);
+
+        $rows = null;
+        try {
+            foreach ($spreadsheet->getAllSheets() as $sheet) {
+                $layout = $this->stackedLayout($sheet);
+                if ($layout !== null) {
+                    $rows = $this->stackedRows($sheet, $layout);
+                    break;
+                }
+            }
+        } finally {
+            $spreadsheet->disconnectWorksheets();
+        }
+
+        if ($rows === null) {
+            return null;
+        }
+        if ($rows === []) {
+            throw new \RuntimeException('Sheet List Up ditemukan, tetapi tidak ada baris alat.');
+        }
+
+        DB::transaction(function () use ($rows, $tahun, $company): void {
+            foreach ($rows as $row) {
+                $identity = ['tahun' => $tahun, 'company' => $company, 'tool_name' => $row['tool_name']];
+                // Registration number distinguishes repeated tool names in the NISSHO workbook.
+                // Serial cells containing '-' are placeholders and must not merge separate rows.
+                if ($row['registration_number'] !== null) {
+                    $identity['registration_number'] = $row['registration_number'];
+                } elseif ($row['serial_number'] !== null) {
+                    $identity['serial_number'] = $row['serial_number'];
+                } else {
+                    $identity['tool_type'] = $row['tool_type'];
+                    $identity['specification'] = $row['specification'];
+                    $identity['period1_verification_date'] = $row['period1_verification_date'];
+                    $identity['period2_verification_date'] = $row['period2_verification_date'];
+                }
+
+                InternalVerificationSchedule::updateOrCreate($identity, array_merge($row, ['tool_id' => null]));
+            }
+        });
+
+        return count($rows);
+    }
+
+    /** Mencari baris header TOOL NAME + TYPE, lalu grup PERIODE 1 dan PERIODE 2 di baris bawahnya. */
+    private function stackedLayout($sheet): ?array
+    {
+        $highestRow = min($sheet->getHighestDataRow(), 20);
+        $highestCol = Coordinate::columnIndexFromString($sheet->getHighestDataColumn());
+
+        for ($r = 1; $r <= $highestRow - 2; $r++) {
+            $headers = [];
+            for ($c = 1; $c <= $highestCol; $c++) {
+                $key = $this->normKey($sheet->getCell([$c, $r])->getValue());
+                if ($key !== '' && ! isset($headers[$key])) {
+                    $headers[$key] = $c;
+                }
+            }
+            if (! isset($headers['TOOLNAME'], $headers['TYPE'])) {
+                continue;
+            }
+
+            $groups = [];
+            for ($c = 1; $c <= $highestCol; $c++) {
+                $key = $this->normKey($sheet->getCell([$c, $r + 1])->getValue());
+                if (in_array($key, ['PERIODE1', 'PERIODE2'], true) && ! isset($groups[$key])) {
+                    $groups[$key] = $c;
+                }
+            }
+            if (! isset($groups['PERIODE1'], $groups['PERIODE2'])) {
+                continue;
+            }
+
+            return [
+                'header_row' => $r,
+                'tool' => $headers['TOOLNAME'],
+                'type' => $headers['TYPE'],
+                'specification' => $headers['SPECIFICATION'] ?? null,
+                'serial' => $headers['NUMBERSERI'] ?? null,
+                'registration' => $headers['NUMBERREGISTRATION'] ?? null,
+                'shop' => $headers['SHOP'] ?? null,
+                'period1' => $this->stackedPeriodColumns($sheet, $r + 2, $groups['PERIODE1']),
+                'period2' => $this->stackedPeriodColumns($sheet, $r + 2, $groups['PERIODE2']),
+            ];
+        }
+
+        return null;
+    }
+
+    /** Kolom VERIFICATION DATE, NEXT VERIFICATION DATE, dan JGM di dalam satu grup periode. */
+    private function stackedPeriodColumns($sheet, int $row, int $start): array
+    {
+        $cols = [];
+        for ($c = $start; $c < $start + 3; $c++) {
+            $key = $this->normKey($sheet->getCell([$c, $row])->getValue());
+            if ($key === 'VERIFICATIONDATE') {
+                $cols['date'] = $c;
+            } elseif ($key === 'NEXTVERIFICATIONDATE') {
+                $cols['next'] = $c;
+            } elseif ($key === 'JGM') {
+                $cols['jgm'] = $c;
+            }
+        }
+
+        if (! isset($cols['date'], $cols['next'], $cols['jgm'])) {
+            throw new \RuntimeException('Sub-header PERIODE tidak lengkap: VERIFICATION DATE, NEXT VERIFICATION DATE, dan JGM harus ada di bawah PERIODE.');
+        }
+
+        return $cols;
+    }
+
+    private function stackedRows($sheet, array $layout): array
+    {
+        $rows = [];
+        $highestRow = $sheet->getHighestDataRow();
+
+        for ($r = $layout['header_row'] + 3; $r <= $highestRow; $r++) {
+            $first = $this->stackedText($sheet->getCell([1, $r])->getValue());
+            if ($first !== null && str_starts_with(mb_strtoupper($first), 'TOTAL')) {
+                break;
+            }
+
+            $tool = $this->stackedText($sheet->getCell([$layout['tool'], $r])->getValue());
+            if ($tool === null || in_array(mb_strtoupper($tool), ['APPROVED', 'CHECKED', 'ISSUED', 'TOTAL'], true)) {
+                continue;
+            }
+
+            $type = $this->stackedText($sheet->getCell([$layout['type'], $r])->getValue());
+            if ($type === null) {
+                throw new \RuntimeException("Setiap baris List Up harus memiliki Type. Cek alat {$tool} (baris {$r}).");
+            }
+
+            $p1 = $this->stackedPeriod($sheet, $layout['period1'], $r, $tool, 'period1');
+            $p2 = $this->stackedPeriod($sheet, $layout['period2'], $r, $tool, 'period2');
+
+            $rows[] = [
+                'tool_name' => mb_strtoupper($tool),
+                'tool_type' => mb_strtoupper($type),
+                'specification' => $this->stackedOptionalText($sheet, $layout['specification'], $r),
+                'serial_number' => $this->stackedOptionalText($sheet, $layout['serial'], $r),
+                'registration_number' => $this->stackedOptionalText($sheet, $layout['registration'], $r),
+                'shop' => $this->stackedOptionalText($sheet, $layout['shop'], $r),
+                'period1_verification_date' => $p1['date'],
+                'period1_next_verification_date' => $p1['next'],
+                'period1_jgm' => $p1['jgm'],
+                'period2_verification_date' => $p2['date'],
+                'period2_next_verification_date' => $p2['next'],
+                'period2_jgm' => $p2['jgm'],
+            ];
+        }
+
+        return $rows;
+    }
+
+    private function stackedPeriod($sheet, array $cols, int $row, string $tool, string $label): array
+    {
+        $date = $this->stackedDate($sheet, $cols['date'], $row, "{$tool} / {$label}_verification_date");
+
+        // Tanggal berikutnya hanya dihitung jika tanggal verifikasi periode itu ada.
+        $next = $date === null
+            ? null
+            : $this->stackedDate($sheet, $cols['next'], $row, "{$tool} / {$label}_next_verification_date");
+
+        return [
+            'date' => $date,
+            'next' => $next,
+            'jgm' => $this->stackedOptionalText($sheet, $cols['jgm'], $row),
+        ];
+    }
+
+    private function stackedDate($sheet, int $col, int $row, string $context): ?string
+    {
+        $cell = $sheet->getCell([$col, $row]);
+        $value = $cell->getValue();
+
+        // Parse hasil rumus tanggal (contoh =EDATE(H6,6)-1), bukan teks rumusnya.
+        if ($cell->getDataType() === 'f') {
+            $value = $cell->getOldCalculatedValue();
+        }
+
+        if ($value === null || (is_string($value) && trim($value) === '')) {
+            return null;
+        }
+
+        if ($value instanceof DateTimeInterface) {
+            $date = DateTimeImmutable::createFromInterface($value);
+        } elseif (is_numeric($value)) {
+            $date = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject((float) $value);
+        } else {
+            $iso = SpreadsheetInput::date($value, $context);
+            if ($iso === null) {
+                return null;
+            }
+            $date = new DateTimeImmutable($iso);
+        }
+
+        // Beberapa rumus kosong pada workbook ini meninggalkan serial lama (contoh 181).
+        return (int) $date->format('Y') < 2000 ? null : $date->format('Y-m-d');
+    }
+
+    private function stackedOptionalText($sheet, ?int $col, int $row): ?string
+    {
+        if ($col === null) {
+            return null;
+        }
+
+        return $this->stackedText($sheet->getCell([$col, $row])->getValue());
+    }
+
+    private function stackedText(mixed $value): ?string
+    {
+        if (! is_scalar($value)) {
+            return null;
+        }
+
+        $text = trim((string) $value);
+
+        return $text === '' || in_array(mb_strtoupper($text), ['-', 'N/A', 'NA'], true) ? null : $text;
+    }
+
+    private function normKey(mixed $value): string
+    {
+        if (! is_scalar($value)) {
+            return '';
+        }
+
+        return preg_replace('/[^[:alnum:]]/u', '', mb_strtoupper(trim((string) $value))) ?? '';
     }
 
     // ==========================================
@@ -861,7 +1169,7 @@ class VerificationPeriodController extends Controller
     {
         $validated = $request->validate([
             'tahun' => 'required|integer|between:2000,2100',
-            'company' => 'required|in:HAMATETSU,NISSO GIKEN',
+            'company' => 'required|in:HAMATETSU',
             'tool_name' => 'required|string|max:255',
             'tool_type' => 'required|string|max:100',
             'tool_type_new' => 'required_if:tool_type,__new|nullable|string|max:100',
@@ -898,7 +1206,7 @@ class VerificationPeriodController extends Controller
     {
         $validated = $request->validate([
             'tahun' => 'required|integer|between:2000,2100',
-            'company' => 'required|in:HAMATETSU,NISSO GIKEN',
+            'company' => 'required|in:HAMATETSU',
             'tool_name' => 'required|string|max:255',
             'tool_type' => 'required|string|max:100',
             'tool_type_new' => 'required_if:tool_type,__new|nullable|string|max:100',
@@ -923,6 +1231,7 @@ class VerificationPeriodController extends Controller
         unset($validated['shop_new']);
 
         $validated['tool_type'] = mb_strtoupper(trim($validated['tool_type']), 'UTF-8');
+        $validated['company'] = 'HAMATETSU';
         if (!empty($validated['shop'])) $validated['shop'] = mb_strtoupper(trim($validated['shop']), 'UTF-8');
 
         return $validated;

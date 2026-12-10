@@ -19,7 +19,19 @@ class NotificationSettingsController extends Controller
             'notif_header'         => Setting::get('notif_header', 1),
         ];
 
-        return view('settings.notifications', compact('pengaturan'));
+        $tahunIni = (int) date('Y');
+        $periodeWarna = [];
+        foreach ([$tahunIni, $tahunIni + 1] as $th) {
+            foreach ([1, 2] as $sem) {
+                $periodeWarna[] = [
+                    'kunci' => "{$th}_{$sem}",
+                    'label' => ($sem === 1 ? 'Jan – Jun ' : 'Jul – Des ') . $th,
+                    'warna' => Setting::warnaPeriode($th, $sem),
+                ];
+            }
+        }
+
+        return view('settings.notifications', compact('pengaturan', 'periodeWarna'));
     }
 
     public function updateNotification(Request $request)
@@ -29,6 +41,8 @@ class NotificationSettingsController extends Controller
             'warning_days_standar' => 'required|integer|min:1|max:365',
             'notif_dashboard'      => 'nullable|in:1',
             'notif_header'         => 'nullable|in:1',
+            'warna'                => 'required|array',
+            'warna.*'              => ['regex:/^#[0-9A-Fa-f]{6}$/'],
         ]);
 
         $dataLama = [
@@ -48,6 +62,12 @@ class NotificationSettingsController extends Controller
         Setting::set('warning_days_standar', $request->warning_days_standar);
         Setting::set('notif_dashboard', $request->has('notif_dashboard') ? '1' : '0');
         Setting::set('notif_header', $request->has('notif_header') ? '1' : '0');
+
+        foreach ($request->input('warna', []) as $kunci => $hex) {
+            if (preg_match('/^\d{4}_[12]$/', (string) $kunci)) {
+                Setting::set('warna_verif_' . $kunci, strtoupper($hex));
+            }
+        }
 
         $dataBaru = [
             'warning_days_cepat'   => $request->warning_days_cepat,
