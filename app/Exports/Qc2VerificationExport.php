@@ -9,6 +9,7 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use Illuminate\Support\Carbon;
 
 class Qc2VerificationExport implements FromCollection, WithHeadings, ShouldAutoSize, WithStyles, WithTitle
 {
@@ -25,7 +26,11 @@ class Qc2VerificationExport implements FromCollection, WithHeadings, ShouldAutoS
 
     public function collection()
     {
-        $data = Qc2Verification::where('tahun', $this->tahun)->where('company', $this->company)->orderBy('tool_name')->get();
+        $data = Qc2Verification::where('tahun', $this->tahun)
+            ->where('company', $this->company)
+            ->orderBy('tool_name')
+            ->orderBy('id')
+            ->get();
         
         return $data->map(function($item, $key) {
             return [
@@ -36,9 +41,13 @@ class Qc2VerificationExport implements FromCollection, WithHeadings, ShouldAutoS
                 'NUMBER SERI' => $item->serial_number,
                 'NUMBER REGISTRATION' => $item->registration_number,
                 'SHOP' => $item->shop,
-                'VERIFICATION DATE' => $item->period1_verification_date?->format('d/m/Y'),
-                'NEXT VERIFICATION DATE' => $item->period1_next_verification_date?->format('d/m/Y'),
-                'JGM' => $item->period1_jgm,
+                'VERIFICATION DATE' => $this->formatDate(
+                    $item->period1_verification_date ?: $item->verification_date
+                ),
+                'NEXT VERIFICATION DATE' => $this->formatDate(
+                    $item->period1_next_verification_date ?: $item->next_verification_date
+                ),
+                'JGM' => $item->period1_jgm ?: $item->jgm,
             ];
         });
     }
@@ -53,8 +62,34 @@ class Qc2VerificationExport implements FromCollection, WithHeadings, ShouldAutoS
 
     public function styles(Worksheet $sheet)
     {
+        $lastColumn = 'J';
+        $lastRow = max(1, $sheet->getHighestRow());
+
+        $sheet->freezePane('A2');
+        $sheet->setAutoFilter("A1:{$lastColumn}{$lastRow}");
+        $sheet->getRowDimension(1)->setRowHeight(22);
+        $sheet->getStyle("A1:{$lastColumn}{$lastRow}")->getAlignment()->setVertical('center');
+        $sheet->getStyle("A1:{$lastColumn}{$lastRow}")->getBorders()->getAllBorders()
+            ->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN)
+            ->getColor()->setRGB('D1D5DB');
+
         return [
-            1 => ['font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']], 'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '1E40AF']]],
+            1 => [
+                'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+                'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '1E40AF']],
+                'alignment' => ['horizontal' => 'center', 'vertical' => 'center', 'wrapText' => true],
+            ],
         ];
+    }
+
+    private function formatDate($date): ?string
+    {
+        if (!$date) {
+            return null;
+        }
+
+        return $date instanceof \DateTimeInterface
+            ? $date->format('d/m/Y')
+            : Carbon::parse($date)->format('d/m/Y');
     }
 }
