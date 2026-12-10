@@ -37,7 +37,7 @@
             </div>
             @else
                 <div class="rounded border border-blue-200 bg-blue-50 px-3 py-1.5 text-[11px] font-semibold text-blue-800 sm:text-xs">
-                    Jadwal Tahunan NISSO GIKEN — jumlah verifikasi JAN–DEC
+                    Jadwal Tahunan NISSHO GIKEN — jumlah verifikasi JAN–DEC
                 </div>
             @endif
         </div>
@@ -73,7 +73,7 @@
                     <select name="company" onchange="this.form.submit()"
                             class="verif-select verif-company border border-gray-300 rounded text-xs sm:text-sm bg-white px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
                         @foreach(['HAMATETSU', 'NISSO GIKEN'] as $companyOption)
-                            <option value="{{ $companyOption }}" @selected($company === $companyOption)>{{ $companyOption }}</option>
+                            <option value="{{ $companyOption }}" @selected($company === $companyOption)>{{ $companyOption === 'NISSO GIKEN' ? 'NISSHO GIKEN' : $companyOption }}</option>
                         @endforeach
                     </select>
                 </div>

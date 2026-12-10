@@ -12,15 +12,24 @@
     }
     .ach-hero h1 { margin:2px 0 0; font-size:24px; font-weight:700; }
     .ach-hero p { margin:4px 0 0; font-size:13px; opacity:.9; }
-    .ach-filter { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }
-    .ach-filter label { display:flex; flex-direction:column; gap:4px; font-size:11px; font-weight:600; }
+    .ach-filter { flex:1 1 100%; display:grid; grid-template-columns:1.1fr 1.5fr .7fr 1.4fr .8fr auto; align-items:end; gap:10px; }
+    .ach-filter-single-list { grid-template-columns:1.1fr .7fr 1.4fr .8fr auto; }
+    .ach-filter label { display:flex; flex-direction:column; gap:4px; min-width:0; font-size:11px; font-weight:600; }
     .ach-filter select,.ach-filter input {
-        min-width:105px; border:1px solid #cbd5e1; border-radius:8px;
+        width:100%; min-width:0; border:1px solid #cbd5e1; border-radius:8px;
         padding:7px 10px; background:#fff; color:#0f172a; font-size:13px;
     }
+    .ach-filter select,.ach-filter input,.ach-filter button { box-sizing:border-box; min-height:38px; }
     .ach-filter button,.ach-button {
-        border:0; border-radius:8px; padding:8px 13px; background:#0f172a;
-        color:#fff; font-size:12px; font-weight:700; cursor:pointer;
+        border:0; border-radius:8px; padding:8px 16px; background:#0f172a;
+        color:#fff; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;
+    }
+    @media (max-width:1023px) {
+        .ach-filter,.ach-filter-single-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+        .ach-filter button { grid-column:1 / -1; }
+    }
+    @media (max-width:640px) {
+        .ach-filter,.ach-filter-single-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
     .ach-back {
         display:inline-flex; align-items:center; justify-content:center; border-radius:8px;
@@ -40,28 +49,53 @@
     .ach-legend { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-top:12px; color:#475569; font-size:11px; }
     .ach-legend i { display:inline-block; width:11px; height:11px; margin-right:5px; border-radius:3px; vertical-align:-1px; }
     .ach-chart { position:relative; height:350px; margin-top:8px; }
-    .ach-year-layout { display:grid; grid-template-columns:minmax(210px,.7fr) minmax(0,2fr); align-items:center; gap:16px; }
-    .ach-week-layout { display:grid; grid-template-columns:minmax(220px,.7fr) minmax(0,2fr); align-items:center; gap:16px; }
+    .ach-year-layout { display:grid; grid-template-columns:minmax(300px,1fr) minmax(0,1.6fr); align-items:center; gap:16px; }
+    .ach-week-layout { display:grid; grid-template-columns:minmax(300px,1fr) minmax(0,1.6fr); align-items:center; gap:16px; }
     .ach-week-chart { position:relative; height:270px; }
     .ach-period-chart { position:relative; height:240px; margin-top:8px; }
+    /* Semua tabel achievement: garis, font, dan header seragam */
+    .main-content .ach-table { width:100%; border:1px solid #cbd5e1; font-variant-numeric:tabular-nums; }
+    .main-content .ach-table th,
+    .main-content .ach-table td { border:1px solid #cbd5e1; vertical-align:middle; line-height:1.3; }
+    .main-content .ach-table thead tr:first-child th {
+        padding:10px 6px; background-color:#2f5597; border-color:#5b7fc0; color:#ffffff;
+        font-size:10px; font-weight:700; letter-spacing:.03em; text-align:center; text-transform:uppercase; white-space:nowrap;
+    }
+    .main-content .ach-table td { padding:10px 6px; color:#0f172a; font-size:12px; }
+
+    /* Tabel QTY (PLAN / ACTUAL / BEFORE) */
+    .ach-qty-table { table-layout:fixed; }
+    .ach-qty-table td { height:38px; text-align:center; font-weight:600; }
+    .ach-qty-table th:nth-child(1) { width:36%; }
+    .ach-qty-table th:nth-child(2) { width:26%; }
+    .ach-qty-table th:nth-child(3) { width:38%; }
+    .ach-qty-table td:first-child { font-weight:700; letter-spacing:.02em; }
+
+    /* Label tabel: warna tetap (tidak ikut panel). QTY & Percentage memakai warna default tabel */
+    .main-content .ach-qty-table tbody tr:nth-child(1) > td:first-child { background-color:#4472c4; color:#ffffff; }
+    .main-content .ach-qty-table tbody tr:nth-child(2) > td:first-child { background-color:#00b050; color:#0f172a; }
+    .main-content .ach-qty-table tbody tr:nth-child(3) > td:first-child { background-color:#ffff00; color:#0f172a; }
+
+    /* Panel pengatur warna */
+    .ach-color-row { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
+    .ach-color-row h2 { margin:0 8px 0 0; }
+    .ach-color-row label { display:flex; align-items:center; gap:6px; color:#475569; font-size:11px; font-weight:700; }
+    .ach-color-row input[type="color"] { width:34px; height:26px; padding:0; border:1px solid #94a3b8; border-radius:5px; background:#fff; cursor:pointer; }
+    .ach-color-reset { border:1px solid #cbd5e1; border-radius:6px; padding:5px 10px; background:#fff; color:#334155; font-size:11px; font-weight:700; cursor:pointer; }
+
+    /* Hover hanya memberi garis bawah, warna tidak berubah */
     .ach-qty-table tbody tr:hover > td { box-shadow: inset 0 -2px 0 #94a3b8; }
-    .ach-qty-table tbody tr:hover > td.ach-qty-plan { background-color: #4472c4 !important; color: #ffffff !important; }
-    .ach-qty-table tbody tr:hover > td.ach-qty-actual { background-color: #00b050 !important; color: #0f172a !important; }
-    .ach-qty-table tbody tr:hover > td.ach-qty-before { background-color: #ffff00 !important; color: #0f172a; }
-    .ach-qty-table tbody tr:hover > td:not([class]) { background-color: #e8f0fe !important; }
-    .ach-qty-table td { text-align:center; }
     .ach-table-wrap { overflow-x:auto; margin-top:12px; }
     .ach-table { width:100%; border-collapse:collapse; font-size:12px; }
-    .ach-table th { padding:9px 8px; border-bottom:2px solid #e2e8f0; color:#64748b; font-size:10px; text-align:left; text-transform:uppercase; }
-    .ach-table td { padding:9px 8px; border-bottom:1px solid #f1f5f9; color:#334155; }
-    .ach-table td:first-child { color:#0f172a; font-weight:700; }
+    .ach-table td:first-child { font-weight:700; }
     .ach-before { font-weight:700; }
     .ach-empty { display:flex; min-height:80px; align-items:center; justify-content:center; color:#64748b; font-size:13px; }
     .ach-week-row input { width:100%; min-width:70px; border:1px solid #cbd5e1; border-radius:6px; padding:6px; text-align:center; }
-    .ach-target-controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:8px; }
-    .ach-target-controls label { display:flex; align-items:center; gap:4px; color:#475569; font-size:10px; font-weight:600; white-space:nowrap; }
-    .ach-inline-target { width:64px; min-width:64px; height:27px; border:1px solid #94a3b8; border-radius:5px; padding:3px 4px; text-align:center; font-size:11px; }
-    .ach-target-save { border:0; border-radius:6px; padding:5px 8px; background:#0f172a; color:#fff; font-size:10px; font-weight:700; cursor:pointer; }
+    .ach-target-controls { display:grid; grid-template-columns:1fr 1fr auto; align-items:end; gap:6px; margin-bottom:8px; }
+    .ach-target-controls label { display:flex; flex-direction:column; gap:2px; min-width:0; color:#475569; font-size:10px; font-weight:600; }
+    .ach-inline-target { width:100%; min-width:0; height:28px; box-sizing:border-box; border:1px solid #94a3b8; border-radius:5px; padding:3px 4px; text-align:center; font-size:11px; }
+    .ach-target-save { height:28px; border:0; border-radius:6px; padding:0 12px; background:#0f172a; color:#fff; font-size:10px; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .ach-center th,.ach-center td { text-align:center; }
     .ach-remove { border:0; background:transparent; color:#be123c; font-size:11px; font-weight:700; cursor:pointer; }
     @media (max-width:640px) {
         .ach-summary,.ach-year-layout,.ach-week-layout { grid-template-columns:minmax(0,1fr); }
@@ -73,30 +107,25 @@
 @php
     $monthOptions = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
     $weekRows = array_values(old('weeks', $targetGrid['weeks']));
+    $companyLabel = $company === 'NISSO GIKEN' ? 'NISSHO GIKEN' : $company;
 @endphp
 
 <div class="ach">
     <header class="ach-hero">
         <div>
             <h1>Target Pencapaian {{ $jenisLabel }}</h1>
-            <p>ACTUAL diambil dari List Up {{ $jenisLabel }} {{ $company }}; PLAN dapat diatur per tool atau untuk SEMUA tool.</p>
+            <p>{{ $companyLabel }} · ACTUAL dari List Up {{ $jenisLabel }}. PLAN bisa diatur per tool atau SEMUA tool.</p>
         </div>
         <a class="ach-back" href="{{ route('verifikasi.periode.index', ['tahun' => $tahun, 'jenis' => $jenis, 'company' => $company]) }}">← Kembali ke List Up</a>
-        <form method="GET" action="{{ route('verifikasi.achievement') }}" class="ach-filter">
+        <form method="GET" action="{{ route('verifikasi.achievement') }}" class="ach-filter {{ $company === 'NISSO GIKEN' ? 'ach-filter-single-list' : '' }}">
             <label>Perusahaan
                 <select name="company">
-                    @foreach(['HAMATETSU', 'NISSO GIKEN'] as $companyOption)
-                        <option value="{{ $companyOption }}" @selected($company === $companyOption)>{{ $companyOption }}</option>
-                    @endforeach
+                    <option value="HAMATETSU" @selected($company === 'HAMATETSU')>HAMATETSU</option>
+                    <option value="NISSO GIKEN" @selected($company === 'NISSO GIKEN')>NISSHO GIKEN</option>
                 </select>
             </label>
             @if($company === 'NISSO GIKEN')
                 <input type="hidden" name="jenis" value="verifikasi">
-                <label>Jenis List Up
-                    <select disabled>
-                        <option selected>Verification Internal</option>
-                    </select>
-                </label>
             @else
                 <label>Jenis List Up
                     <select name="jenis">
@@ -137,6 +166,18 @@
             </ul>
         </div>
     @endif
+
+    <section class="ach-panel">
+        <div class="ach-color-row">
+            <h2>Warna Grafik</h2>
+            <label>PLAN <input type="color" data-ach-color="plan" value="#4472c4" aria-label="Warna PLAN"></label>
+            <label>ACTUAL <input type="color" data-ach-color="actual" value="#00b050" aria-label="Warna ACTUAL"></label>
+            <label>BEFORE <input type="color" data-ach-color="before" value="#ffff00" aria-label="Warna BEFORE"></label>
+            <label>PERCENTAGE (garis) <input type="color" data-ach-color="line" value="#ff6600" aria-label="Warna garis PERCENTAGE"></label>
+            <button type="button" id="achColorReset" class="ach-color-reset">Reset warna</button>
+        </div>
+        <p class="desc">Warna berlaku untuk semua grafik di halaman ini dan tersimpan di browser Anda.</p>
+    </section>
 
     @php($isAdmin = Auth::check() && Auth::user()->role === 'admin')
     @if($isAdmin)
@@ -216,7 +257,7 @@
     <section class="ach-panel">
         <h2>Rekap Bulanan {{ $tahun }} — {{ $selected }}</h2>
         <div class="ach-table-wrap">
-            <table class="ach-table">
+            <table class="ach-table ach-center">
                 <thead><tr><th>Bulan</th><th>Plan</th><th>Actual</th><th>Achievement</th><th>Before (Plan − Actual)</th></tr></thead>
                 <tbody>
                     @foreach($month as $monthNumber => $figures)
@@ -336,6 +377,43 @@
     const period2 = @json($total2);
     const weekly = @json($week);
 
+    // ===== Pengaturan warna grafik & tabel =====
+    const COLOR_KEY = 'achievementColors';
+    const DEFAULT_COLORS = { plan: '#4472c4', actual: '#00b050', before: '#ffff00', line: '#ff6600' };
+    const colors = Object.assign({}, DEFAULT_COLORS);
+    try {
+        const saved = JSON.parse(localStorage.getItem(COLOR_KEY) || '{}');
+        Object.keys(DEFAULT_COLORS).forEach(function (key) {
+            if (typeof saved[key] === 'string' && /^#[0-9a-f]{6}$/i.test(saved[key])) colors[key] = saved[key];
+        });
+    } catch (e) {}
+
+    function darken(hex, amount) {
+        const n = parseInt(hex.slice(1), 16);
+        const channel = function (shift) {
+            return Math.max(0, Math.round(((n >> shift) & 255) * (1 - amount))).toString(16).padStart(2, '0');
+        };
+        return '#' + channel(16) + channel(8) + channel(0);
+    }
+    function applyColors() {
+        document.querySelectorAll('[data-ach-color]').forEach(function (input) {
+            input.value = colors[input.dataset.achColor];
+        });
+        if (!window.Chart) return;
+        document.querySelectorAll('.ach canvas').forEach(function (canvas) {
+            const chart = Chart.getChart(canvas);
+            if (!chart) return;
+            chart.data.datasets[0].backgroundColor = [colors.plan, colors.actual, colors.before];
+            chart.data.datasets[0].borderColor = [darken(colors.plan, 0.15), darken(colors.actual, 0.15), darken(colors.before, 0.15)];
+            chart.data.datasets[1].borderColor = colors.line;
+            chart.data.datasets[1].backgroundColor = colors.line;
+            chart.update('none');
+        });
+    }
+    function saveColors() {
+        try { localStorage.setItem(COLOR_KEY, JSON.stringify(colors)); } catch (e) {}
+    }
+
     const achievementValueLabels = {
         id: 'achievementValueLabels',
         afterDatasetsDraw: function (chart) {
@@ -377,7 +455,10 @@
                     const boxWidth = context.measureText(label).width + 8;
                     const boxHeight = 16;
                     const boxX = point.x - boxWidth / 2;
-                    const boxY = point.y - 25;
+                    let boxY = point.y - 25;
+                    if (boxY < chart.chartArea.top + 4) {
+                        boxY = point.y + 8;
+                    }
                     context.fillStyle = '#fef3c7';
                     context.fillRect(boxX, boxY, boxWidth, boxHeight);
                     context.strokeStyle = '#f59e0b';
@@ -410,8 +491,8 @@
             data: {
                 labels: ['PLAN', 'ACTUAL', 'BEFORE'],
                 datasets: [
-                    { type: 'bar', label: 'QTY', data: [plan, actual, Math.max(before, 0)], backgroundColor: ['#4472c4', '#00b050', '#ffff00'], borderColor: ['#4472c4', '#00b050', '#d4d400'], borderWidth: 1, barPercentage: 0.8, categoryPercentage: 0.8, maxBarThickness: 38, yAxisID: 'y' },
-                    { type: 'line', label: 'PERCENTAGE', data: percentages, borderColor: '#ff6600', backgroundColor: '#ff6600', borderWidth: 2, pointRadius: 4, tension: 0, yAxisID: 'y1' },
+                    { type: 'bar', label: 'QTY', data: [plan, actual, Math.max(before, 0)], backgroundColor: [colors.plan, colors.actual, colors.before], borderColor: [darken(colors.plan, 0.15), darken(colors.actual, 0.15), darken(colors.before, 0.15)], borderWidth: 1, barPercentage: 0.8, categoryPercentage: 0.8, maxBarThickness: 38, yAxisID: 'y' },
+                    { type: 'line', label: 'PERCENTAGE', data: percentages, borderColor: colors.line, backgroundColor: colors.line, borderWidth: 2, pointRadius: 4, tension: 0, yAxisID: 'y1' },
                 ],
             },
             plugins: [achievementValueLabels],
@@ -419,7 +500,7 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 interaction: { mode: 'index', intersect: false },
-                layout: { padding: { top: 20 } },
+                layout: { padding: { top: 28, right: 8, left: 8, bottom: 4 } },
                 plugins: {
                     legend: { position: 'top', align: 'center' },
                     tooltip: { callbacks: { label: function (context) {
@@ -443,6 +524,23 @@
     Object.keys(weekly).forEach(function (weekNumber) {
         renderAchievementChart('weekAchievementChart' + weekNumber, weekly[weekNumber]);
     });
+
+    document.querySelectorAll('[data-ach-color]').forEach(function (input) {
+        input.addEventListener('input', function () {
+            colors[input.dataset.achColor] = input.value;
+            applyColors();
+            saveColors();
+        });
+    });
+    const resetColors = document.getElementById('achColorReset');
+    if (resetColors) {
+        resetColors.addEventListener('click', function () {
+            Object.assign(colors, DEFAULT_COLORS);
+            applyColors();
+            try { localStorage.removeItem(COLOR_KEY); } catch (e) {}
+        });
+    }
+    applyColors();
 
     const weekRows = document.getElementById('targetWeekRows');
     const weekCards = document.getElementById('weekAchievementCards');

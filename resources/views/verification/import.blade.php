@@ -14,9 +14,12 @@
 
         <form action="{{ route('verifikasi.import.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
-            @include('components.company-select-field', ['selectedCompany' => old('company', $company)])
+            <input type="hidden" name="company" value="{{ $company }}">
+            <div class="mb-4 rounded border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-semibold text-gray-700">
+                Perusahaan: {{ $company === 'NISSO GIKEN' ? 'NISSHO GIKEN' : $company }}
+            </div>
             <input type="hidden" name="mode" value="{{ $mode }}">
-            <p id="nisso-annual-note" class="mb-4 rounded border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800 {{ $company === 'NISSO GIKEN' ? '' : 'hidden' }}">Import jadwal Tahunan NISSO GIKEN membaca sheet berisi Periode 1 (JAN–JUN) dan Periode 2 (JUL–DEC).</p>
+            <p id="nisso-annual-note" class="mb-4 rounded border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800 {{ $company === 'NISSO GIKEN' ? '' : 'hidden' }}">Import jadwal Tahunan NISSHO GIKEN membaca sheet berisi Periode 1 (JAN–JUN) dan Periode 2 (JUL–DEC).</p>
 
             <div class="mb-4">
                 <label class="block text-sm font-semibold text-gray-700 mb-1">Tahun</label>
@@ -53,7 +56,7 @@
     </div>
 </div>
 <script>
-const companyInput = document.querySelector('select[name="company"]');
+const companyInput = document.querySelector('input[name="company"]');
 const modeInput = document.querySelector('input[name="mode"]');
 const nissoAnnualNote = document.getElementById('nisso-annual-note');
 function syncNissoNotes() {
