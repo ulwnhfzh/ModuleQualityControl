@@ -43,6 +43,7 @@ class DashboardService
             ],
             'tindakan' => $tindakan,
             'pareto' => $this->pareto($tahun, $jadwal, $mesin),
+            'warna_periode' => $this->warnaPeriode($tahun, $today),
         ];
     }
 
@@ -147,6 +148,33 @@ class DashboardService
             'kumulatif' => $kumulatif,
             'total' => $total,
         ];
+    }
+
+    /** Empat periode 6 bulan: dua semester tahun laporan + dua semester tahun berikutnya. */
+    private function warnaPeriode(int $tahun, Carbon $today): array
+    {
+        $kini = $today->year . '_' . ($today->month <= 6 ? 1 : 2);
+        $hasil = [];
+
+        foreach ([$tahun, $tahun + 1] as $th) {
+            foreach ([1, 2] as $sem) {
+                $warna = Setting::warnaPeriode($th, $sem);
+                $hex = ltrim($warna, '#');
+                $terang = (hexdec(substr($hex, 0, 2)) * 299
+                        + hexdec(substr($hex, 2, 2)) * 587
+                        + hexdec(substr($hex, 4, 2)) * 114) / 1000;
+
+                $hasil[] = [
+                    'label' => ($sem === 1 ? 'Jan - Jun ' : 'Jul - Des ') . $th,
+                    'warna' => $warna,
+                    'teks' => $terang > 150 ? '#0f172a' : '#ffffff',
+                    'aktif' => "{$th}_{$sem}" === $kini,
+                ];
+            }
+        }
+
+        return $hasil;
+
     }
 
     private function jadwal(Carbon $today): Collection
