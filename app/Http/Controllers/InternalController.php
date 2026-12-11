@@ -178,7 +178,7 @@ class InternalController extends Controller
         $yearData = $request->validate(['tahun' => 'nullable|integer|between:2000,2100', 'company' => 'nullable|in:HAMATETSU,NISSO GIKEN']);
         $tahun = $yearData['tahun'] ?? date('Y');
         $company = $yearData['company'] ?? 'HAMATETSU';
-        $filename = 'kalibrasi-internal-' . $tahun . '.xlsx';
+        $filename = 'JADWAL KALIBRASI INTERNAL' . $tahun . '.xlsx';
 
         $this->logExport('internal', 'Export Excel Kalibrasi Internal tahun ' . $tahun);
 

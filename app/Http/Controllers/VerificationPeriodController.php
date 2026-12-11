@@ -7,6 +7,7 @@ use App\Models\InternalCalibrationListUp;
 use App\Models\Qc2Verification;
 use App\Models\ProductionData;
 use App\Exports\VerificationPeriodExport;
+use App\Exports\VerificationPeriodWorkbookExport;
 use App\Exports\InternalCalibrationListUpExport;
 use App\Imports\VerificationPeriodImport;
 use App\Imports\InternalCalibrationListUpImport;
@@ -14,6 +15,7 @@ use App\Imports\AnnualStatusWorkbookImport;
 use App\Imports\VerificationWorkbookRouter;
 use App\Imports\Qc2VerificationImport;
 use App\Imports\Qc2StockWorkbookImport;
+use App\Exports\Qc2VerificationWorkbookExport;
 use App\Exports\Qc2VerificationExport;
 use App\Imports\SpreadsheetImportHeaders;
 use App\Imports\SpreadsheetInput;
@@ -32,6 +34,7 @@ use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class VerificationPeriodController extends Controller
 {
@@ -61,7 +64,7 @@ class VerificationPeriodController extends Controller
         }
 
         if ($jenis === 'kalibrasi') {
-            $query = InternalCalibrationListUp::where('tahun', $tahun)->where('company', $company);
+            $query = InternalCalibrationListUp::query()->where('tahun', $tahun)->where('company', $company);
             $shops = (clone $query)->whereNotNull('shop')->where('shop', '<>', '')
                 ->distinct()->orderBy('shop')->pluck('shop');
             $shops = $this->mergeProductionShopOptions($tahun, $shops);
@@ -112,6 +115,10 @@ class VerificationPeriodController extends Controller
         return view('verification.period.index', compact('schedules', 'tahun', 'types', 'jenis', 'company', 'shops', 'toolNameList', 'toolName', 'shop', 'showShop'));
     }
 
+    /**
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     * @param Builder<TModel> $query
+     */
     private function scheduleToolNameOptions(Builder $query, string $shop): Collection
     {
         if ($shop !== '') {
@@ -260,7 +267,7 @@ class VerificationPeriodController extends Controller
     {
         $tahun = $this->validatedYear($request);
         $company = $this->validatedCompany($request);
-        return Excel::download(new InternalCalibrationListUpExport($tahun, $company), "list-up-kalibrasi-internal-{$tahun}.xlsx");
+        return Excel::download(new InternalCalibrationListUpExport($tahun, $company), "JADWAL KALIBRASI INTERNAL {$tahun}.xlsx");
     }
 
     public function internalCalibrationExportPdf(Request $request)
@@ -657,14 +664,14 @@ class VerificationPeriodController extends Controller
 
         if ($company === 'HAMATETSU' && $jenis === 'verifikasi_qc2') {
             return Excel::download(
-                new Qc2VerificationExport($tahun, $company),
+                new Qc2VerificationWorkbookExport($tahun, $company),
                 "LIST UP VERIFIKASI QC2 {$company} {$tahun}.xlsx"
             );
         }
 
         $companyName = $company === 'NISSO GIKEN' ? 'NISSHO GIKEN' : $company;
         return Excel::download(
-            new VerificationPeriodExport($tahun, $company),
+            new VerificationPeriodWorkbookExport($tahun, $company),
             "LIST UP VERIFIKASI {$companyName} {$tahun}.xlsx"
         );
     }
@@ -817,7 +824,7 @@ class VerificationPeriodController extends Controller
         $tahun = $this->validatedYear($request);
         $company = 'HAMATETSU';
         return Excel::download(
-            new Qc2VerificationExport($tahun, $company),
+            new Qc2VerificationWorkbookExport($tahun, $company),
             "LIST UP VERIFIKASI QC2 {$company} {$tahun}.xlsx"
         );
     }
@@ -913,7 +920,7 @@ class VerificationPeriodController extends Controller
     }
 
     /** Mencari baris header TOOL NAME + TYPE, lalu grup PERIODE 1 dan PERIODE 2 di baris bawahnya. */
-    private function stackedLayout($sheet): ?array
+    private function stackedLayout(Worksheet $sheet): ?array
     {
         $highestRow = min($sheet->getHighestDataRow(), 20);
         $highestCol = Coordinate::columnIndexFromString($sheet->getHighestDataColumn());
@@ -958,7 +965,7 @@ class VerificationPeriodController extends Controller
     }
 
     /** Kolom VERIFICATION DATE, NEXT VERIFICATION DATE, dan JGM di dalam satu grup periode. */
-    private function stackedPeriodColumns($sheet, int $row, int $start): array
+    private function stackedPeriodColumns(Worksheet $sheet, int $row, int $start): array
     {
         $cols = [];
         for ($c = $start; $c < $start + 3; $c++) {
@@ -979,7 +986,7 @@ class VerificationPeriodController extends Controller
         return $cols;
     }
 
-    private function stackedRows($sheet, array $layout): array
+    private function stackedRows(Worksheet $sheet, array $layout): array
     {
         $rows = [];
         $highestRow = $sheet->getHighestDataRow();
@@ -1022,7 +1029,7 @@ class VerificationPeriodController extends Controller
         return $rows;
     }
 
-    private function stackedPeriod($sheet, array $cols, int $row, string $tool, string $label): array
+    private function stackedPeriod(Worksheet $sheet, array $cols, int $row, string $tool, string $label): array
     {
         $date = $this->stackedDate($sheet, $cols['date'], $row, "{$tool} / {$label}_verification_date");
 
@@ -1038,7 +1045,7 @@ class VerificationPeriodController extends Controller
         ];
     }
 
-    private function stackedDate($sheet, int $col, int $row, string $context): ?string
+    private function stackedDate(Worksheet $sheet, int $col, int $row, string $context): ?string
     {
         $cell = $sheet->getCell([$col, $row]);
         $value = $cell->getValue();
@@ -1068,7 +1075,7 @@ class VerificationPeriodController extends Controller
         return (int) $date->format('Y') < 2000 ? null : $date->format('Y-m-d');
     }
 
-    private function stackedOptionalText($sheet, ?int $col, int $row): ?string
+    private function stackedOptionalText(Worksheet $sheet, ?int $col, int $row): ?string
     {
         if ($col === null) {
             return null;
@@ -1140,23 +1147,26 @@ class VerificationPeriodController extends Controller
 
     private function getToolsWithTypes(string $tableName, int $year): array
     {
-        return \Illuminate\Support\Facades\DB::table($tableName)
+        $productionTools = ProductionData::query()
+            ->where('year', $year)
+            ->where('is_year_template', false)
+            ->whereNotNull('tool_name')
+            ->where('tool_name', '<>', '')
+            ->whereNotNull('type')
+            ->where('type', '<>', '')
+            ->toBase()
+            ->get(['tool_name', 'type'])
+            ->map(fn (\stdClass $row) => (object) [
+                'tool_name' => $row->tool_name,
+                'tool_type' => $row->type,
+            ]);
+
+        return DB::table($tableName)
             ->select('tool_name', 'tool_type')
             ->whereNotNull('tool_type')
             ->where('tool_type', '<>', '')
             ->get()
-            ->concat(ProductionData::query()
-                ->where('year', $year)
-                ->where('is_year_template', false)
-                ->whereNotNull('tool_name')
-                ->where('tool_name', '<>', '')
-                ->whereNotNull('type')
-                ->where('type', '<>', '')
-                ->get(['tool_name', 'type'])
-                ->map(fn (ProductionData $row) => (object) [
-                    'tool_name' => $row->tool_name,
-                    'tool_type' => $row->type,
-                ]))
+            ->concat($productionTools)
             ->unique(fn ($row) => mb_strtoupper(trim((string) $row->tool_name) . '|' . trim((string) $row->tool_type)))
             ->groupBy('tool_name')
             ->map(function ($items) {
