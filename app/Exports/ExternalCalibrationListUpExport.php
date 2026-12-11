@@ -22,6 +22,6 @@ class ExternalCalibrationListUpExport implements FromCollection, WithHeadings, W
         static $number = 0;
         return [++$number, $item->tool_name, $item->specification, $item->serial_number, $item->registration_number,
             $item->shop, $item->calibration_date?->format('d F Y'), $item->next_calibration_date?->format('d F Y'),
-            $item->jgm, $item->calibration_count, $item->note];
+            $item->jgm, (int) ($item->calibration_count ?? 0), $item->note];
     }
 }
