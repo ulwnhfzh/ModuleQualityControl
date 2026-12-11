@@ -20,6 +20,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Avoid PhpSpreadsheet's loose comparison treating numeric zero as null.
+        config(['excel.exports.strict_null_comparison' => true]);
+
         View::composer('layout.app', function ($view) {
             if (!Auth::check()) {
                 $view->with('globalNotification', 0);
