@@ -56,6 +56,31 @@ class InternalScheduleTest extends TestCase
 
         $export = new InternalExport('2026', 'NISSO GIKEN');
 
-        $this->assertSame(['NISSHO ONLY'], $export->collection()->pluck('tool_name')->all());
+        $rows = $export->collection();
+
+        $this->assertSame('NISSHO ONLY', $rows->first()[1]);
+        $this->assertCount(2, $rows);
+    }
+
+    public function test_internal_excel_export_shows_zero_totals_when_no_schedules_exist(): void
+    {
+        $rows = (new InternalExport('2026', 'HAMATETSU'))->collection();
+
+        $this->assertSame(['TOTAL', '', ...array_fill(0, 13, 0)], $rows->last());
+    }
+
+    public function test_internal_excel_export_shows_zero_for_empty_month_cells(): void
+    {
+        Internal::create([
+            'tool_name' => 'CALIPER',
+            'tahun' => 2026,
+            'company' => 'HAMATETSU',
+            'jan' => 3,
+            'qty' => 3,
+        ]);
+
+        $row = (new InternalExport('2026', 'HAMATETSU'))->collection()->first();
+
+        $this->assertSame([3, ...array_fill(0, 11, 0)], array_slice($row, 3, 12));
     }
 }

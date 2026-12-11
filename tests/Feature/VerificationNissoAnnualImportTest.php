@@ -84,7 +84,7 @@ class VerificationNissoAnnualImportTest extends TestCase
             ->assertOk()
             ->assertSee('BASE')
             ->assertSee('HEIGHT MASTER')
-            ->assertSee('Jadwal Tahunan NISSO GIKEN');
+            ->assertSee('Jadwal Tahunan NISSHO GIKEN');
 
         $this->get(route('verifikasi.index', [
             'tahun' => 2026,
