@@ -360,21 +360,21 @@ class AnnualStatusWorkbookImport
         }
 
         $registration = $this->normalize($record['registration_number'] ?? null);
-        $ngRegistration = $this->normalize($ng->registration_number);
+        $ngRegistration = $this->normalize($ng->number_reg);
 
         if ($registration !== '' && $ngRegistration !== '') {
             return $registration === $ngRegistration;
         }
 
         $type = $this->normalize($record['tool_type'] ?? null);
-        $ngType = $this->normalize($ng->tool_type);
+        $ngType = $this->normalize($ng->type);
 
         if ($type !== '' && $ngType !== '') {
             return $type === $ngType;
         }
 
         return $this->normalize($record['specification'] ?? null)
-            === $this->normalize($ng->specification);
+            === $this->normalize($ng->size);
     }
 
     private function status(mixed $value, string $name): ?string
