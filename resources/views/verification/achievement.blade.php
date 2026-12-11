@@ -431,21 +431,17 @@
                     const point = element.tooltipPosition();
                     if (dataset.type === 'line') {
                         const percent = (Number(value) * 100).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%';
-                        const nearBaseline = Number(value) < 0.18;
-                        const labelX = point.x - (nearBaseline ? 34 : 0);
-                        const labelY = nearBaseline ? point.y - 10 : point.y + 18;
-                        const width = context.measureText(percent).width;
-                        const boxWidth = width + 8;
+                        const boxWidth = context.measureText(percent).width + 8;
                         const boxHeight = 16;
-                        const boxX = labelX - boxWidth / 2;
-                        const boxY = labelY - 12;
+                        const boxX = point.x + 14;
+                        const boxY = point.y - boxHeight / 2;
                         context.fillStyle = '#dbeafe';
                         context.fillRect(boxX, boxY, boxWidth, boxHeight);
                         context.strokeStyle = '#60a5fa';
                         context.strokeRect(boxX, boxY, boxWidth, boxHeight);
                         context.fillStyle = '#c2410c';
-                        context.textBaseline = 'alphabetic';
-                        context.fillText(percent, labelX, labelY);
+                        context.textBaseline = 'middle';
+                        context.fillText(percent, boxX + boxWidth / 2, boxY + boxHeight / 2);
                         return;
                     }
 
@@ -455,10 +451,8 @@
                     const boxWidth = context.measureText(label).width + 8;
                     const boxHeight = 16;
                     const boxX = point.x - boxWidth / 2;
-                    let boxY = point.y - 25;
-                    if (boxY < chart.chartArea.top + 4) {
-                        boxY = point.y + 8;
-                    }
+                    let boxY = point.y - boxHeight - 6;
+                    boxY = Math.max(boxY, chart.chartArea.top + 2);
                     context.fillStyle = '#fef3c7';
                     context.fillRect(boxX, boxY, boxWidth, boxHeight);
                     context.strokeStyle = '#f59e0b';
@@ -500,7 +494,7 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 interaction: { mode: 'index', intersect: false },
-                layout: { padding: { top: 28, right: 8, left: 8, bottom: 4 } },
+                layout: { padding: { top: 40, right: 8, left: 8, bottom: 4 } },
                 plugins: {
                     legend: { position: 'top', align: 'center' },
                     tooltip: { callbacks: { label: function (context) {
