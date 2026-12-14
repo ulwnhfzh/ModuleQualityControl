@@ -99,7 +99,7 @@ class AnnualStatusWorkbookImport
 
     private function processRow(array $data, string $sheetTitle, int $rowIndex): void
     {
-        $name = trim((string) ($data[1] ?? ''));
+        $name = self::cleanName($data[1] ?? null);
 
         if (! is_numeric($data[0] ?? null)
             || $name === ''
@@ -444,7 +444,7 @@ class AnnualStatusWorkbookImport
                 && $read('E3') === 'numberregistration'
                 && $read('F3') === 'shop'
                 && $read('G3') === self::header("YEAR {$year}")
-                && $read('G4') === 'calibrationdate'
+                && in_array($read('G4'), ['calibrationdate', 'plancalibrationdate'], true)
                 && $read('H4') === 'nextcalibrationdate'
                 && $read('I4') === 'jgm';
         }
@@ -471,6 +471,11 @@ class AnnualStatusWorkbookImport
         $value = trim((string) ($value ?? ''));
 
         return $value === '' || $value === '-' ? null : $value;
+    }
+
+    private static function cleanName(mixed $value): string
+    {
+        return trim(preg_replace('/\s+/u', ' ', (string) ($value ?? '')) ?? '');
     }
 
     private function date(mixed $value, string $context): ?string

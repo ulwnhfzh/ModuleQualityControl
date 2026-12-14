@@ -21,7 +21,7 @@ class ExternalCalibrationListUpImport implements ToCollection, WithStartRow
                 $number = trim((string) ($row[0] ?? ''));
                 if ($number === '' || !is_numeric($number)) continue; // Ignore title and second header rows.
 
-                $name = $this->text($row[1] ?? null);
+                $name = $this->text(preg_replace('/\s+/u', ' ', (string) ($row[1] ?? '')));
                 if ($name === null) continue;
 
                 $serial = $this->text($row[3] ?? null);

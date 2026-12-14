@@ -34,14 +34,15 @@ class MachineImport implements ToModel, WithHeadingRow
             'serial_number'  => $row['serial_number'] ?? $row['number_seri'] ?? null,
             'maker'          => $row['maker'] ?? null,
             'no_machine'     => $row['no_machine'] ?? null,
-            'retension'      => $row['retension'] ?? $row['retension'] ?? null,
+            'retension'      => $row['retention'] ?? $row['retension'] ?? null,
             'start_date'     => SpreadsheetInput::date($row['start_date'] ?? $row['start_calibration'] ?? null, "{$row['tool_name']} / start_date"),
             'next_date'      => SpreadsheetInput::date($row['next_date'] ?? $row['next_calibration'] ?? null, "{$row['tool_name']} / next_date"),
             'tahun'          => $this->tahun,
             'company'        => $this->company,
         ];
         foreach (SpreadsheetInput::MONTH_FIELDS as $month) {
-            $data[$month] = SpreadsheetInput::integer($row[$month] ?? null, "{$row['tool_name']} / {$month}");
+            $value = $row[$month] ?? ($month=== 'dec' ? ($row['des'] ?? null) : null);
+            $data[$month] = SpreadsheetInput::integer($value, "{$row['tool_name']} / {$month}");
         }
 
         $data['total'] = array_sum([
