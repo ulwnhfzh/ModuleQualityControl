@@ -35,7 +35,7 @@ class InternalVerificationSchedule extends Model
     {
         $year = (int) now()->year;
         if ($productionRow->year !== $year) return;
-        $toolName = strtoupper(trim((string) $productionRow->tool_name));
+        $toolName = strtoupper(trim((string) $productionRow->getAttribute('tool_name')));
         if ($toolName === '') return;
 
         $schedules = static::query()
@@ -44,7 +44,7 @@ class InternalVerificationSchedule extends Model
             ->whereRaw('UPPER(TRIM(tool_name)) = ?', [$toolName])
             ->get()
             ->filter(fn (self $schedule): bool =>
-                $schedule->canonicalDivision($schedule->shop) === $schedule->canonicalDivision($productionRow->division)
+                $schedule->canonicalDivision($schedule->getAttribute('shop')) === $schedule->canonicalDivision($productionRow->getAttribute('division'))
                 && $schedule->matchesProductionIdentity($schedule->getAttributes(), $productionRow)
             );
 
@@ -62,12 +62,13 @@ class InternalVerificationSchedule extends Model
             ->where('company', 'HAMATETSU')
             ->get()
             ->groupBy(fn (self $schedule): string =>
-                ($helper->canonicalDivision($schedule->shop) ?? '') . '|' . $helper->normalizeKey($schedule->tool_name)
+                ($helper->canonicalDivision($schedule->getAttribute('shop')) ?? '') . '|' . $helper->normalizeKey($schedule->getAttribute('tool_name'))
             );
 
         ProductionData::query()->where('year', $year)->orderBy('id')->chunkById(300, function ($productionRows) use ($groups, $helper, $year): void {
+            /** @var \Illuminate\Database\Eloquent\Collection<int, ProductionData> $productionRows */
             foreach ($productionRows as $productionRow) {
-                $key = ($helper->canonicalDivision($productionRow->division) ?? '') . '|' . $helper->normalizeKey($productionRow->tool_name);
+                $key = ($helper->canonicalDivision($productionRow->getAttribute('division')) ?? '') . '|' . $helper->normalizeKey($productionRow->getAttribute('tool_name'));
                 $relatedSchedules = $groups->get($key, collect())
                     ->filter(fn (self $schedule): bool => $helper->matchesProductionIdentity($schedule->getAttributes(), $productionRow));
                 if ($relatedSchedules->isEmpty()) continue;
@@ -86,7 +87,7 @@ class InternalVerificationSchedule extends Model
                         $month = strtolower($date->format('M'));
                         $touchedMonths[$month] = true;
                         $status = strtoupper(trim((string) $schedule->getAttribute($period['jgm'])));
-                        if (!in_array($status, ['OK', 'NG'], true)) continue;
+                        if (!\in_array($status, ['OK', 'NG'], true)) continue;
                         if (!isset($statuses[$month]) || $date->greaterThanOrEqualTo($statuses[$month]['date'])) {
                             $statuses[$month] = ['status' => $status, 'date' => $date];
                         }
@@ -121,6 +122,7 @@ class InternalVerificationSchedule extends Model
         $toolName = $this->normalizeKey($identity['tool_name'] ?? null);
         if ($division === null || $toolName === '') return;
 
+        /** @var \Illuminate\Database\Eloquent\Collection<int, ProductionData> $productionRows */
         $productionRows = ProductionData::query()
             ->where('year', $year)
             ->whereIn('division', $division === 'LINE SCC' ? ['LINE SCC', 'LSCC', 'L.SCC'] : [$division])
@@ -132,13 +134,14 @@ class InternalVerificationSchedule extends Model
         if ($productionRows->count() !== 1) return;
         $productionRow = $productionRows->first();
 
+        /** @var \Illuminate\Database\Eloquent\Collection<int, self> $schedules */
         $schedules = self::query()
             ->where('tahun', $year)
             ->where('company', 'HAMATETSU')
-            ->whereRaw('UPPER(TRIM(tool_name)) = ?', [$this->normalizeKey($productionRow->tool_name)])
+            ->whereRaw('UPPER(TRIM(tool_name)) = ?', [$this->normalizeKey($productionRow->getAttribute('tool_name'))])
             ->get()
-            ->filter(fn (self $row): bool =>
-                $this->canonicalDivision($row->shop) === $this->canonicalDivision($productionRow->division)
+            ->filter(fn ($row): bool => $row instanceof self
+                && $this->canonicalDivision($row->getAttribute('shop')) === $this->canonicalDivision($productionRow->getAttribute('division'))
                 && $this->matchesProductionIdentity($row->getAttributes(), $productionRow)
             );
 
@@ -150,7 +153,7 @@ class InternalVerificationSchedule extends Model
             ] as $period) {
                 $dateValue = $row->getAttribute($period['date']);
                 $status = strtoupper(trim((string) $row->getAttribute($period['jgm'])));
-                if (!$dateValue || !in_array($status, ['OK', 'NG'], true)) continue;
+                if (!$dateValue || !\in_array($status, ['OK', 'NG'], true)) continue;
                 $date = Carbon::parse($dateValue);
                 if ($date->year !== $year) continue;
                 $month = strtolower($date->format('M'));
@@ -172,14 +175,14 @@ class InternalVerificationSchedule extends Model
         $registration = $this->normalizeKey($schedule['registration_number'] ?? null);
         $serial = $this->normalizeKey($schedule['serial_number'] ?? null);
         $specification = $this->normalizeKey($schedule['specification'] ?? null);
-        if ($registration !== '' && $registration !== $this->normalizeKey($row->number_reg)) return false;
-        if ($serial !== '' && $serial !== $this->normalizeKey($row->number_seri)) return false;
+        if ($registration !== '' && $registration !== $this->normalizeKey($row->getAttribute('number_reg'))) return false;
+        if ($serial !== '' && $serial !== $this->normalizeKey($row->getAttribute('number_seri'))) return false;
         if ($registration === '' && $serial === '' && $specification !== '') {
-            return $specification === $this->normalizeKey($row->size);
+            return $specification === $this->normalizeKey($row->getAttribute('size'));
         }
         if ($registration === '' && $serial === '' && $specification === '') {
             $type = $this->normalizeKey($schedule['tool_type'] ?? null);
-            return $type === '' || $type === $this->normalizeKey($row->type);
+            return $type === '' || $type === $this->normalizeKey($row->getAttribute('type'));
         }
         return true;
     }
@@ -188,14 +191,14 @@ class InternalVerificationSchedule extends Model
     {
         $value = $this->normalizeKey($value);
         if ($value === '') return null;
-        return in_array($value, ['LSCC', 'L.SCC', 'LINE SCC'], true) ? 'LINE SCC' : $value;
+        return \in_array($value, ['LSCC', 'L.SCC', 'LINE SCC'], true) ? 'LINE SCC' : $value;
     }
 
     private function normalizeKey(mixed $value): string
     {
         $value = mb_strtoupper(trim((string) ($value ?? '')));
         $value = preg_replace('/\s+/', ' ', $value) ?? '';
-        return in_array($value, ['-', 'N/A', 'NA'], true) ? '' : $value;
+        return \in_array($value, ['-', 'N/A', 'NA'], true) ? '' : $value;
     }
 
     protected $fillable = [

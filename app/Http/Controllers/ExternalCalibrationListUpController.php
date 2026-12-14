@@ -27,6 +27,16 @@ class ExternalCalibrationListUpController extends Controller
             'shop' => 'nullable|string|max:100',
         ]);
         $year = (int) ($filters['tahun'] ?? date('Y'));
+
+        if (($filters['category'] ?? null) === 'machine') {
+            $machines = \App\Models\ExternalMachine::where('tahun', $year)
+            ->where('company', 'HAMATETSU')
+            ->orderBy('tool_name')
+            ->orderBy('no_machine')
+            ->get();
+
+            return view('external-calibration-list-up.machine', compact('year', 'machines'));
+        }
         $toolName = trim($filters['tool_name'] ?? '');
         $shop = $filters['shop'] ?? '';
         $query = ExternalCalibrationListUp::where('tahun', $year);
@@ -149,6 +159,11 @@ class ExternalCalibrationListUpController extends Controller
 
     public function import(Request $request)
     {
+        // Jenis Machine diteruskan ke controller mesin yang sudah ada
+        if ($request->input('jenis') === 'machine') {
+            return app(ExternalMachineListUpController::class)->import($request);
+        }
+
         $data = $request->validate(['tahun' => 'required|integer|between:2000,2100', 'file' => 'required|file|mimes:xls,xlsx|max:10240']);
         $annualImport = null;
         try {
