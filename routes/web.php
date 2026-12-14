@@ -20,6 +20,7 @@ use App\Http\Controllers\ProductionDataController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\MasterCalibratorController;
 use App\Http\Controllers\ExternalCalibrationListUpController;
+use App\Http\Controllers\ExternalMachineListUpController;
 use App\Http\Controllers\ListUpNgController;
 
 /*
@@ -41,6 +42,7 @@ Route::get('/eksternal-small', [CalibrationController::class, 'eksternalSmall'])
 Route::get('/mesin', [CalibrationController::class, 'mesin'])->name('mesin.index');
 Route::get('/master-kalibrator', [MasterCalibratorController::class, 'index'])->name('master-calibrator.index');
 Route::get('/external-calibration-list-up', [ExternalCalibrationListUpController::class, 'index'])->name('external-list-up.index');
+Route::get('/external-calibration-list-up/machine', [ExternalMachineListUpController::class, 'index'])->name('external-list-up.machine');
 
 Route::get('/list-up-ng', [ListUpNgController::class, 'index'])->name('list-up-ng.index');
 
@@ -201,6 +203,11 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/eksternal-small/download-template', [CalibrationController::class, 'eksternalSmallDownloadTemplate'])->name('eksternal.small.template');
 
     // ===== KALIBRASI EKSTERNAL LIST UP =====
+    Route::get('/external-calibration-list-up/machine/import', [ExternalMachineListUpController::class, 'importForm'])->name('external-list-up.machine.import.form');
+    Route::post('/external-calibration-list-up/machine-import', [ExternalMachineListUpController::class, 'import'])->name('external-list-up.machine.import');
+    Route::get('/external-calibration-list-up/machine/export', [ExternalMachineListUpController::class, 'export'])->name('external-list-up.machine.export');
+    Route::delete('/external-calibration-list-up/machine/{item}', [ExternalMachineListUpController::class, 'destroy'])->name('external-list-up.machine.destroy');
+
     Route::get('/external-calibration-list-up/import/form', [ExternalCalibrationListUpController::class, 'importForm'])->name('external-list-up.import.form');
     Route::post('/external-calibration-list-up/import', [ExternalCalibrationListUpController::class, 'import'])->name('external-list-up.import');
     Route::get('/external-calibration-list-up/export', [ExternalCalibrationListUpController::class, 'export'])->name('external-list-up.export');

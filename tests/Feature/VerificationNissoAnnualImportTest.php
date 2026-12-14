@@ -17,7 +17,8 @@ class VerificationNissoAnnualImportTest extends TestCase
 
     public function test_admin_can_import_nisso_period_months_and_view_annual_schedule(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        /** @var User $admin */
+        $admin = User::factory()->createOne(['role' => 'admin']);
         Verification::create([
             'tool_name' => 'OLD NISSO ANNUAL',
             'tahun' => 2026,
