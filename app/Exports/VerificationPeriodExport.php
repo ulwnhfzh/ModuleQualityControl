@@ -27,11 +27,12 @@ class VerificationPeriodExport implements
 {
     protected int $tahun;
     protected string $company;
+    /** @var Collection<int, InternalVerificationSchedule>|null */
     protected ?Collection $rows;
     protected ?string $sheetTitle;
 
     /**
-     * @param Collection|null $rows       Data siap pakai (opsional). Jika null, data diambil dari database.
+     * @param Collection<int, InternalVerificationSchedule>|null $rows Data siap pakai (opsional). Jika null, data diambil dari database.
      * @param string|null     $sheetTitle Nama sheet (opsional). Default: "Verification Periode".
      */
     public function __construct(int $tahun, string $company = 'HAMATETSU', ?Collection $rows = null, ?string $sheetTitle = null)
@@ -93,18 +94,18 @@ class VerificationPeriodExport implements
         return $items->values()->map(function ($item, $key) {
             return [
                 $key + 1,
-                $item->tool_name,
-                $item->tool_type,
-                $item->specification,
-                $item->serial_number,
-                $item->registration_number,
-                $item->shop,
-                $this->formatDate($item->period1_verification_date),
-                $this->formatDate($item->period1_next_verification_date),
-                $item->period1_jgm,
-                $this->formatDate($item->period2_verification_date),
-                $this->formatDate($item->period2_next_verification_date),
-                $item->period2_jgm,
+                $item->getAttribute('tool_name'),
+                $item->getAttribute('tool_type'),
+                $item->getAttribute('specification'),
+                $item->getAttribute('serial_number'),
+                $item->getAttribute('registration_number'),
+                $item->getAttribute('shop'),
+                $this->formatDate($item->getAttribute('period1_verification_date')),
+                $this->formatDate($item->getAttribute('period1_next_verification_date')),
+                $item->getAttribute('period1_jgm'),
+                $this->formatDate($item->getAttribute('period2_verification_date')),
+                $this->formatDate($item->getAttribute('period2_next_verification_date')),
+                $item->getAttribute('period2_jgm'),
                 '',
             ];
         });

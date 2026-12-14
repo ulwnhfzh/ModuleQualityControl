@@ -30,7 +30,7 @@ class VerificationPeriodWorkbookExport implements WithMultipleSheets
         }
 
         // Satu sheet per TOOL NAME (nama dirapikan dengan trim)
-        $grouped = $rows->groupBy(fn ($item) => trim((string) $item->tool_name) ?: '-');
+        $grouped = $rows->groupBy(fn ($item) => trim((string) $item->getAttribute('tool_name')) ?: '-');
 
         $sheets = [];
         $usedTitles = [];
@@ -66,7 +66,7 @@ class VerificationPeriodWorkbookExport implements WithMultipleSheets
         $candidate = $title;
         $counter = 2;
 
-        while (in_array(mb_strtolower($candidate), $lowerUsed, true)) {
+        while (\in_array(mb_strtolower($candidate), $lowerUsed, true)) {
             $suffix = ' ' . $counter++;
             $candidate = mb_substr($title, 0, 31 - mb_strlen($suffix)) . $suffix;
         }
