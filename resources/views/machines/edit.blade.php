@@ -15,15 +15,28 @@
     </div>
     @endif
 
+    @php
+        $tahunTerpilih = (int) old('tahun', $mesin->tahun);
+    @endphp
+
     <form action="{{ route('mesin.update', $mesin->id) }}" method="POST">
         @csrf
         @method('PUT')
         <input type="hidden" name="company" value="{{ old('company', $mesin->company) }}">
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <div>
                 <label class="block text-sm font-semibold mb-1">Tool / Machine Name *</label>
                 <input type="text" name="tool_name" value="{{ old('tool_name', $mesin->tool_name) }}" required
                        class="w-full border border-gray-300 p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-semibold mb-1">Tahun *</label>
+                <select name="tahun" required class="w-full border border-gray-300 p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
+                    @for($y = max((int) date('Y') + 1, $tahunTerpilih); $y >= min((int) date('Y') - 5, $tahunTerpilih); $y--)
+                    <option value="{{ $y }}" @selected($tahunTerpilih === $y)>YEAR {{ $y }}</option>
+                    @endfor
+                </select>
             </div>
             <div>
                 <label class="block text-sm font-semibold mb-1">Machine Model</label>
@@ -63,6 +76,23 @@
                 <label class="block text-sm font-semibold mb-1">Next Date</label>
                 <x-date-entry name="next_date" :value="old('next_date', $mesin->next_date)" input-class="w-full border border-gray-300 p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none" />
             </div>
+        </div>
+
+        <h3 class="font-semibold text-gray-700 mb-3 border-b pb-2">Jumlah Kalibrasi External per Bulan</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-6">
+            @php
+                $bulan = [
+                    'jan' => 'Januari', 'feb' => 'Februari', 'mar' => 'Maret', 'apr' => 'April',
+                    'may' => 'Mei', 'jun' => 'Juni', 'jul' => 'Juli', 'aug' => 'Agustus',
+                    'sep' => 'September', 'oct' => 'Oktober', 'nov' => 'November', 'dec' => 'Desember'
+                ];
+            @endphp
+            @foreach($bulan as $name => $label)
+            <div>
+                <label class="block text-xs font-semibold mb-1 text-gray-600">{{ $label }}</label>
+                <input type="number" name="{{ $name }}" value="{{ old($name, $mesin->$name) }}" min="0" max="2147483647" step="1" inputmode="numeric" class="w-full border border-gray-300 p-2 rounded text-center focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+            @endforeach
         </div>
 
         <div class="flex gap-2">

@@ -8,7 +8,9 @@
     @if($errors->any())
         <div class="mb-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>
     @endif
-
+    @if(session('error'))
+        <div class="mb-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ session('error') }}</div>
+    @endif
     <form action="{{ route('external-list-up.import') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
         @csrf
         <input type="hidden" name="tahun" value="{{ $tahun }}">
@@ -16,6 +18,14 @@
         <div>
             <label class="block text-sm font-semibold text-slate-700 mb-1">Tahun</label>
             <input type="text" value="{{ $tahun }}" class="w-full bg-slate-100 border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-600 cursor-not-allowed" readonly>
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Jenis Import</label>
+            <select name="jenis" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                <option value="small" @selected(old('jenis', $jenis ?? 'small') === 'small')>Small Tool</option>
+                <option value="machine" @selected(old('jenis', $jenis ?? 'small') === 'machine')>Machine Alat Ukur (sheet "MESIN ALAT UKUR")</option>
+            </select>
         </div>
 
         <div>

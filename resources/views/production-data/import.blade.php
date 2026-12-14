@@ -29,7 +29,7 @@
             
             <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-2">Pilih File Excel/CSV</label>
-                <input type="file" name="file" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
+                <input type="file" name="file" required class="w-full">
                 @error('file') <p class="text-rose-500 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
 

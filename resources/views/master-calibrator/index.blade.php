@@ -115,6 +115,7 @@
                     @foreach(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] as $month)
                         <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-center text-[10px] md:text-xs">{{ $month }}</th>
                     @endforeach
+                    <th class="px-2 py-2 md:py-3 border-r border-blue-700 text-center text-[10px] md:text-xs whitespace-nowrap">Qty (Set)</th>
                     @if(Auth::check() && Auth::user()->role === 'admin')
                         <th class="px-2 py-2 md:py-3 text-[10px] md:text-xs text-center sticky right-0 bg-blue-700">Aksi</th>
                     @endif
@@ -122,6 +123,10 @@
             </thead>
             <tbody>
                 @forelse($schedules as $index => $item)
+                @php
+                    $qtySet = collect(['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'])
+                        ->sum(fn ($m) => (int) ($item->{$m} ?? 0));
+                @endphp
                 <tr class="border-b {{ $index % 2 == 0 ? 'bg-white' : 'bg-gray-50' }} hover:bg-blue-50">
                     <td class="px-2 py-2 font-semibold text-[11px] md:text-xs">{{ $index + 1 }}</td>
                     <td class="px-2 py-2 font-medium text-[11px] md:text-xs">{{ $item->tool_name }}</td>
@@ -131,6 +136,7 @@
                     @foreach(['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'] as $month)
                         <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->{$month} ?? 0 }}</td>
                     @endforeach
+                    <td class="px-2 py-2 text-center text-[11px] md:text-xs font-semibold">{{ $qtySet }}</td>
                     @if(Auth::check() && Auth::user()->role === 'admin')
                     <td class="px-2 py-2 text-center bg-white sticky right-0 border-l border-gray-200">
                         <div class="flex justify-center gap-1">
@@ -146,7 +152,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="{{ Auth::check() && Auth::user()->role === 'admin' ? 18 : 17 }}" class="text-center py-6 md:py-8 text-gray-500 text-xs md:text-sm px-4">
+                    <td colspan="{{ Auth::check() && Auth::user()->role === 'admin' ? 19 : 18 }}" class="text-center py-6 md:py-8 text-gray-500 text-xs md:text-sm px-4">
                         Belum ada data Master Kalibrator untuk tahun <strong>{{ $tahun }}</strong>.
                     </td>
                 </tr>
@@ -159,6 +165,7 @@
                         @foreach(['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'] as $month)
                             <td class="px-2 py-2 text-center">{{ $schedules->sum(fn ($row) => (int) $row->{$month}) }}</td>
                         @endforeach
+                        <td class="px-2 py-2 text-center whitespace-nowrap">{{ $schedules->sum(fn ($row) => collect(['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'])->sum(fn ($m) => (int) ($row->{$m} ?? 0))) }}</td>
                         @if(Auth::check() && Auth::user()->role === 'admin')
                             <td class="sticky right-0 bg-slate-100"></td>
                         @endif

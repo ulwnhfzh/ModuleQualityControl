@@ -12,8 +12,8 @@
         <div class="flex flex-wrap items-center gap-3">
             <label for="external-category" class="text-xs font-semibold text-slate-500">CATEGORY</label>
             <select id="external-category" onchange="location.href=this.value" class="rounded-lg border-slate-300 bg-white px-3 py-2 text-sm">
-                <option value="{{ route('eksternal.small', ['tahun' => $year, 'sidebar_context' => 'external-list-up']) }}">SMALL TOOL</option>
-                <option value="{{ route('mesin.index', ['tahun' => $year, 'sidebar_context' => 'external-list-up']) }}">MACHINE ALAT UKUR</option>
+                <option value="{{ route('external-list-up.index', ['tahun' => $year]) }}">SMALL TOOL</option>
+                <option value="{{ route('external-list-up.machine', ['tahun' => $year]) }}">MACHINE ALAT UKUR</option>
                 <option value="{{ route('master-calibrator.index', ['tahun' => $year, 'sidebar_context' => 'external-list-up']) }}">MASTER KALIBRATOR</option>
             </select>
             <form method="GET" action="{{ route('external-list-up.index') }}" class="responsive-filter-grid flex flex-wrap items-center gap-2">
