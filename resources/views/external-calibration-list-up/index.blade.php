@@ -14,7 +14,7 @@
             <select id="external-category" onchange="location.href=this.value" class="rounded-lg border-slate-300 bg-white px-3 py-2 text-sm">
                 <option value="{{ route('external-list-up.index', ['tahun' => $year]) }}">SMALL TOOL</option>
                 <option value="{{ route('external-list-up.machine', ['tahun' => $year]) }}">MACHINE ALAT UKUR</option>
-                <option value="{{ route('master-calibrator.index', ['tahun' => $year, 'sidebar_context' => 'external-list-up']) }}">MASTER KALIBRATOR</option>
+                <option value="{{ route('external-list-up.master', ['tahun' => $year]) }}">MASTER KALIBRATOR</option>
             </select>
             <form method="GET" action="{{ route('external-list-up.index') }}" class="responsive-filter-grid flex flex-wrap items-center gap-2">
                 <label for="external-list-up-year" class="text-xs font-semibold text-slate-500">YEAR</label>
@@ -109,7 +109,7 @@
 
 <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
     <header class="border-b border-slate-200 px-4 py-3">
-        <h1 class="font-semibold text-slate-800">List Up External Calibration</h1>
+        <h1 class="font-semibold text-slate-800">List Up Small Tool</h1>
         <p class="mt-1 text-xs text-slate-500">PT Hamatetsu Indonesia · Tahun {{ $year }} · {{ $schedules->count() }} baris pada halaman ini</p>
     </header>
     <div class="overflow-x-auto table-sticky-scroll table-fill-screen">
@@ -150,7 +150,13 @@
                                 {{ $item->jgm ?: '-' }}
                             @endif
                         </td>
-                        <td class="border border-slate-200 px-3 py-2 text-center">{{ $item->calibration_count ?? '-' }}</td>
+                        <td class="border border-slate-200 px-3 py-2 text-center">
+                            @if($item->scan_path)
+                                <button type="button" onclick="showScan(@js($item->scan_url), @js($item->tool_name))" class="font-semibold text-blue-700 underline hover:text-blue-900" title="Lihat scan sertifikat">{{ $item->calibration_number ?: 'Lihat scan' }}</button>
+                            @else
+                                {{ $item->calibration_number ?: '-' }}
+                            @endif
+                        </td>
                         <td class="max-w-xs whitespace-normal border border-slate-200 px-3 py-2">{{ $item->note ?: '-' }}</td>
                         @if(Auth::check() && Auth::user()->role === 'admin')
                             <td class="border border-slate-200 px-3 py-2 text-center"><div class="flex justify-center gap-1">
@@ -181,5 +187,27 @@ document.addEventListener('click', function(e) {
         document.getElementById('exportMenuListUp').classList.add('hidden');
     }
 });
+</script>
+<dialog id="scan-dialog" style="width:min(95vw,1100px);height:90vh;max-width:none;padding:0;border:0;border-radius:12px;overflow:hidden;" class="shadow-2xl backdrop:bg-slate-900/40">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #e2e8f0;background:#fff;">
+        <h3 id="scan-title" style="font-weight:600;color:#1e293b;font-size:16px;">Scan Kalibrasi</h3>
+        <div style="display:flex;align-items:center;gap:14px;">
+            <a id="scan-open" href="about:blank" target="_blank" style="color:#2563eb;font-size:13px;text-decoration:underline;">Buka di tab baru</a>
+            <button type="button" onclick="closeScan()" style="font-size:20px;line-height:1;padding:2px 6px;border:0;background:transparent;cursor:pointer;color:#475569;">&times;</button>
+        </div>
+    </div>
+    <iframe id="scan-frame" src="about:blank" style="display:block;width:100%;height:calc(90vh - 52px);border:0;background:#f1f5f9;"></iframe>
+</dialog>
+<script>
+function showScan(url, toolName) {
+    document.getElementById('scan-title').textContent = 'Scan Kalibrasi - ' + toolName;
+    document.getElementById('scan-frame').src = url;
+    document.getElementById('scan-open').href = url;
+    document.getElementById('scan-dialog').showModal();
+}
+function closeScan() {
+    document.getElementById('scan-dialog').close();
+    document.getElementById('scan-frame').src = 'about:blank';
+}
 </script>
 @endsection

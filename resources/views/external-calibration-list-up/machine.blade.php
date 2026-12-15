@@ -58,7 +58,7 @@
 
 <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
     <header class="border-b border-slate-200 px-4 py-3">
-        <h1 class="font-semibold text-slate-800">List Up External Calibration</h1>
+        <h1 class="font-semibold text-slate-800">List Up Machine Alat Ukur</h1>
         <p class="mt-1 text-xs text-slate-500">PT Hamatetsu Indonesia · Tahun {{ $year }} · {{ $items->count() }} baris pada halaman ini</p>
     </header>
     <div class="overflow-x-auto table-sticky-scroll table-fill-screen">

@@ -10,7 +10,13 @@
         <form method="GET" action="{{ route('verifikasi.periode.index') }}" class="grid w-full min-w-0 grid-cols-2 gap-2 sm:grid-cols-4 xl:flex xl:w-auto xl:flex-nowrap xl:items-center xl:gap-3">
             <!-- Hidden input agar saat ganti tahun, jenis tetap 'kalibrasi' -->
             <input type="hidden" name="jenis" value="kalibrasi">
-            <input type="hidden" name="company" value="{{ $company }}">
+            <div class="flex min-w-0 flex-col gap-1 xl:flex-row xl:items-center xl:gap-1.5">
+                <label for="company-kalibrasi" class="whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide text-slate-500">PERUSAHAAN</label>
+                <select id="company-kalibrasi" name="company" onchange="this.form.submit()" class="w-full min-w-0 rounded-md border-slate-300 bg-white py-1.5 pl-2 pr-8 text-xs focus:border-blue-500 focus:ring-blue-500 xl:w-[150px]">
+                    <option value="HAMATETSU" @selected($company === 'HAMATETSU')>HAMATETSU</option>
+                    <option value="NISSO GIKEN" @selected($company === 'NISSO GIKEN')>NISSHO GIKEN</option>
+                </select>
+            </div>
 
             <div class="flex min-w-0 flex-col gap-1 xl:flex-row xl:items-center xl:gap-1.5">
                 <label for="tahun" class="whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide text-slate-500">YEAR</label>
