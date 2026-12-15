@@ -185,6 +185,10 @@ class InternalCalibrationListUpExport implements
         $sheet->setCellValue('A5', 'PERIODE : YEAR ' . $this->tahun);
         $sheet->getStyle('A5:B5')->getFont()->setBold(true);
 
+        $rightLabel = $this->company === 'NISSO GIKEN'
+            ? 'TO: PT NISSHO GIKEN'
+            : 'TO: PT HAMATETSU INDONESIA';
+
         $sheet->mergeCells('L5:O5');
         $sheet->setCellValue('L5', 'TO: PT NISSHO GIKEN');
         $sheet->getStyle('L5:O5')->getFont()->setBold(true);
@@ -206,6 +210,7 @@ class InternalCalibrationListUpExport implements
             'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '00B0F0']],
             'alignment' => ['horizontal' => 'center', 'vertical' => 'center', 'wrapText' => true],
         ]);
+        $sheet->getStyle("A{$header}")->getalignment()->setWrapText(false)->setShrinkToFit(true);
 
         $lastData = $totalRow - 1;
         if ($lastData >= self::FIRST_DATA_ROW) {

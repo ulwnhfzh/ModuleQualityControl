@@ -48,8 +48,8 @@ class InternalExport implements
 
     public function columnWidths(): array
     {
-        $widths = ['A' => 6.0, 'B' => 26.7, 'C' => 7.6];
-        foreach (range('D', self::LAST_COL) as $col) {
+        $widths = ['A' => 6.0, 'B' => 26.7];
+        foreach (range('C', self::LAST_COL) as $col) {
             $widths[$col] = 7.4;
         }
 
@@ -59,8 +59,9 @@ class InternalExport implements
     public function headings(): array
     {
         return array_merge(
-            ['NO', 'TOOL NAME', 'QTY'],
-            ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+            ['NO', 'TOOL NAME'],
+            ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
+            ['QTY']
         );
     }
 
@@ -75,12 +76,13 @@ class InternalExport implements
 
         $rows = collect();
         foreach ($items->values() as $index => $item) {
-            $qty = (int) ($item->qty ?? 0);
-            $line = [$index + 1, strtoupper((string) $item->tool_name), $qty];
+            $line = [$index + 1, strtoupper((string) $item->tool_name)];
             foreach (self::MONTH_KEYS as $key) {
-                $value = (int) ($item->{$key} ?? 0);
-                $line[] = $value;
+                $line[] = (int) ($item->{$key} ?? 0);
             }
+            $rowNumber = self::FIRST_DATA_ROW + $index;
+            $line[] = "=SUM(C{$rowNumber}:N{$rowNumber})";
+
             $rows->push($line);
         }
 
@@ -182,7 +184,7 @@ class InternalExport implements
             : 'TO: PT NISSHO GIKEN';
 
         $sheet->mergeCells('L5:O5');
-        $sheet->setCellValue('L5', 'TO: PT NISSHO GIKEN');
+        $sheet->setCellValue('L5', $rightLabel);
         $sheet->getStyle('L5:O5')->applyFromArray([
             'font' => ['bold' => true],
             'alignment' => [
@@ -209,6 +211,7 @@ class InternalExport implements
             'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '00B0F0']],
             'alignment' => ['horizontal' => 'center', 'vertical' => 'center', 'wrapText' => true],
         ]);
+        $sheet->getStyle("A{$header}")->getAlignment()->setWrapText(false)->setShrinkToFit(true);
 
         $lastData = $totalRow - 1;
         if ($lastData >= self::FIRST_DATA_ROW) {

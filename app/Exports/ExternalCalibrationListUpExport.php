@@ -231,6 +231,8 @@ class ExternalCalibrationToolSheet implements FromArray, WithEvents, WithTitle
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
             'borders' => self::thinBorders(),
         ]);
+
+        $sheet->getStyle('A3:A4')->getAlignment()->setWrapText(false)->setShrinkToFit(true);
     }
 
     /** Isi tabel mulai baris FIRST_DATA_ROW. Tinggi tiap baris menyesuaikan panjang teks. */

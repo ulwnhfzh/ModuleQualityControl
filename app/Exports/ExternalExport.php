@@ -23,8 +23,8 @@ class ExternalExport implements FromCollection, WithHeadings, WithMapping, WithE
     private const BLUE = '00B0F0';
     private const HEADER_TEXT = 'F2F2F2';
     private const BLACK = '000000';
-    private const RED = 'DC2626';
     private const TAB_COLOR = '92D050';
+    private const OUTSIDE_FILL = 'D9D9D9'; // Warna area di luar tabel. Ganti ke 'BFBFBF' jika ingin lebih gelap.
 
     // Data kontrol dokumen. Ubah di sini jika berbeda.
     private const NOMOR_DOKUMEN = 'F-QC-93';
@@ -139,6 +139,7 @@ class ExternalExport implements FromCollection, WithHeadings, WithMapping, WithE
         $printEnd = self::drawSignature($sheet, $total);
 
         $sheet->getStyle("A1:O{$printEnd}")->getFont()->setName('Calibri');
+        self::greyOutsidePrintArea($sheet, $printEnd);
         self::setView($sheet, $printEnd);
     }
 
@@ -174,11 +175,11 @@ class ExternalExport implements FromCollection, WithHeadings, WithMapping, WithE
             $sheet->setCellValue("N{$row}", $value);
         }
         $sheet->getStyle('L1:O4')->applyFromArray([
-            'font' => ['size' => 12],
+            'font' => ['size' => 11],
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_LEFT,
                 'vertical' => Alignment::VERTICAL_CENTER,
-                'shrinkToFit' => true,
+                'wrapText' => false,
             ],
             'borders' => self::thinBorders(),
         ]);
@@ -229,9 +230,6 @@ class ExternalExport implements FromCollection, WithHeadings, WithMapping, WithE
             foreach (self::MONTH_COLUMNS as $i => $col) {
                 $value = (int) ($item['months'][$i] ?? 0);
                 $sheet->setCellValue("{$col}{$row}", $value);
-                if ($value === 0) {
-                    $sheet->getStyle("{$col}{$row}")->getFont()->getColor()->setRGB(self::RED);
-                }
             }
             $sheet->setCellValue("O{$row}", "=SUM(C{$row}:N{$row})");
             $row++;
@@ -266,6 +264,8 @@ class ExternalExport implements FromCollection, WithHeadings, WithMapping, WithE
             'borders' => self::thinBorders(),
         ]);
 
+        // Garis khusus seperti file acuan (ditulis terakhir agar tidak tertimpa thinBorders)
+        $sheet->getStyle('A7:O7')->getBorders()->getBottom()->setBorderStyle(Border::BORDER_DOUBLE);
         return $total;
     }
 
@@ -310,6 +310,16 @@ class ExternalExport implements FromCollection, WithHeadings, WithMapping, WithE
         }
 
         return $boxEnd;
+    }
+
+    /** Mewarnai abu-abu area di luar tabel: kolom kanan setelah O dan baris di bawah area cetak. */
+    private static function greyOutsidePrintArea(Worksheet $sheet, int $printEnd): void
+    {
+        $lastRow = $printEnd + 60;
+        $grey = ['fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => self::OUTSIDE_FILL]]];
+
+        $sheet->getStyle("P1:AZ{$lastRow}")->applyFromArray($grey);
+        $sheet->getStyle('A' . ($printEnd + 1) . ":O{$lastRow}")->applyFromArray($grey);
     }
 
     /** Dibuka dalam Page Break Preview, sehingga area di luar area cetak tampil abu-abu. */
