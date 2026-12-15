@@ -167,9 +167,9 @@ class MachineExport implements FromCollection, WithHeadings, WithMapping, WithEv
         $sheet->getStyle('A1:B4')->applyFromArray(['borders' => self::thinBorders()]);
         self::placeLogo($sheet);
 
-        $sheet->mergeCells('C1:S4');
+        $sheet->mergeCells('C1:R4');
         $sheet->setCellValue('C1', strtoupper($title));
-        $sheet->getStyle('C1:S4')->applyFromArray([
+        $sheet->getStyle('C1:R4')->applyFromArray([
             'font' => ['bold' => true, 'size' => 48, 'color' => ['rgb' => self::BLACK]],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
             'borders' => self::thinBorders(),
@@ -182,20 +182,20 @@ class MachineExport implements FromCollection, WithHeadings, WithMapping, WithEv
             4 => ['Revisi', self::REVISI],
         ];
         foreach ($meta as $row => [$label, $value]) {
-            $sheet->mergeCells("T{$row}:U{$row}");
+            $sheet->mergeCells("S{$row}:U{$row}");
             $sheet->mergeCells("V{$row}:W{$row}");
-            $sheet->setCellValue("T{$row}", $label);
+            $sheet->setCellValue("S{$row}", $label);
             $sheet->setCellValue("V{$row}", $value);
         }
-        $sheet->getStyle('T1:W4')->applyFromArray([
+        $sheet->getStyle('S1:W4')->applyFromArray([
             'font' => ['bold' => true, 'size' => 20, 'color' => ['rgb' => self::BLACK]],
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_LEFT,
                 'vertical' => Alignment::VERTICAL_CENTER,
-                'warpText' => true,
             ],
             'borders' => self::thinBorders(),
         ]);
+        $sheet->getStyle('V1:W4')->getAlignment()->setWrapText(true);
 
         $sheet->mergeCells('A6:B6');
         $sheet->setCellValue('A6', 'PERIODE : YEAR ' . $tahun);

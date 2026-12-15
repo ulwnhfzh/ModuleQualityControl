@@ -171,10 +171,13 @@ class MasterCalibratorExport implements FromCollection, WithEvents, WithHeadings
             'alignment' => [
                 'horizontal' => Alignment::HORIZONTAL_LEFT,
                 'vertical' => Alignment::VERTICAL_CENTER,
-                'shrinkToFit' => true,
             ],
             'borders' => self::thinBorders(),
         ]);
+        // Nilai di Q:R boleh turun dua baris (contoh: "Otomatis saat dicetak")
+        $sheet->getStyle('Q1:R4')->getAlignment()->setWrapText(true);
+        // Baris 1 dibuat lebih tinggi agar dua baris teks muat
+        $sheet->getRowDimension(1)->setRowHeight(42.0);
 
         $sheet->mergeCells('A5:B5');
         $sheet->setCellValue('A5', 'PERIODE : YEAR ' . $year);
@@ -183,9 +186,9 @@ class MasterCalibratorExport implements FromCollection, WithEvents, WithHeadings
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT, 'vertical' => Alignment::VERTICAL_CENTER],
         ]);
 
-        $sheet->mergeCells('O5:R5');
-        $sheet->setCellValue('O5', 'KATEGORI: ' . strtoupper($kategori));
-        $sheet->getStyle('O5')->applyFromArray([
+        $sheet->mergeCells('N5:R5');
+        $sheet->setCellValue('N5', 'KATEGORI: ' . strtoupper($kategori));
+        $sheet->getStyle('N5:R5')->applyFromArray([
             'font' => ['bold' => true, 'size' => 16, 'color' => ['rgb' => self::BLACK]],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
         ]);
@@ -207,6 +210,7 @@ class MasterCalibratorExport implements FromCollection, WithEvents, WithHeadings
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
             'borders' => self::thinBorders(),
         ]);
+        $sheet->getStyle("A{$headerRow}")->getAlignment()->setWrapText(false)->setShrinkToFit(true);
 
         $row = self::FIRST_DATA_ROW;
         foreach ($rows as $values) {
