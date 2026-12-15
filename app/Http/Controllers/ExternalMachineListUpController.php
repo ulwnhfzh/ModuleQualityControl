@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\ExternalMachineExport;
 use App\Imports\SpreadsheetInput;
 use App\Models\ExternalMachineListUp;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class ExternalMachineListUpController extends Controller
@@ -96,23 +98,11 @@ class ExternalMachineListUpController extends Controller
 
     public function export(Request $request)
     {
-        $data = $this->exportData($request);
-        $sheet = new class($data) implements \Maatwebsite\Excel\Concerns\FromView, \Maatwebsite\Excel\Concerns\ShouldAutoSize {
-            public function __construct(private array $data) {}
-
-            public function view(): \Illuminate\Contracts\View\View
-            {
-                return view('external-calibration-list-up.machine-export', $this->data);
-            }
-        };
-
-        return \Maatwebsite\Excel\Facades\Excel::download($sheet, "list-up-machine-{$data['year']}.xlsx");
-    }
-
-    private function exportData(Request $request): array
-    {
         $year = (int) $request->input('tahun', date('Y'));
 
-        return ['year' => $year, 'items' => ExternalMachineListUp::where('tahun', $year)->orderBy('id')->get()];
+        return Excel::download(
+            new ExternalMachineExport($year),
+            "list-up-machine-{$year}.xlsx"
+        );
     }
 }

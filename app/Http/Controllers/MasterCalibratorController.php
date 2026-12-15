@@ -17,6 +17,11 @@ class MasterCalibratorController extends Controller
 
     public function index(Request $request)
     {
+        // datang dari konteks List Up -> arahkan ke halaman List Up Master Kalibrator
+        if ($request->query('sidebar_context') === 'external-list-up') {
+            return redirect()->route('external-list-up.master', $request->only('tahun'));
+        }
+        
         $filters = $request->validate(['tahun' => 'nullable|integer|between:2000,2100']);
         $tahun = (int) ($filters['tahun'] ?? date('Y'));
         $schedules = MasterCalibrator::where('tahun', $tahun)

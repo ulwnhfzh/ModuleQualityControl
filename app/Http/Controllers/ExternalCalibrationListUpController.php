@@ -114,6 +114,7 @@ class ExternalCalibrationListUpController extends Controller
     public function store(Request $request)
     {
         $item = ExternalCalibrationListUp::create($this->validated($request));
+        $this->applyScan($request, $item);
         app(ListUpNgStatusSynchronizer::class)->syncTarget('external_calibration', $item->id);
         $this->logCreate('external_calibration_list_up', $item->id, $item->tool_name . ' - External Calibration (' . $item->tahun . ')', $item->toArray());
         return redirect()->route('external-list-up.index', ['tahun' => $item->tahun])->with('success', 'List Up External Calibration berhasil ditambahkan.');
@@ -134,6 +135,7 @@ class ExternalCalibrationListUpController extends Controller
     {
         $before = $item->toArray();
         $item->update($this->validated($request));
+        $this->applyScan($request, $item);
         app(ListUpNgStatusSynchronizer::class)->syncTarget('external_calibration', $item->id);
         $this->logUpdate('external_calibration_list_up', $item->id, $item->tool_name . ' - External Calibration (' . $item->tahun . ')', $before, $item->fresh()->toArray());
         return redirect()->route('external-list-up.index', ['tahun' => $item->tahun])->with('success', 'List Up External Calibration berhasil diperbarui.');
@@ -208,6 +210,15 @@ class ExternalCalibrationListUpController extends Controller
         return Excel::download(new ExternalCalibrationListUpExport($year), "list-up-external-calibration-{$year}.xlsx");
     }
 
+    /** Menampilkan file scan hasil kalibrasi di dalam pratinjau. */
+    public function scan(ExternalCalibrationListUp $item)
+    {
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        abort_unless($item->scan_path && $disk->exists($item->scan_path), 404);
+
+        return response()->file($disk->path($item->scan_path));
+    }
+
     private function validated(Request $request): array
     {
         $data = $request->validate([
@@ -220,10 +231,32 @@ class ExternalCalibrationListUpController extends Controller
             'calibration_date' => 'nullable|date',
             'next_calibration_date' => 'nullable|date|after_or_equal:calibration_date',
             'jgm' => 'nullable|string|max:30',
-            'calibration_count' => 'nullable|integer|min:0|max:2147483647',
             'note' => 'nullable|string|max:5000',
+            'calibration_number' => 'nullable|string|max:100',
+            'scan' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'remove_scan' => 'nullable|boolean',
         ]);
         $data['tool_name'] = mb_strtoupper($data['tool_name']);
+        unset($data['scan'], $data['remove_scan']); // ditangani terpisah oleh applyScan()
         return $data;
+    }
+
+    /** Menyimpan, mengganti, atau menghapus file scan hasil kalibrasi. Menghapus scan juga mengosongkan nomor sertifikat. */
+    private function applyScan(Request $request, ExternalCalibrationListUp $item): void
+    {
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+
+        if ($request->boolean('remove_scan') && $item->scan_path) {
+            $disk->delete($item->scan_path);
+            $item->update(['scan_path' => null, 'calibration_number' => null]);
+        }
+
+        if ($request->hasFile('scan')) {
+            if ($item->scan_path) {
+                $disk->delete($item->scan_path);
+            }
+            $path = $request->file('scan')->store('external-scans', 'public');
+            $item->update(['scan_path' => $path]);
+        }
     }
 }

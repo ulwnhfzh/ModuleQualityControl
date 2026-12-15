@@ -8,7 +8,7 @@ use App\Models\Qc2Verification;
 use App\Models\ProductionData;
 use App\Exports\VerificationPeriodExport;
 use App\Exports\VerificationPeriodWorkbookExport;
-use App\Exports\InternalCalibrationListUpExport;
+use App\Exports\ExternalListUpSheet;
 use App\Imports\VerificationPeriodImport;
 use App\Imports\InternalCalibrationListUpImport;
 use App\Imports\AnnualStatusWorkbookImport;
@@ -31,6 +31,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -164,7 +165,7 @@ class VerificationPeriodController extends Controller
         $shops = InternalCalibrationListUp::whereNotNull('shop')->where('shop', '<>', '')
             ->distinct()->orderBy('shop')->pluck('shop');
         $shops = $this->mergeProductionShopOptions($tahun, $shops);
-            
+
         $toolsWithTypes = $this->getToolsWithTypes('kalibrasi_internal_list_ups', $tahun);
 
         return view('verification.period.calibration-form', compact('tahun', 'company', 'tools', 'types', 'shops', 'toolsWithTypes'));
@@ -267,7 +268,105 @@ class VerificationPeriodController extends Controller
     {
         $tahun = $this->validatedYear($request);
         $company = $this->validatedCompany($request);
-        return Excel::download(new InternalCalibrationListUpExport($tahun, $company), "JADWAL KALIBRASI INTERNAL {$tahun}.xlsx");
+        $label = $company === 'NISSO GIKEN' ? 'NISSHO GIKEN' : 'HAMATETSU';
+
+        return Excel::download(
+            $this->internalListUpWorkbook($tahun, $company),
+            "LIST UP KALIBRASI INTERNAL {$label} {$tahun}.xlsx"
+        );
+    }
+
+    /**
+     * HAMATETSU: satu sheet per nama alat.
+     * NISSHO GIKEN: satu sheet "ITEM AFTER UPDATE" berisi semua item, mengikuti Excel acuan.
+     */
+    private function internalListUpWorkbook(int $tahun, string $company): WithMultipleSheets
+    {
+        $items = InternalCalibrationListUp::where('tahun', $tahun)
+            ->where('company', $company)
+            ->orderBy('tool_name')
+            ->orderBy('id')
+            ->get();
+
+        $sheets = [];
+
+        if ($company === 'NISSO GIKEN') {
+            $sheets[] = ExternalListUpSheet::internal(
+                'ITEM AFTER UPDATE',
+                $tahun,
+                $this->internalListRows($items),
+                heading: 'LIST UP INTERNAL CALIBRATION',
+                subtitle: 'PT. NISSHO GIKEN INDONESIA',
+                tabColor: null,
+            );
+        } else {
+            $usedTitles = [];
+
+            foreach ($items->groupBy(fn ($item) => trim((string) $item->tool_name) ?: '-') as $toolName => $group) {
+                $sheets[] = ExternalListUpSheet::internal(
+                    $this->uniqueSheetTitle((string) $toolName, $usedTitles),
+                    $tahun,
+                    $this->internalListRows($group),
+                );
+            }
+        }
+
+        // Workbook tanpa data tetap menghasilkan satu sheet kosong dengan header.
+        if ($sheets === []) {
+            $sheets[] = ExternalListUpSheet::internal(
+                'LIST UP',
+                $tahun,
+                collect(),
+                heading: $company === 'NISSO GIKEN' ? 'LIST UP INTERNAL CALIBRATION' : 'LIST UP KALIBRASI INTERNAL',
+                subtitle: $company === 'NISSO GIKEN' ? 'PT. NISSHO GIKEN INDONESIA' : 'PT HAMATETSU INDONESIA',
+                tabColor: $company === 'NISSO GIKEN' ? null : '7030A0',
+            );
+        }
+
+        return new class($sheets) implements WithMultipleSheets {
+            public function __construct(private array $sheets) {}
+
+            public function sheets(): array
+            {
+                return $this->sheets;
+            }
+        };
+    }
+
+    /** Mengubah item kalibrasi internal menjadi baris untuk ExternalListUpSheet. */
+    private function internalListRows(Collection $items): Collection
+    {
+        return $items->map(fn ($item) => (object) [
+            'tool_name' => $item->tool_name,
+            'tool_type' => $item->tool_type,
+            'specification' => $item->specification,
+            'serial_number' => $item->serial_number,
+            'registration_number' => $item->registration_number,
+            'shop' => $item->shop,
+            'calibration_date' => $item->calibration_date,
+            // sama dengan rumus Excel: EDATE(tanggal, 12) - 1
+            'next_calibration_date' => $item->next_calibration_date
+                ?? $item->calibration_date?->copy()->addMonthsNoOverflow(12)->subDay(),
+            'jgm' => $item->jgm,
+            'note' => null,
+        ])->values();
+    }
+
+    /** Nama sheet Excel: maksimal 31 karakter, tanpa \ / ? * [ ] :, dan tidak boleh sama. */
+    private function uniqueSheetTitle(string $name, array &$used): string
+    {
+        $base = trim(str_replace(['\\', '/', '?', '*', '[', ']', ':'], '-', $name)) ?: 'Sheet';
+        $title = mb_substr($base, 0, 31);
+        $n = 2;
+
+        while (in_array(mb_strtolower($title), $used, true)) {
+            $suffix = ' ' . $n++;
+            $title = mb_substr($base, 0, 31 - mb_strlen($suffix)) . $suffix;
+        }
+
+        $used[] = mb_strtolower($title);
+
+        return $title;
     }
 
     public function internalCalibrationExportPdf(Request $request)
