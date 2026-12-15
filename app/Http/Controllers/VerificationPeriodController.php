@@ -333,7 +333,10 @@ class VerificationPeriodController extends Controller
         };
     }
 
-    /** Mengubah item kalibrasi internal menjadi baris untuk ExternalListUpSheet. */
+    /** Mengubah item kalibrasi internal menjadi baris untuk ExternalListUpSheet. 
+    * @param Collection<int, InternalCalibrationListUp> $items
+    * @return Collection<int, object>
+    */
     private function internalListRows(Collection $items): Collection
     {
         return $items->map(fn ($item) => (object) [
