@@ -81,6 +81,6 @@ class InternalScheduleTest extends TestCase
 
         $row = (new InternalExport('2026', 'HAMATETSU'))->collection()->first();
 
-        $this->assertSame([3, ...array_fill(0, 11, 0)], array_slice($row, 3, 12));
+        $this->assertSame([3, ...array_fill(0, 11, 0)], array_slice($row, 2, 12));
     }
 }

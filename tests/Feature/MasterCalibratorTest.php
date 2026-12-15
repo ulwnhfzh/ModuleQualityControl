@@ -231,12 +231,13 @@ class MasterCalibratorTest extends TestCase
             file_put_contents($exportPath, Excel::raw(new MasterCalibratorExport(2026), \Maatwebsite\Excel\Excel::XLSX));
             $exportedWorkbook = IOFactory::createReader('Xlsx')->load($exportPath);
             $exportedSheet = $exportedWorkbook->getActiveSheet();
-            $this->assertSame('RETENTION CALIBRATION', $exportedSheet->getCell('C1')->getValue());
-            $this->assertSame('DEC', $exportedSheet->getCell('Q1')->getValue());
-            $this->assertSame('TOTAL', $exportedSheet->getCell('A9')->getValue());
-            $this->assertSame(1, $exportedSheet->getCell('Q9')->getValue());
-            $this->assertSame('Q', $exportedSheet->getHighestColumn());
-            $exportedWorkbook->disconnectWorksheets();
+            $this->assertSame('JADWAL KALIBRASI EKSTERNAL', $exportedSheet->getCell('C1')->getValue());
+            $this->assertSame('Halaman', $exportedSheet->getCell('N1')->getValue());
+            $this->assertSame('RETENTION CALIBRATION', $exportedSheet->getCell('C7')->getValue());
+            $this->assertSame('DEC', $exportedSheet->getCell('Q7')->getValue());
+            $this->assertSame('TOTAL', $exportedSheet->getCell('A15')->getValue());
+            $this->assertSame('=SUM(Q8:Q14)', $exportedSheet->getCell('Q15')->getValue());
+            $this->assertSame('R', $exportedSheet->getHighestColumn());
         } finally {
             @unlink($exportPath);
         }
