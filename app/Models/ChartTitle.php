@@ -13,6 +13,14 @@ class ChartTitle extends Model
         'defect' => 'Jenis kerusakan — semua divisi',
         'division' => 'Kontribusi divisi',
         'tool' => 'Nama alat penyumbang NG terbanyak',
+        'monthly_legend_bar' => 'Frekuensi NG',
+        'monthly_legend_line' => '% dari Total NG Tahunan',
+        'defect_legend_bar' => 'Frekuensi',
+        'defect_legend_line' => '% dari Total NG',
+        'division_legend_bar' => 'Frekuensi',
+        'division_legend_line' => '% dari Total NG',
+        'tool_legend_bar' => 'Frekuensi',
+        'tool_legend_line' => '% dari Total NG',
     ];
 
     public static function titles(): array

@@ -14,17 +14,35 @@ class AchievementCalculator
         private string $company = 'HAMATETSU',
         private string $jenis = 'verifikasi',
     ) {
-        if ($this->company === 'NISSO GIKEN') {
+        $verificationOnly = ['verifikasi_qc2', 'kalibrasi_eksternal'];
+
+        if ($this->company === 'NISSO GIKEN' && in_array($this->jenis, $verificationOnly, true)) {
             $this->jenis = 'verifikasi';
         }
     }
 
     private function scheduleTable(): string
     {
-        return $this->jenis === 'verifikasi_qc2'
-            ? 'verifikasi_qc2'
-            : 'verifikasi_internal_schedules';
+        return match ($this->jenis) {
+            'verifikasi_qc2' => 'verifikasi_qc2',
+            'kalibrasi' => 'kalibrasi_internal_list_ups',
+            'kalibrasi_eksternal' => 'external_calibration_list_ups',
+            default => 'verifikasi_internal_schedules',
+        };
     }
+
+    private function scheduleQuery(): \Illuminate\Database\Query\Builder
+    {
+        $query = DB::table($this->scheduleTable());
+
+        // Tabel list up external calibration tidak punya kolom company.
+        if ($this->jenis !== 'kalibrasi_eksternal') {
+            $query->where('company', $this->company);
+        }
+
+        return $query;
+    }
+        
 
     public function toolNames(int $year): array
     {
@@ -33,9 +51,8 @@ class AchievementCalculator
             : [];
         $names = array_merge(
             $names,
-            DB::table($this->scheduleTable())
+            $this->scheduleQuery()
                 ->where('tahun', $year)
-                ->where('company', $this->company)
                 ->whereNotNull('tool_name')
                 ->distinct()
                 ->orderBy('tool_name')
@@ -75,6 +92,14 @@ class AchievementCalculator
             return $this->qc2DateColumn;
         }
 
+        if ($this->jenis === 'kalibrasi_eksternal') {
+            return 'calibration_date';
+        }
+
+        if ($this->jenis === 'kalibrasi') {
+            return $month <= 6 ? 'calibration_date' : 'period2_calibration_date';
+        }
+
         return $month <= 6 ? 'period1_verification_date' : 'period2_verification_date';
     }
 
@@ -84,10 +109,9 @@ class AchievementCalculator
         $start = sprintf('%04d-%02d-%02d', $year, $month, $fromDay);
         $end   = sprintf('%04d-%02d-%02d', $year, $month, $toDay);
 
-        $rows = DB::table($this->scheduleTable())
+        $rows = $this->scheduleQuery()
             ->select('tool_name', DB::raw('COUNT(*) as n'))
             ->where('tahun', $year)
-            ->where('company', $this->company)
             ->whereBetween($this->dateColumn($month), [$start, $end])
             ->groupBy('tool_name')
             ->get();
