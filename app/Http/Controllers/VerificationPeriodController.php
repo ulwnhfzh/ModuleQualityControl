@@ -400,12 +400,15 @@ class VerificationPeriodController extends Controller
             'tahun' => 'nullable|integer|between:2000,2100',
             'bulan' => 'nullable|integer|between:1,12',
             'company' => 'nullable|in:HAMATETSU,NISSO GIKEN',
-            'jenis' => 'nullable|in:verifikasi,verifikasi_qc2',
+            'jenis' => 'nullable|in:verifikasi,verifikasi_qc2,kalibrasi,kalibrasi_eksternal',
         ]);
         $tahun = (int) ($filters['tahun'] ?? date('Y'));
         $selectedMonth = (int) ($filters['bulan'] ?? date('n'));
         $company = $filters['company'] ?? 'HAMATETSU';
-        $jenis = $company === 'NISSO GIKEN' ? 'verifikasi' : ($filters['jenis'] ?? 'verifikasi');
+        $jenis = $filters['jenis'] ?? 'verifikasi';
+        if ($company === 'NISSO GIKEN' && in_array($jenis, ['verifikasi_qc2', 'kalibrasi_eksternal'], true)) {
+            $jenis = 'verifikasi';
+        }
         $calculator = new AchievementCalculator($company, $jenis);
         $tools = $calculator->toolNames($tahun);
         $toolFilter = $request->validate([
@@ -444,7 +447,12 @@ class VerificationPeriodController extends Controller
             'tahun' => $tahun,
             'company' => $company,
             'jenis' => $jenis,
-            'jenisLabel' => $jenis === 'verifikasi_qc2' ? 'Verification Internal QC2' : 'Verification Internal',
+            'jenisLabel' => match ($jenis) {
+                'verifikasi_qc2' => 'Verification Internal QC2',
+                'kalibrasi' => 'Kalibrasi Internal',
+                'kalibrasi_eksternal' => 'External Calibration',
+                default => 'Verification Internal',
+            },
             'selectedMonth' => $selectedMonth,
             'daysInMonth' => cal_days_in_month(CAL_GREGORIAN, $selectedMonth, $tahun),
             'tools' => $tools,
@@ -465,7 +473,7 @@ class VerificationPeriodController extends Controller
         $rules = [
             'tahun' => 'required|integer|between:2000,2100',
             'company' => 'required|in:HAMATETSU,NISSO GIKEN',
-            'jenis' => 'nullable|in:verifikasi,verifikasi_qc2',
+            'jenis' => 'nullable|in:verifikasi,verifikasi_qc2,kalibrasi,kalibrasi_eksternal',
             'bulan' => 'required|integer|between:1,12',
             'annual_target' => 'required|integer|min:0|max:1000000',
             'annual_before' => 'required|integer|min:-1000000|max:1000000',
@@ -478,9 +486,11 @@ class VerificationPeriodController extends Controller
         ];
 
         $data = $request->validate($rules);
-        $data['jenis'] = $data['company'] === 'NISSO GIKEN'
-            ? 'verifikasi'
-            : ($data['jenis'] ?? 'verifikasi');
+        $data['jenis'] = $data['jenis'] ?? 'verifikasi';
+        if ($data['company'] === 'NISSO GIKEN'
+            && in_array($data['jenis'], ['verifikasi_qc2', 'kalibrasi_eksternal'], true)) {
+                $data['jenis'] = 'verifikasi';
+            }
         $availableTools = (new AchievementCalculator($data['company'], $data['jenis']))->toolNames((int) $data['tahun']);
         $data['tool'] = $request->validate([
             'tool' => ['required', 'string', Rule::in(array_merge(['SEMUA'], $availableTools))],
@@ -592,7 +602,7 @@ class VerificationPeriodController extends Controller
             'tahun' => $data['tahun'],
             'company' => $data['company'],
         ];
-        if ($data['jenis'] === 'verifikasi_qc2') {
+        if ($data['jenis'] !== 'verifikasi') {
             $redirectFilters['jenis'] = $data['jenis'];
         }
         $redirectFilters['tool'] = $data['tool'];
