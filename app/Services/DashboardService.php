@@ -3,9 +3,19 @@
 namespace App\Services;
 
 use App\Models\ActivityLog;
+use App\Models\ExternalCalibrationListUp;
 use App\Models\ExternalMachine;
+use App\Models\ExternalMachineListUp;
+use App\Models\ExternalMasterCalibratorListUp;
+use App\Models\Internal;
+use App\Models\InternalCalibrationListUp;
+use App\Models\InternalVerificationSchedule;
 use App\Models\ListUpNg;
+use App\Models\MasterCalibrator;
+use App\Models\Qc2Verification;
 use App\Models\Setting;
+use App\Models\Tool;
+use App\Models\Verification;
 use App\Models\ToolDefect;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -20,7 +30,9 @@ class DashboardService
     {
         $today = Carbon::today()->startOfDay();
         $jadwal = $this->jadwal($today);
-        $mesin = $this->mesin($today);
+        $doneMachineIds = app(ReminderService::class)->doneMachineIds($today);
+        $mesin = $this->mesin($today, $doneMachineIds);
+        $expiredDaftar = $this->expiredItems($tahun, $today);
 
         $tindakan = $jadwal->concat($mesin)
             ->filter(fn (array $r) => $r['sisa'] >= -self::LATE_LIMIT_DAYS && $r['sisa'] <= $r['batas'])
@@ -29,21 +41,293 @@ class DashboardService
             ->values()
             ->all();
 
-        $ngBase = ListUpNg::where('tahun', $tahun);
+        $hasil = $this->hasilCapaian($tahun);
 
         return [
-            'cards' => [
-                'jadwal_terlambat' => $jadwal->filter(fn (array $r) => $r['sisa'] < 0 && $r['sisa'] >= -self::LATE_LIMIT_DAYS)->count(),
-                'jadwal_h5' => $jadwal->filter(fn (array $r) => $r['sisa'] >= 0)->count(),
-                'jadwal_lewat_90' => $jadwal->filter(fn (array $r) => $r['sisa'] < -self::LATE_LIMIT_DAYS)->count(),
-                'mesin_terlambat' => $mesin->filter(fn (array $r) => $r['sisa'] < 0)->count(),
-                'mesin_cepat' => $mesin->filter(fn (array $r) => $r['sisa'] >= 0)->count(),
-                'ng_total' => (clone $ngBase)->count(),
-                'ng_terbuka' => (clone $ngBase)->where('status_order', '<>', 'CLOSED')->count(),
-            ],
             'tindakan' => $tindakan,
+            'hasil' => $hasil,
+            'ringkasan' => $this->kartuUtama($tahun, $hasil),
+            'expired' => array_map(fn (array $l) => count($l), $expiredDaftar),
+            'expired_daftar' => $expiredDaftar,
             'pareto' => $this->pareto($tahun, $jadwal, $mesin),
             'warna_periode' => $this->warnaPeriode($tahun, $today),
+        ];
+    }
+
+    /**
+     * Daftar item expired mengikuti aturan halaman List Up: jatuh tempo sudah lewat dan belum diisi.
+     * Kalibrasi eksternal dibagi tiga seperti menu List Up: Small Tool, Machine Alat Ukur, Master Kalibrator.
+     * Kalibrasi internal dibagi per perusahaan. Dipakai untuk angka kartu dan daftar yang tampil saat kartu diklik.
+     */
+    private function expiredItems(int $tahun, Carbon $today): array
+    {
+        $smallTool = ExternalCalibrationListUp::where('tahun', $tahun)
+            ->get(['tool_name', 'shop', 'calibration_date', 'next_calibration_date']);
+
+        $mesin = ExternalMachineListUp::where('tahun', $tahun)
+            ->get(['tool_name', 'shop', 'calibration_date', 'next_calibration_date']);
+
+        $masterKalibrator = ExternalMasterCalibratorListUp::where('tahun', $tahun)
+            ->get(['tool_name', 'shop', 'calibration_date', 'next_calibration_date']);
+
+        $kalibrasiInternal = InternalCalibrationListUp::where('tahun', $tahun)
+            ->get(['tool_name', 'shop', 'company', 'calibration_date', 'next_calibration_date', 'period2_calibration_date', 'period2_next_calibration_date']);
+
+        $listHamatetsu = collect();
+        $listNissho = collect();
+
+        // Kalibrasi internal: periode 1 hanya dihitung jika periode 2 belum ada (sama dengan ScheduleExpiryNotifier)
+        foreach ($kalibrasiInternal as $r) {
+            $kelompok = $this->kelompokPerusahaan($r->company);
+            if ($kelompok === null) {
+                continue;
+            }
+
+            $tujuan = $kelompok === 'hamatetsu' ? $listHamatetsu : $listNissho;
+
+            if (! $r->period2_calibration_date && $this->expired($r->next_calibration_date, $r->calibration_date, $today)) {
+                $tujuan->push($this->barisExpired('Periode 1', $r->tool_name, $r->shop, $r->company, $r->next_calibration_date, $r->calibration_date, $today));
+            }
+            if ($this->expired($r->period2_next_calibration_date, $r->period2_calibration_date, $today)) {
+                $tujuan->push($this->barisExpired('Periode 2', $r->tool_name, $r->shop, $r->company, $r->period2_next_calibration_date, $r->period2_calibration_date, $today));
+            }
+        }
+
+        return [
+            'eksternal_small_tool' => $this->urutkanExpired($this->daftarEksternal($smallTool, 'Small tool', $today)),
+            'eksternal_mesin' => $this->urutkanExpired($this->daftarEksternal($mesin, 'Machine alat ukur', $today)),
+            'eksternal_master' => $this->urutkanExpired($this->daftarEksternal($masterKalibrator, 'Master kalibrator', $today)),
+            'kalibrasi_internal_hamatetsu' => $this->urutkanExpired($listHamatetsu),
+            'kalibrasi_internal_nissho' => $this->urutkanExpired($listNissho),
+        ];
+    }
+
+    /** Ambil item eksternal yang expired dan ubah ke format baris tabel. */
+    private function daftarEksternal(Collection $rows, string $jenis, Carbon $today): Collection
+    {
+        return $rows
+            ->filter(fn ($r) => $this->expired($r->next_calibration_date, $r->calibration_date, $today))
+            ->map(fn ($r) => $this->barisExpired($jenis, $r->tool_name, $r->shop, null, $r->next_calibration_date, $r->calibration_date, $today));
+    }
+
+    /** Ubah nama perusahaan di database menjadi kelompok kartu. Data NISSO GIKEN dan NISSHO GIKEN dianggap sama. */
+    private function kelompokPerusahaan(?string $company): ?string
+    {
+        $nama = strtoupper(trim((string) $company));
+
+        if ($nama === 'HAMATETSU') {
+            return 'hamatetsu';
+        }
+
+        if (str_contains($nama, 'NISSO')) {
+            return 'nissho';
+        }
+
+        return null;
+    }
+
+    /** Urutkan dari jatuh tempo yang paling lama, lalu buang kunci pengurutan dari hasil. */
+    private function urutkanExpired(Collection $items): array
+    {
+        return $items
+            ->sortBy('sort')
+            ->values()
+            ->map(fn (array $baris) => collect($baris)->except('sort')->all())
+            ->all();
+    }
+
+    private function barisExpired(string $jenis, ?string $nama, ?string $shop, ?string $company, mixed $jatuhTempo, mixed $terakhir, Carbon $today): array
+    {
+        $due = Carbon::parse($jatuhTempo)->startOfDay();
+        $hari = abs((int) $today->diffInDays($due, false));
+
+        return [
+            'jenis' => $jenis,
+            'nama' => $nama ?: '-',
+            'detail' => collect([$shop ? 'Shop: ' . $shop : null, $company])->filter()->implode(' · ') ?: null,
+            'jatuh_tempo' => $this->tanggal($due->toDateString()),
+            'terakhir' => $terakhir ? $this->tanggal(Carbon::parse($terakhir)->toDateString()) : 'Belum ada',
+            'keterangan' => 'Terlambat ' . $hari . ' hari',
+            'sort' => $due->timestamp,
+        ];
+    }
+
+    /**
+     * Jatuh tempo sudah lewat (sebelum hari ini), tanggal valid (tahun 2000 ke atas),
+     * dan belum diisi. Belum diisi = tidak ada tanggal kalibrasi, atau tanggalnya lebih dari 30 hari sebelum jatuh tempo.
+     */
+    private function expired(mixed $next, mixed $actual, Carbon $today): bool
+    {
+        if (! $next) {
+            return false;
+        }
+
+        $due = Carbon::parse($next)->startOfDay();
+
+        if ($due->year < ScheduleExpiryNotifier::MIN_VALID_YEAR || $due->gte($today)) {
+            return false;
+        }
+
+        if ($actual) {
+            $tanggal = Carbon::parse($actual)->startOfDay();
+
+            if ($tanggal->gte($due->copy()->subDays(ReminderService::DONE_WINDOW_DAYS))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Hasil OK, NG, dan belum ada hasil untuk kalibrasi dan verifikasi.
+     * Item NG berarti perlu direvisi, jadi daftarnya ditampilkan di dashboard.
+     */
+    public function hasilCapaian(int $tahun): array
+    {
+        $kalibrasi = InternalCalibrationListUp::where('tahun', $tahun)
+            ->get(['tool_name', 'shop', 'company', 'calibration_date', 'jgm']);
+
+        $verifikasiInternal = InternalVerificationSchedule::where('tahun', $tahun)
+            ->get(['tool_name', 'shop', 'company', 'period1_verification_date', 'period1_jgm', 'period2_verification_date', 'period2_jgm']);
+
+        $qc2 = Qc2Verification::where('tahun', $tahun)
+            ->get(['tool_name', 'shop', 'company', 'period1_verification_date', 'period1_jgm']);
+
+        $kartu = [
+            'kalibrasi' => ['judul' => 'Kalibrasi internal', 'rekap' => $this->rekapStatus($kalibrasi->pluck('jgm'))],
+            'verifikasi_internal' => [
+                'judul' => 'Verifikasi internal',
+                'rekap' => $this->rekapStatus(
+                    $verifikasiInternal->pluck('period1_jgm')->concat($verifikasiInternal->pluck('period2_jgm'))
+                ),
+            ],
+            'verifikasi_p1' => ['judul' => 'Verifikasi internal periode 1', 'rekap' => $this->rekapStatus($verifikasiInternal->pluck('period1_jgm'))],
+            'verifikasi_p2' => ['judul' => 'Verifikasi internal periode 2', 'rekap' => $this->rekapStatus($verifikasiInternal->pluck('period2_jgm'))],
+            'qc2' => ['judul' => 'Verifikasi QC2', 'rekap' => $this->rekapStatus($qc2->pluck('period1_jgm'))],
+        ];
+
+        $ng = collect();
+
+        foreach ($kalibrasi as $r) {
+            if ($this->statusOf($r->jgm) === 'NG') {
+                $ng->push($this->barisNg('Kalibrasi internal', $r->tool_name, $r->shop, $r->company, $r->calibration_date));
+            }
+        }
+
+        foreach ($verifikasiInternal as $r) {
+            if ($this->statusOf($r->period1_jgm) === 'NG') {
+                $ng->push($this->barisNg('Verifikasi internal P1', $r->tool_name, $r->shop, $r->company, $r->period1_verification_date));
+            }
+            if ($this->statusOf($r->period2_jgm) === 'NG') {
+                $ng->push($this->barisNg('Verifikasi internal P2', $r->tool_name, $r->shop, $r->company, $r->period2_verification_date));
+            }
+        }
+
+        foreach ($qc2 as $r) {
+            if ($this->statusOf($r->period1_jgm) === 'NG') {
+                $ng->push($this->barisNg('Verifikasi QC2', $r->tool_name, $r->shop, $r->company, $r->period1_verification_date));
+            }
+        }
+
+        return [
+            'kartu' => $kartu,
+            'perlu_revisi' => $ng->count(),
+            'ng_daftar' => $ng->take(20)->values()->all(),
+        ];
+    }
+
+    /** Status OK atau NG. Nilai lain (kosong, dll.) dianggap belum ada hasil. */
+    private function statusOf(mixed $nilai): string
+    {
+        $status = strtoupper(trim((string) $nilai));
+
+        return in_array($status, ['OK', 'NG'], true) ? $status : 'BELUM';
+    }
+
+    /** Hitung jumlah OK, NG, dan belum ada hasil beserta persentasenya untuk bilah kartu. */
+    private function rekapStatus(Collection $nilai): array
+    {
+        $status = $nilai->map(fn ($v) => $this->statusOf($v));
+        $ok = $status->filter(fn (string $s) => $s === 'OK')->count();
+        $ng = $status->filter(fn (string $s) => $s === 'NG')->count();
+        $belum = $status->filter(fn (string $s) => $s === 'BELUM')->count();
+        $total = $ok + $ng + $belum;
+        $persen = fn (int $n): float => $total ? round($n / $total * 100, 1) : 0.0;
+
+        return [
+            'ok' => $ok,
+            'ng' => $ng,
+            'belum' => $belum,
+            'total' => $total,
+            'persen_ok' => $persen($ok),
+            'persen_ng' => $persen($ng),
+            'persen_belum' => $persen($belum),
+        ];
+    }
+
+    private function barisNg(string $jenis, ?string $nama, ?string $shop, ?string $company, mixed $tanggal): array
+    {
+        return [
+            'jenis' => $jenis,
+            'nama' => $nama ?: '-',
+            'shop' => $shop ?: '-',
+            'company' => $company ?: '-',
+            'tanggal' => $tanggal ? $this->tanggal(Carbon::parse($tanggal)->toDateString()) : '-',
+        ];
+    }
+
+    /** Data empat kartu utama: master calibrator, kalibrasi internal, verifikasi, dan pencapaian. */
+    public function kartuUtama(int $tahun, array $hasil): array
+    {
+        $kalibrasi = Internal::where('tahun', $tahun)
+            ->selectRaw('company, SUM(qty) as nilai')
+            ->groupBy('company')
+            ->orderByDesc('nilai')
+            ->get()
+            ->map(fn ($r) => ['nama' => $r->company ?: '-', 'nilai' => (int) $r->nilai])
+            ->values();
+
+        $realisasi = Verification::where('tahun', $tahun)
+            ->selectRaw('company, tipe, COUNT(*) as jumlah, SUM(total) as pcs')
+            ->groupBy('company', 'tipe')
+            ->get()
+            ->groupBy(fn ($r) => $r->company ?: '-')
+            ->map(fn (Collection $items, string $nama) => [
+                'nama' => $nama,
+                'data' => (int) $items->sum('jumlah'),
+                'pcs' => (int) $items->sum('pcs'),
+                'rincian' => $items
+                    ->map(fn ($r) => ucfirst(strtolower((string) $r->tipe)) . ' ' . (int) $r->jumlah)
+                    ->implode(' · '),
+            ])
+            ->values();
+
+        $jadwal = InternalVerificationSchedule::where('tahun', $tahun)
+            ->selectRaw('company, COUNT(*) as nilai')
+            ->groupBy('company')
+            ->orderByDesc('nilai')
+            ->get()
+            ->map(fn ($r) => ['nama' => $r->company ?: '-', 'nilai' => (int) $r->nilai])
+            ->values();
+
+        return [
+            'master' => [
+                'small_tool' => Tool::where('category', 'Small Tool')->count(),
+                'master_calibrator' => MasterCalibrator::where('tahun', $tahun)->count(),
+                'mesin' => ExternalMachine::where('tahun', $tahun)->count(),
+            ],
+            'kalibrasi' => [
+                'total' => (int) $kalibrasi->sum('nilai'),
+                'perusahaan' => $kalibrasi->all(),
+            ],
+            'verifikasi' => [
+                'total' => (int) $realisasi->sum('pcs'),
+                'realisasi' => $realisasi->all(),
+                'jadwal' => $jadwal->all(),
+            ],
+            'pencapaian' => $hasil['kartu'],
+            'perlu_revisi' => $hasil['perlu_revisi'],
         ];
     }
 
@@ -174,7 +458,6 @@ class DashboardService
         }
 
         return $hasil;
-
     }
 
     private function jadwal(Carbon $today): Collection
@@ -191,9 +474,9 @@ class DashboardService
             ->values();
     }
 
-    private function mesin(Carbon $today): Collection
+    private function mesin(Carbon $today, Collection $doneMachineIds): Collection
     {
-        $selesai = app(ReminderService::class)->doneMachineIds($today)->flip();
+        $selesai = $doneMachineIds->flip();
         $batas = Setting::warningStandar();
 
         return ExternalMachine::whereNotNull('next_date')
