@@ -202,6 +202,24 @@
                     </form>
                 @endif
 
+                @if($isAdmin)
+                    <div class="mb-3">
+                        <button type="button" onclick="toggleLegendForm('{{ $key }}')" class="text-xs font-semibold text-blue-600 hover:underline">Ubah teks legenda</button>
+                        <div id="legendForm-{{ $key }}" class="mt-2 grid gap-2" style="display:none;">
+                            @foreach(['bar' => 'Batang', 'line' => 'Garis'] as $jenisLegenda => $labelLegenda)
+                                <form method="POST" action="{{ route('defects.chart-title.update') }}" class="flex items-center gap-2">
+                                    @csrf
+                                    <input type="hidden" name="chart_key" value="{{ $key }}_legend_{{ $jenisLegenda }}">
+                                    <span class="w-14 shrink-0 text-xs text-slate-600">{{ $labelLegenda }}</span>
+                                    <input type="text" name="title" value="{{ $chartTitles[$key . '_legend_' . $jenisLegenda] }}" maxlength="200" required
+                                           class="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <button type="submit" class="shrink-0 rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700">Simpan</button>
+                                </form>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
                 @if($card['ranked'])
                     <div class="mb-2 flex items-center gap-2 text-xs text-slate-600">
                         <label for="ngFilter-{{ $key }}" class="font-semibold">Tampilkan</label>
@@ -261,8 +279,8 @@
             data: {
                 labels,
                 datasets: [
-                    { type: 'bar', label: 'Frekuensi', data: values, backgroundColor: opt.barColor ?? '#c4d79b', borderRadius: 2, maxBarThickness: 48, yAxisID: 'y', datalabels: LABEL_BOX(opt.barBox ?? '#ffff99') },
-                    { type: 'line', label: '% dari Total NG', data: percents, borderColor: opt.lineColor ?? '#4f81bd', backgroundColor: opt.lineColor ?? '#4f81bd', pointRadius: 3, tension: 0.25, yAxisID: 'y1', datalabels: LINE_LABEL }
+                    { type: 'bar', label: opt.legend?.bar ?? 'Frekuensi', data: values, backgroundColor: opt.barColor ?? '#c4d79b', borderRadius: 2, maxBarThickness: 48, yAxisID: 'y', datalabels: LABEL_BOX(opt.barBox ?? '#ffff99') },
+                    { type: 'line', label: opt.legend?.line ?? '% dari Total NG', data: percents, borderColor: opt.lineColor ?? '#4f81bd', backgroundColor: opt.lineColor ?? '#4f81bd', pointRadius: 3, tension: 0.25, yAxisID: 'y1', datalabels: LINE_LABEL }
                 ]
             },
             options: {
@@ -308,7 +326,7 @@
             rows.map(row => row.label),
             rows.map(row => row.value),
             ngPercentOfTotal(rows, grandTotal),
-            { barBox: ngRanked[key].barBox, lineColor: ngRanked[key].lineColor }
+            { barBox: ngRanked[key].barBox, lineColor: ngRanked[key].lineColor, legend: NG_LEGEND[key] }
         );
 
         const select = document.getElementById('ngFilter-' + key);
@@ -328,6 +346,20 @@
         });
     };
 
+    @php
+        $legendTeks = [];
+        foreach (['monthly', 'defect', 'division', 'tool'] as $grafik) {
+            $legendTeks[$grafik] = ['bar' => $chartTitles[$grafik . '_legend_bar'], 'line' => $chartTitles[$grafik . '_legend_line']];
+        }
+    @endphp
+    const NG_LEGEND = @json($legendTeks);
+
+    function toggleLegendForm(key) {
+        const form = document.getElementById('legendForm-' + key);
+        if (!form) return;
+        form.style.display = form.style.display === 'none' ? 'grid' : 'none';
+    }
+
     function toggleChartTitleForm(key) {
         const form = document.getElementById('chartTitleForm-' + key);
         if (!form) return;
@@ -344,8 +376,8 @@
         if (monthlyCanvas) {
             ngCharts.monthly = new Chart(monthlyCanvas, {
                 data: { labels: ngMonths, datasets: [
-                    { type: 'bar', label: 'Frekuensi NG', data: ngMonthlyValues, backgroundColor: '#9bbb59', borderRadius: 2, yAxisID: 'y', datalabels: LABEL_BOX('#ffff99') },
-                    { type: 'line', label: '% dari Total NG Tahunan', data: ngPercentShare(ngMonthlyValues), borderColor: '#4f81bd', backgroundColor: '#4f81bd', pointRadius: 3, datalabels: { display: false }, tension: 0.2, yAxisID: 'y1' }
+                    { type: 'bar', label: NG_LEGEND.monthly.bar, data: ngMonthlyValues, backgroundColor: '#9bbb59', borderRadius: 2, yAxisID: 'y', datalabels: LABEL_BOX('#ffff99') },
+                    { type: 'line', label: NG_LEGEND.monthly.line, data: ngPercentShare(ngMonthlyValues), borderColor: '#4f81bd', backgroundColor: '#4f81bd', pointRadius: 3, datalabels: { display: false }, tension: 0.2, yAxisID: 'y1' }
                 ] },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', align: 'end' } }, scales: {
                     y: { beginAtZero: true, ticks: { precision: 0 } },

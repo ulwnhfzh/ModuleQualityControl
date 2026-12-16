@@ -17,20 +17,60 @@
         padding: 8px 12px; font-size: 14px; font-weight: 600; min-width: 110px;
     }
 
-    .dash-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .dash-card {
-        background: #ffffff; border: 1px solid #e2e8f0; border-left-width: 4px; border-radius: 12px;
-        padding: 16px; text-decoration: none; color: inherit; box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+    .dash-expiry-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+        gap: 16px; align-items: stretch; width: 100%;
+    }
+    .dash-expiry-card {
+        min-width: 0; background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #e11d48;
+        border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+        font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%;
         transition: transform .15s ease, box-shadow .15s ease;
     }
-    .dash-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, .08); }
-    .dash-card .lbl { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
-    .dash-card .num { font-size: 32px; font-weight: 700; margin-top: 6px; line-height: 1.1; }
-    .dash-card .sub { font-size: 12px; color: #94a3b8; margin-top: 6px; }
-    .c-rose { border-left-color: #e11d48; } .c-rose .num { color: #e11d48; }
-    .c-amber { border-left-color: #f59e0b; } .c-amber .num { color: #d97706; }
-    .c-blue { border-left-color: #2563eb; } .c-blue .num { color: #2563eb; }
-
+    .dash-expiry-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15, 23, 42, .08); }
+    .dash-expiry-card.aktif { box-shadow: 0 0 0 2px #e11d48; }
+    .dash-expiry-card > span { display: block; }
+    .dash-expiry-card .title {
+        min-height: 28px; margin-bottom: 10px; color: #475569; font-size: 11px; font-weight: 700;
+        letter-spacing: .6px; text-transform: uppercase;
+    }
+    .dash-expiry-card .num { color: #e11d48; font-size: 34px; font-weight: 800; line-height: 1; }
+    .dash-expiry-card .desc { margin: 6px 0 0; color: #64748b; font-size: 12px; line-height: 1.4; }
+    .dash-summary-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        gap: 16px; align-items: stretch; width: 100%;
+    }
+    .dash-summary-card {
+        min-width: 0; background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid var(--card-color);
+        border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+    }
+    .dash-summary-card .title {
+        min-height: 28px; margin-bottom: 10px; color: #475569; font-size: 11px; font-weight: 700;
+        letter-spacing: .6px; text-transform: uppercase;
+    }
+    .dash-summary-card .big { color: var(--card-color); font-size: 34px; font-weight: 800; line-height: 1; }
+    .dash-summary-card .desc { margin: 6px 0 14px; color: #64748b; font-size: 12px; line-height: 1.4; }
+    .dash-summary-card .items { border-top: 1px solid #f1f5f9; padding-top: 4px; }
+    .dash-summary-card .item {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+        padding: 7px 0; border-bottom: 1px dashed #e2e8f0; font-size: 13px;
+    }
+    .dash-summary-card .item:last-child { border-bottom: none; }
+    .dash-summary-card .item span { color: #334155; }
+    .dash-summary-card .item span small { display: block; color: #94a3b8; font-size: 11px; }
+    .dash-summary-card .item b { color: var(--card-color); font-size: 16px; font-weight: 800; white-space: nowrap; }
+    .dash-summary-card .item b.na { color: #94a3b8; font-size: 11px; font-weight: 600; }
+    .dash-summary-card .section-label {
+        margin: 14px 0 2px; color: #94a3b8; font-size: 11px; font-weight: 700;
+        letter-spacing: .4px; text-transform: uppercase;
+    }
+    .dash-summary-card .note {
+        margin-top: 10px; padding: 7px 9px; border: 1px solid #fde68a; border-radius: 8px;
+        background: #fffbeb; color: #92400e; font-size: 11px; line-height: 1.4;
+    }
+    .dash-summary-card .source { margin-top: auto; padding-top: 12px; color: #94a3b8; font-size: 10px; line-height: 1.4; }
     .dash-split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
     .dash-panel {
         background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px;
@@ -82,7 +122,6 @@
         .dash-split { grid-template-columns: 1fr; }
     }
     @media (max-width: 720px) {
-        .dash-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .dash-hero h1 { font-size: 22px; }
     }
 </style>
@@ -106,29 +145,121 @@
         </form>
     </div>
 
-    {{-- KARTU RINGKASAN --}}
-    <div class="dash-cards">
-        <a href="{{ route('notifikasi.index') }}" class="dash-card c-rose">
-            <div class="lbl">Jadwal terlambat</div>
-            <div class="num">{{ $cards['jadwal_terlambat'] }}</div>
-            <div class="sub">1 sampai 90 hari · {{ $cards['jadwal_lewat_90'] }} lewat 90 hari</div>
-        </a>
-        <a href="{{ route('notifikasi.index') }}" class="dash-card c-amber">
-            <div class="lbl">Jatuh tempo</div>
-            <div class="num">{{ $cards['jadwal_h5'] }}</div>
-            <div class="sub">dalam 5 hari, termasuk hari ini</div>
-        </a>
-        <a href="{{ route('notifikasi.index') }}" class="dash-card c-rose">
-            <div class="lbl">Mesin terlambat</div>
-            <div class="num">{{ $cards['mesin_terlambat'] }}</div>
-            <div class="sub">{{ $cards['mesin_cepat'] }} mesin jatuh tempo dalam 7 hari</div>
-        </a>
-        <a href="{{ route('list-up-ng.index', ['tahun' => $tahun]) }}" class="dash-card c-blue">
-            <div class="lbl">Order NG belum ditutup</div>
-            <div class="num">{{ $cards['ng_terbuka'] }}</div>
-            <div class="sub">dari {{ $cards['ng_total'] }} order NG tahun {{ $tahun }}</div>
-        </a>
+    {{-- RINGKASAN KALIBRASI, VERIFIKASI, DAN PENCAPAIAN --}}
+    <div class="dash-summary-grid">
+        <article class="dash-summary-card" style="--card-color:#059669">
+            <div class="title">Kalibrasi Internal</div>
+            <div class="big">{{ number_format($ringkasan['kalibrasi']['total'], 0, ',', '.') }}</div>
+            <div class="desc">Total kalibrasi internal {{ $tahun }}</div>
+            <div class="items">
+                @forelse($ringkasan['kalibrasi']['perusahaan'] as $perusahaan)
+                    <div class="item"><span>{{ $perusahaan['nama'] }}</span><b>{{ number_format($perusahaan['nilai'], 0, ',', '.') }}</b></div>
+                @empty
+                    <div class="item"><span>Belum ada data</span><b>0</b></div>
+                @endforelse
+            </div>
+            <div class="note">Dihitung dari total kuantitas kalibrasi internal.</div>
+            <div class="source">Sumber: internals</div>
+        </article>
+
+        <article class="dash-summary-card" style="--card-color:#d97706">
+            <div class="title">Verifikasi</div>
+            <div class="big">{{ number_format($ringkasan['verifikasi']['total'], 0, ',', '.') }}</div>
+            <div class="desc">Total pcs verifikasi {{ $tahun }}</div>
+            <div class="section-label">QTY</div>
+            <div class="items">
+                @forelse($ringkasan['verifikasi']['realisasi'] as $realisasi)
+                    <div class="item">
+                        <span>{{ $realisasi['nama'] }}<small>{{ number_format($realisasi['data'], 0, ',', '.') }} data · {{ $realisasi['rincian'] }}</small></span>
+                        <b>{{ number_format($realisasi['pcs'], 0, ',', '.') }}</b>
+                    </div>
+                @empty
+                    <div class="item"><span>Belum ada data</span><b>0</b></div>
+                @endforelse
+            </div>
+            <div class="section-label">Jadwal verifikasi internal</div>
+            <div class="items">
+                @forelse($ringkasan['verifikasi']['jadwal'] as $jadwal)
+                    <div class="item"><span>{{ $jadwal['nama'] }}</span><b>{{ number_format($jadwal['nilai'], 0, ',', '.') }}</b></div>
+                @empty
+                    <div class="item"><span>Belum ada data</span><b>0</b></div>
+                @endforelse
+            </div>
+            <div class="source">Sumber: verifikasis, verifikasi_internal_schedules</div>
+        </article>
+
+        <article class="dash-summary-card" style="--card-color:#e11d48">
+            <div class="title">Pencapaian Kalibrasi &amp; Verifikasi</div>
+            <div class="big">
+                {{ number_format(
+                    $ringkasan['pencapaian']['kalibrasi']['rekap']['ok']
+                    + $ringkasan['pencapaian']['verifikasi_internal']['rekap']['ok']
+                    + $ringkasan['pencapaian']['qc2']['rekap']['ok'],
+                    0,
+                    ',',
+                    '.'
+                ) }}
+            </div>
+            <div class="desc">Total OK kalibrasi internal, verifikasi internal, dan QC2</div>
+            @foreach(['kalibrasi' => 'Kalibrasi internal', 'verifikasi_internal' => 'Verifikasi internal', 'qc2' => 'Verifikasi QC2'] as $jenis => $judul)
+                @php($rekap = $ringkasan['pencapaian'][$jenis]['rekap'])
+                <div class="section-label">{{ $judul }}</div>
+                <div class="items">
+                    <div class="item"><span>OK</span><b>{{ number_format($rekap['ok'], 0, ',', '.') }}</b></div>
+                    <div class="item">
+                        <span>NG</span>
+                        <b class="{{ $rekap['ng'] === 0 ? 'na' : '' }}">{{ $rekap['ng'] === 0 ? 'Tidak ada di data' : number_format($rekap['ng'], 0, ',', '.') }}</b>
+                    </div>
+                </div>
+            @endforeach
+            <div class="source">Sumber: kalibrasi_internal_list_ups, verifikasi_internal_schedules, verifikasi_qc2</div>
+        </article>
     </div>
+
+    {{-- JUMLAH ALAT EXPIRED (klik kartu untuk melihat daftarnya) --}}
+    <div class="dash-expiry-grid">
+        <button type="button" class="dash-expiry-card" data-expired="eksternal_small_tool">
+            <span class="title">Small Tool Eksternal Expired</span>
+            <span class="num">{{ number_format($expired['eksternal_small_tool'], 0, ',', '.') }}</span>
+            <span class="desc">Tanggal kalibrasi berikutnya sudah lewat dan belum diisi</span>
+        </button>
+
+        <button type="button" class="dash-expiry-card" data-expired="eksternal_mesin">
+            <span class="title">Machine Alat Ukur Eksternal Expired</span>
+            <span class="num">{{ number_format($expired['eksternal_mesin'], 0, ',', '.') }}</span>
+            <span class="desc">Tanggal kalibrasi berikutnya sudah lewat dan belum diisi</span>
+        </button>
+
+        <button type="button" class="dash-expiry-card" data-expired="eksternal_master">
+            <span class="title">Master Kalibrator Expired</span>
+            <span class="num">{{ number_format($expired['eksternal_master'], 0, ',', '.') }}</span>
+            <span class="desc">Tanggal kalibrasi berikutnya sudah lewat dan belum diisi</span>
+        </button>
+
+        <button type="button" class="dash-expiry-card" data-expired="kalibrasi_internal_hamatetsu">
+            <span class="title">Kalibrasi Internal HAMATETSU Expired</span>
+            <span class="num">{{ number_format($expired['kalibrasi_internal_hamatetsu'], 0, ',', '.') }}</span>
+            <span class="desc">Tanggal kalibrasi berikutnya sudah lewat dan belum diisi</span>
+        </button>
+
+        <button type="button" class="dash-expiry-card" data-expired="kalibrasi_internal_nissho">
+            <span class="title">Kalibrasi Internal NISSHO GIKEN Expired</span>
+            <span class="num">{{ number_format($expired['kalibrasi_internal_nissho'], 0, ',', '.') }}</span>
+            <span class="desc">Tanggal kalibrasi berikutnya sudah lewat dan belum diisi</span>
+        </button>
+    </div>
+
+    {{-- DAFTAR ITEM EXPIRED (tampil setelah kartu diklik) --}}
+    <section class="dash-panel" id="expiredPanel" hidden>
+        <div class="dash-head">
+            <div>
+                <h2 id="expiredJudul">Daftar expired</h2>
+                <p class="desc" id="expiredDeskripsi"></p>
+            </div>
+            <button type="button" class="link" id="expiredTutup" style="background:none; border:0; cursor:pointer;">Tutup</button>
+        </div>
+        <div id="expiredIsi" style="overflow-x:auto; margin-top:12px;"></div>
+    </section>
 
     {{-- GRAFIK PARETO + PENYUMBANG --}}
     <div class="dash-split">
@@ -304,5 +435,101 @@
 
     pilih.addEventListener('change', () => tampilkan(pilih.value));
     tampilkan(pilih.value);
+</script>
+
+<script>
+    const EXPIRED = @json($expired_daftar);
+    const EXPIRED_INFO = {
+        eksternal_small_tool: { judul: 'Small Tool Eksternal Expired', deskripsi: 'Small tool pada kalibrasi eksternal (List Up Small Tool) yang tanggal kalibrasi berikutnya sudah lewat dan belum diisi.' },
+        eksternal_mesin: { judul: 'Machine Alat Ukur Eksternal Expired', deskripsi: 'Mesin dan alat ukur pada kalibrasi eksternal (List Up Machine) yang tanggal kalibrasi berikutnya sudah lewat dan belum diisi.' },
+        eksternal_master: { judul: 'Master Kalibrator Expired', deskripsi: 'Master kalibrator pada kalibrasi eksternal (List Up Master Kalibrator) yang tanggal kalibrasi berikutnya sudah lewat dan belum diisi.' },
+        kalibrasi_internal_hamatetsu: { judul: 'Kalibrasi Internal HAMATETSU Expired', deskripsi: 'Kalibrasi internal HAMATETSU yang tanggal kalibrasi berikutnya sudah lewat dan belum diisi.' },
+        kalibrasi_internal_nissho: { judul: 'Kalibrasi Internal NISSHO GIKEN Expired', deskripsi: 'Kalibrasi internal NISSHO GIKEN yang tanggal kalibrasi berikutnya sudah lewat dan belum diisi.' },
+    };
+
+    const panelExpired = document.getElementById('expiredPanel');
+    const isiExpired = document.getElementById('expiredIsi');
+    const kartuExpired = document.querySelectorAll('[data-expired]');
+
+    function tampilkanExpired(kunci) {
+        const info = EXPIRED_INFO[kunci];
+        const daftar = EXPIRED[kunci] || [];
+
+        document.getElementById('expiredJudul').textContent = info.judul + ' (' + daftar.length + ')';
+        document.getElementById('expiredDeskripsi').textContent = info.deskripsi;
+
+        isiExpired.innerHTML = '';
+
+        if (!daftar.length) {
+            const kosong = document.createElement('p');
+            kosong.className = 'empty';
+            kosong.textContent = 'Tidak ada item expired.';
+            isiExpired.appendChild(kosong);
+        } else {
+            const tabel = document.createElement('table');
+            tabel.className = 'dash-table';
+
+            const thead = document.createElement('thead');
+            const trHead = document.createElement('tr');
+            ['Jenis', 'Nama alat', 'Detail', 'Jatuh tempo', 'Kalibrasi terakhir', 'Keterangan'].forEach(judulKolom => {
+                const th = document.createElement('th');
+                th.textContent = judulKolom;
+                trHead.appendChild(th);
+            });
+            thead.appendChild(trHead);
+            tabel.appendChild(thead);
+
+            const tbody = document.createElement('tbody');
+            daftar.forEach(r => {
+                const tr = document.createElement('tr');
+
+                const tdJenis = document.createElement('td');
+                tdJenis.textContent = r.jenis;
+                tr.appendChild(tdJenis);
+
+                const tdNama = document.createElement('td');
+                const namaSpan = document.createElement('span');
+                namaSpan.className = 'nama';
+                namaSpan.textContent = r.nama;
+                tdNama.appendChild(namaSpan);
+                tr.appendChild(tdNama);
+
+                const tdDetail = document.createElement('td');
+                tdDetail.textContent = r.detail || '-';
+                tr.appendChild(tdDetail);
+
+                const tdJatuhTempo = document.createElement('td');
+                tdJatuhTempo.textContent = r.jatuh_tempo;
+                tr.appendChild(tdJatuhTempo);
+
+                const tdTerakhir = document.createElement('td');
+                tdTerakhir.textContent = r.terakhir;
+                tr.appendChild(tdTerakhir);
+
+                const tdKeterangan = document.createElement('td');
+                const pill = document.createElement('span');
+                pill.className = 'pill pill-rose';
+                pill.textContent = r.keterangan;
+                tdKeterangan.appendChild(pill);
+                tr.appendChild(tdKeterangan);
+
+                tbody.appendChild(tr);
+            });
+            tabel.appendChild(tbody);
+            isiExpired.appendChild(tabel);
+        }
+
+        kartuExpired.forEach(k => k.classList.toggle('aktif', k.dataset.expired === kunci));
+        panelExpired.hidden = false;
+        panelExpired.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function tutupExpired() {
+        panelExpired.hidden = true;
+        kartuExpired.forEach(k => k.classList.remove('aktif'));
+    }
+
+    kartuExpired.forEach(k => k.addEventListener('click', () => tampilkanExpired(k.dataset.expired)));
+    document.getElementById('expiredTutup').addEventListener('click', tutupExpired);
 </script>
 @endsection
