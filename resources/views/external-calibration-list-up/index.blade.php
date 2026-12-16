@@ -107,6 +107,14 @@
     </div>
 </div>
 
+<div class="mb-4">
+    @include('verification.achievement-panel', [
+        'jenis' => 'kalibrasi_eksternal',
+        'tahun' => $year,
+        'company' => 'HAMATETSU',
+    ])
+</div>
+
 <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
     <header class="border-b border-slate-200 px-4 py-3">
         <h1 class="font-semibold text-slate-800">List Up Small Tool</h1>
