@@ -1,5 +1,12 @@
-@php($achievementType = $jenis ?? 'verifikasi')
-@php($achievementTypeLabel = $achievementType === 'verifikasi_qc2' ? 'Verification Internal QC2' : 'Verification Internal')
+@php 
+    $achievementType = $jenis ?? 'verifikasi';
+    $achievementTypeLabel = match ($achievementType) {
+        'verifikasi_qc2' => 'Verification Internal QC2',
+        'kalibrasi' => 'Kalibrasi Internal',
+        'kalibrasi_eksternal' => 'External Calibration',
+        default => 'Verification Internal',
+    };
+@endphp
 
 <section class="mt-4 flex flex-col gap-3 rounded-lg border border-blue-200 bg-blue-50 p-4 sm:flex-row sm:items-center sm:justify-between">
     <div>

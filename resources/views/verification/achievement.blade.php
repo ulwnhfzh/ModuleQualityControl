@@ -108,6 +108,10 @@
     $monthOptions = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
     $weekRows = array_values(old('weeks', $targetGrid['weeks']));
     $companyLabel = $company === 'NISSO GIKEN' ? 'NISSHO GIKEN' : $company;
+    $activityLabel = in_array($jenis, ['kalibrasi', 'kalibrasi_eksternal'], true) ? 'KALIBRASI' : 'VERIFIKASI';
+    $backUrl = $jenis === 'kalibrasi_eksternal'
+        ? route('external-list-up.index', ['tahun' => $tahun])
+        : route('verifikasi.periode.index', ['tahun' => $tahun, 'jenis'=> $jenis, 'company' => $company]);
 @endphp
 
 <div class="ach">
@@ -116,24 +120,25 @@
             <h1>Target Pencapaian {{ $jenisLabel }}</h1>
             <p>{{ $companyLabel }} · ACTUAL dari List Up {{ $jenisLabel }}. PLAN bisa diatur per tool atau SEMUA tool.</p>
         </div>
-        <a class="ach-back" href="{{ route('verifikasi.periode.index', ['tahun' => $tahun, 'jenis' => $jenis, 'company' => $company]) }}">← Kembali ke List Up</a>
-        <form method="GET" action="{{ route('verifikasi.achievement') }}" class="ach-filter {{ $company === 'NISSO GIKEN' ? 'ach-filter-single-list' : '' }}">
-            <label>Perusahaan
-                <select name="company">
-                    <option value="HAMATETSU" @selected($company === 'HAMATETSU')>HAMATETSU</option>
-                    <option value="NISSO GIKEN" @selected($company === 'NISSO GIKEN')>NISSHO GIKEN</option>
-                </select>
-            </label>
-            @if($company === 'NISSO GIKEN')
-                <input type="hidden" name="jenis" value="verifikasi">
+        <a class="ach-back" href="{{ $backUrl }}">← Kembali ke List Up</a>
+        <form method="GET" action="{{ route('verifikasi.achievement') }}" class="ach-filter">
+            @if(in_array($jenis, ['verifikasi_qc2', 'kalibrasi_eksternal'], true))
+                <label>Perusahaan
+                    <input type="text" value="HAMATETSU" readonly>
+                </label>
+                <input type="hidden" name="company" value="HAMATETSU">
             @else
-                <label>Jenis List Up
-                    <select name="jenis">
-                        <option value="verifikasi" @selected($jenis === 'verifikasi')>Verification Internal</option>
-                        <option value="verifikasi_qc2" @selected($jenis === 'verifikasi_qc2')>Verification Internal QC2</option>
+                <label>Perusahaan
+                    <select name="company">
+                        <option value="HAMATETSU" @selected($company === 'HAMATETSU')>HAMATETSU</option>
+                        <option value="NISSO GIKEN" @selected($company === 'NISSO GIKEN')>NISSHO GIKEN</option>
                     </select>
                 </label>
             @endif
+            <label>List Up
+                <input type="text" value="{{ $jenisLabel }}" readonly>
+            </label>
+            <input type="hidden" name="jenis" value="{{ $jenis }}">
             <label>Tahun
                 <input type="number" name="tahun" min="2000" max="2100" value="{{ $tahun }}">
             </label>
@@ -193,7 +198,7 @@
     <section class="ach-panel">
         <div class="ach-head">
             <div>
-                <h2>PENCAPAIAN VERIFIKASI TAHUN {{ $tahun }}</h2>
+                <h2>PENCAPAIAN {{ $activityLabel }} TAHUN {{ $tahun }}</h2>
                 <p class="desc">Perbarui PLAN dan BEFORE pada input di atas tabel. Nilai tabel dan grafik mengikuti data setelah disimpan.</p>
             </div>
         </div>
@@ -289,7 +294,7 @@
                 @php($beforeQty = (int) $weekRow['before_qty'])
                 @php($weekPct = $planQty > 0 ? round($figures['actual'] / $planQty * 100, 1) : null)
                 <article class="ach-card" data-week-card>
-                    <h2 data-week-title>PENCAPAIAN VERIFIKASI {{ $monthOptions[$selectedMonth - 1] }} MINGGU KE {{ $weekNumber }}</h2>
+                    <h2 data-week-title>PENCAPAIAN {{ $activityLabel }} {{ $monthOptions[$selectedMonth - 1] }} MINGGU KE {{ $weekNumber }}</h2>
                     <p class="desc" data-week-date>Tanggal {{ $weekRow['from_day'] }}–{{ $weekRow['to_day'] }}</p>
                     <div class="ach-week-layout">
                         <div class="ach-table-wrap">
@@ -555,7 +560,7 @@
             const toDay = row.querySelector('[data-field="to_day"]').value;
             const card = cards[index];
             if (card) {
-                card.querySelector('[data-week-title]').textContent = 'PENCAPAIAN VERIFIKASI ' + monthLabel + ' MINGGU KE ' + (index + 1);
+                card.querySelector('[data-week-title]').textContent = 'PENCAPAIAN ' + @json($activityLabel) + ' ' + monthLabel + ' MINGGU KE ' + (index + 1);
                 card.querySelector('[data-week-date]').textContent = 'Tanggal ' + fromDay + '–' + toDay;
                 card.querySelectorAll('[data-week-field]').forEach(function (input) {
                     input.name = 'weeks[' + index + '][' + input.dataset.weekField + ']';
