@@ -101,6 +101,8 @@
     </div>
 </div>
 
+@include('verification.achievement-panel')
+
 <p class="mb-2 text-xs text-slate-500 md:hidden">Geser tabel ke samping untuk melihat semua kolom →</p>
 <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
     <div class="overflow-x-auto table-sticky-scroll table-fill-screen">
