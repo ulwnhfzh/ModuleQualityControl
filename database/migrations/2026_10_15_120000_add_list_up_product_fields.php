@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Tool;
-use App\Models\ToolStock;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +25,7 @@ return new class extends Migration
                     continue;
                 }
 
-                $specification = ToolStock::where('tool_id', $tool->id)->value('specification');
+                $specification = DB::table('tool_stocks')->where('tool_id', $tool->id)->value('specification');
                 DB::table('verifikasi_internal_schedules')->where('id', $row->id)->update([
                     'tool_name' => $row->tool_name ?: $tool->tool_name,
                     'specification' => $row->specification ?: $specification,

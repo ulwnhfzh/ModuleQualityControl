@@ -11,7 +11,6 @@ use App\Models\ActivityLog;
 use App\Models\ProductionData;
 use App\Models\InternalCalibrationListUp;
 use App\Models\ToolDefect;
-use App\Models\ToolStockMovement;
 use App\Models\InternalVerificationSchedule;
 use App\Models\Qc2Verification;
 use App\Exports\ActivityLogExport;
@@ -67,10 +66,6 @@ class ReportController extends Controller
         foreach ($yearModels as $alias => $model) {
             $query->selectSub($model::query()->where('tahun', $tahun)->selectRaw('COUNT(*)'), $alias);
         }
-        $query->selectSub(
-            ToolStockMovement::query()->whereBetween('movement_date', [substr($startDate, 0, 10), substr($endDate, 0, 10)])->selectRaw('COUNT(*)'),
-            'stock'
-        );
         $query->selectSub(ProductionData::query()->where('year', $tahun)->selectRaw('COUNT(*)'), 'produksi');
         $query->selectSub(ActivityLog::query()->whereBetween('created_at', [$startDate, $endDate])->selectRaw('COUNT(*)'), 'log');
         $counts = $query->first();
@@ -79,7 +74,7 @@ class ReportController extends Controller
             'labels' => [
                 'Daftar Induk', 'Verification', 'Kalibrasi Internal', 'Kalibrasi External',
                 'Kalibrasi Machine', 'Verification Periode', 'Kalibrasi List Up', 'Verification QC2',
-                'Data NG', 'Pergerakan Stock', 'Data All Produksi', 'Log Aktivitas',
+                'Data NG', 'Data All Produksi', 'Log Aktivitas',
             ],
             'values' => [
                 (int) $counts->tools,
@@ -91,7 +86,6 @@ class ReportController extends Controller
                 (int) $counts->list_up,
                 (int) $counts->qc2,
                 (int) $counts->ng,
-                (int) $counts->stock,
                 (int) $counts->produksi,
                 (int) $counts->log,
             ]
@@ -170,7 +164,6 @@ class ReportController extends Controller
             'produksi-bulanan' => $this->productionChartData($tahun, $bulanColumns, $bulanLabels),
             'operasional-bulanan' => $this->monthlyComparisonChartData($tahun, $bulanColumns, $bulanLabels),
             'data-ng' => $this->defectChartData($tahun),
-            'stock-bulanan' => $this->stockChartData($tahun, $bulanLabels),
             'verifikasi-periode' => $this->statusChartData(InternalVerificationSchedule::class, $tahun, ['period1_jgm', 'period2_jgm']),
             'kalibrasi-periode' => $this->statusChartData(InternalCalibrationListUp::class, $tahun, ['jgm', 'period2_jgm']),
             'verifikasi-qc2' => $this->qc2ChartData($tahun),
@@ -311,43 +304,6 @@ class ReportController extends Controller
      * @param array<int, string> $labels
      * @return array{labels: array<int, string>, values: array<int, int>}
      */
-    private function stockChartData(int $tahun, array $labels): array
-    {
-        $startDate = sprintf('%d-01-01', $tahun);
-        $endDate = sprintf('%d-12-31', $tahun);
-        $monthExpression = match (ToolStockMovement::query()->getConnection()->getDriverName()) {
-            'sqlite' => "CAST(strftime('%m', movement_date) AS INTEGER)",
-            'pgsql' => 'EXTRACT(MONTH FROM movement_date)',
-            default => 'MONTH(movement_date)',
-        };
-        $rows = ToolStockMovement::query()
-            ->whereBetween('movement_date', [$startDate, $endDate])
-            ->selectRaw("{$monthExpression} as month_number")
-            ->selectRaw("SUM(CASE WHEN direction = 'in' THEN quantity ELSE 0 END) as incoming")
-            ->selectRaw("SUM(CASE WHEN direction = 'out' THEN quantity ELSE 0 END) as outgoing")
-            ->groupByRaw($monthExpression)
-            ->get()
-            ->keyBy('month_number');
-
-        return [
-            'labels' => $labels,
-            'values' => array_map(
-                fn (int $month): int => (int) ($rows[$month]->incoming ?? 0) + (int) ($rows[$month]->outgoing ?? 0),
-                range(1, 12)
-            ),
-            'datasets' => [
-                [
-                    'label' => 'Barang masuk',
-                    'data' => array_map(fn (int $month): int => (int) ($rows[$month]->incoming ?? 0), range(1, 12)),
-                ],
-                [
-                    'label' => 'Barang keluar',
-                    'data' => array_map(fn (int $month): int => (int) ($rows[$month]->outgoing ?? 0), range(1, 12)),
-                ],
-            ],
-        ];
-    }
-
     /**
      * @param iterable<object> $records
      * @param array<int, string> $columns

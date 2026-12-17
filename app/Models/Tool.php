@@ -16,16 +16,6 @@ class Tool extends Model
         'p1', 'p2', 'p3', 'p5', 'p6', 'p7', 'p8', 'eng', 'total'
     ];
 
-    public function stockMovements()
-    {
-        return $this->hasManyThrough(ToolStockMovement::class, ToolStock::class);
-    }
-
-    public function stockInfo()
-    {
-        return $this->hasOne(ToolStock::class);
-    }
-
     public function verifikasiInternalSchedules()
     {
         return $this->hasMany(InternalVerificationSchedule::class);

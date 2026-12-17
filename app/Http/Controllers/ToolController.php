@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Tool;
 use App\Models\MasterCalibrator;
-use App\Models\ToolStock;
 use App\Models\DocumentCounter;
 use App\Models\User;
 use App\Notifications\ToolDueDateNotification;
@@ -70,9 +69,6 @@ class ToolController extends Controller
             'tool_name' => 'required|string|max:255',
             'category' => 'required|string|max:100',
             'category_new' => 'required_if:category,__new|nullable|string|max:100',
-            'order_number' => 'nullable|string|max:255',
-            'specification' => 'nullable|string|max:255',
-            'opening_stock' => 'required|integer|min:0|max:2147483647',
             
             // TAMBAHAN VALIDASI TANGGAL
             'start_date' => 'nullable|date',
@@ -100,15 +96,7 @@ class ToolController extends Controller
             $data['qa_2'] ?? 0
         ]);
 
-        $stockData = [
-            'order_number' => $data['order_number'] ?? null,
-            'specification' => $data['specification'] ?? null,
-            'opening_stock' => $data['opening_stock'],
-        ];
-        unset($data['order_number'], $data['specification'], $data['opening_stock']);
-        
         $tool = Tool::create($data);
-        $tool->stockInfo()->create($stockData);
 
         $this->logCreate(
             'tools',
@@ -146,7 +134,6 @@ class ToolController extends Controller
 
     public function edit(Tool $tool)
     {
-        $tool->load('stockInfo');
         $categories = Tool::query()->whereNotNull('category')->distinct()->orderBy('category')->pluck('category');
         return view('tools.edit', compact('tool', 'categories'));
     }
@@ -159,9 +146,6 @@ class ToolController extends Controller
             'tool_name' => 'required|string|max:255',
             'category' => 'required|string|max:100',
             'category_new' => 'required_if:category,__new|nullable|string|max:100',
-            'order_number' => 'nullable|string|max:255',
-            'specification' => 'nullable|string|max:255',
-            'opening_stock' => 'required|integer|min:0|max:2147483647',
             
             // TAMBAHAN VALIDASI TANGGAL
             'start_date' => 'nullable|date',
@@ -188,15 +172,7 @@ class ToolController extends Controller
             $data['qa_2'] ?? 0
         ]);
 
-        $stockData = [
-            'order_number' => $data['order_number'] ?? null,
-            'specification' => $data['specification'] ?? null,
-            'opening_stock' => $data['opening_stock'],
-        ];
-        unset($data['order_number'], $data['specification'], $data['opening_stock']);
-        
         $tool->update($data);
-        ToolStock::updateOrCreate(['tool_id' => $tool->id], $stockData);
 
         $this->logUpdate(
             'tools',
