@@ -1,0 +1,47 @@
+@extends('layouts.app')
+
+@section('content')
+@php
+    $sppMax = max(1, (int) $spp->max('total'));
+    $arrivalMax = max(1, (int) collect($arrivals)->max('total'));
+@endphp
+<div class="space-y-5">
+    <header class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-end sm:justify-between">
+        <div><p class="text-xs font-semibold uppercase tracking-wide text-blue-700">Data Inventory Alat Ukur</p><h1 class="mt-1 text-xl font-bold text-slate-900">Ringkasan SPP & Kedatangan</h1><p class="mt-1 text-sm text-slate-500">Ringkasan operasional dari sheet grafik pada workbook.</p></div>
+        <form method="GET" class="flex items-center gap-2"><label for="tahun" class="text-sm font-medium text-slate-600">Tahun</label><select id="tahun" name="tahun" class="rounded-lg border-slate-300 text-sm" onchange="this.form.submit()">@foreach($years as $option)<option value="{{ $option }}" @selected($year === (int) $option)>{{ $option }}</option>@endforeach</select></form>
+    </header>
+
+    @if($requiresMigration)
+        <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+            <strong>Database inventaris belum disiapkan.</strong>
+            <p class="mt-1">Jalankan <code class="rounded bg-amber-100 px-1 py-0.5">php artisan migrate</code> dari folder proyek, lalu muat ulang halaman ini.</p>
+        </div>
+    @endif
+
+    <div class="grid gap-3 sm:grid-cols-3">
+        @foreach([['Total alat ukur', $toolCount], ['SPP '.$year, $sppCount], ['Kedatangan '.$year, $arrivalCount]] as [$label, $value])
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-sm text-slate-500">{{ $label }}</p><p class="mt-1 text-2xl font-bold text-slate-900">{{ number_format($value) }}</p></div>
+        @endforeach
+    </div>
+
+    <div class="grid gap-5 xl:grid-cols-2">
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="font-bold text-slate-900">SPP menurut status — {{ $year }}</h2>
+            <p class="mb-5 mt-1 text-xs text-slate-500">Rekap dari sheet GRAFIK SPP.</p>
+            @forelse($spp as $item)
+                <div class="mb-4 grid grid-cols-[110px_1fr_42px] items-center gap-3 text-sm"><span class="truncate text-slate-600">{{ $item->status_spp ?: 'Belum ada status' }}</span><div class="h-3 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-blue-600" style="width: {{ round($item->total / $sppMax * 100) }}%"></div></div><strong class="text-right text-slate-800">{{ $item->total }}</strong></div>
+            @empty<p class="py-8 text-center text-sm text-slate-500">Belum ada data SPP untuk tahun ini.</p>@endforelse
+        </section>
+
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="font-bold text-slate-900">Kedatangan per bulan — {{ $year }}</h2>
+            <p class="mb-5 mt-1 text-xs text-slate-500">Jumlah baris kedatangan dari sheet GRAFIK KEDATANGAN.</p>
+            <div class="flex h-52 items-end gap-2 border-b border-slate-200 px-1">
+                @foreach($arrivals as $month)
+                    <div class="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"><span class="text-[10px] text-slate-500">{{ $month['total'] ?: '' }}</span><div class="w-full max-w-8 rounded-t bg-emerald-500" style="height: {{ $month['total'] ? max(3, round($month['total'] / $arrivalMax * 75)) : 1 }}%"></div><span class="mb-1 text-[10px] text-slate-500">{{ $month['label'] }}</span></div>
+                @endforeach
+            </div>
+        </section>
+    </div>
+</div>
+@endsection
