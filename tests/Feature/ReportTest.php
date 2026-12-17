@@ -29,7 +29,7 @@ class ReportTest extends TestCase
             ->assertDontSee('data-horizontal="true"', false)
             ->assertDontSee('horizontal ?')
             ->assertDontSee('Log Aktivitas per Aksi')
-            ->assertDontSee('Ringkasan')
+            ->assertDontSee(route('reports.index', ['tab' => 'summary']), false)
             ->assertDontSee('chartPareto');
     }
 
@@ -75,7 +75,6 @@ class ReportTest extends TestCase
             'mesin-bulanan',
             'produksi-bulanan',
             'data-ng',
-            'stock-bulanan',
             'verifikasi-periode',
             'kalibrasi-periode',
             'verifikasi-qc2',

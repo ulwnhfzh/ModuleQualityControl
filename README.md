@@ -1,59 +1,199 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Quality Management — QC Measurement Tools
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi internal untuk mengelola alat ukur, data produksi, verifikasi, kalibrasi, tindak lanjut barang NG, notifikasi, dan laporan QC. Aplikasi dibuat dengan Laravel 12, PHP 8.2+, MariaDB/MySQL, Blade, Tailwind CSS, dan Alpine.js.
 
-## About Laravel
+Panduan ini menjelaskan fitur yang tersedia di menu aplikasi. Untuk pemetaan kolom workbook inventaris dan langkah impornya, lihat [README Data Inventory Alat Ukur](README-DATA-INVENTORY-ALAT-UKUR.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Hak akses
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Tamu** dapat melihat halaman informasi yang memang dibuka untuk umum. Tamu tidak dapat menambah, mengubah, menghapus, atau mengimpor data.
+- **User** yang masuk dapat melihat halaman yang diizinkan untuk akun user dan mengelola profilnya sendiri.
+- **Admin** dapat mengelola data, impor/ekspor, akun user, dan pengaturan aplikasi.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+> Hak akses setiap halaman ditentukan oleh route aplikasi. Jika menu tidak terlihat, masuklah dengan akun yang memiliki izin untuk fitur tersebut.
 
-## Learning Laravel
+## Fitur aplikasi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 1. Dashboard
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Halaman ringkasan untuk melihat kondisi data QC dan alat ukur. Dashboard membantu pengguna membuka informasi utama tanpa mencari setiap tabel satu per satu.
 
-## Laravel Sponsors
+### 2. Data All Produksi
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Menyimpan data alat ukur yang digunakan pada divisi produksi. Data dapat ditampilkan menurut tahun, divisi, kategori, dan nama alat.
 
-### Premium Partners
+- Cari data menggunakan filter yang tersedia di halaman.
+- Admin dapat menambah, mengubah, dan menghapus data.
+- Data bisa diimpor dari workbook melalui halaman impor dan diekspor ke Excel.
+- Untuk impor banyak workbook berdasarkan folder kategori, tersedia perintah `data-all-produksi:import-folder`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 3. Daftar Induk
 
-## Contributing
+Master alat ukur, termasuk nama, kategori, model mesin, maker, nomor seri, tahun, dan jumlah per divisi. Fitur ini menjadi sumber acuan untuk memilih alat pada beberapa form lain.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- Admin dapat mengelola data satu per satu atau mengimpor file sesuai format yang diterima halaman impor.
+- Tersedia unduhan template serta ekspor CSV dan PDF.
+- Gunakan master ini untuk memperbaiki nama, kategori, atau identitas alat sebelum data dipakai di fitur lain.
 
-## Code of Conduct
+### 4. Data NG (Kerusakan)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Mencatat rekap jumlah atau kejadian alat ukur NG per periode. Halaman menampilkan ringkasan dan grafik sesuai filter yang dipilih.
 
-## Security Vulnerabilities
+- Admin dapat menambah, mengubah, dan menghapus catatan.
+- Data dapat diimpor dari Excel dan diekspor ke Excel atau PDF.
+- Judul grafik dapat diubah dari halaman Data NG.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 5. List Up NG
 
-## License
+Daftar tindak lanjut untuk masalah atau alat NG. Fitur ini menyimpan informasi tindak lanjut agar item yang perlu diperiksa, diperbaiki, atau dipantau mudah dilacak.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Admin dapat membuat, mengubah, mengimpor, dan menghapus item.
+- Kategori dapat dikelola dari halaman ini.
+- Tersedia ekspor Excel dan PDF.
+
+### 6. Jadwal Verification
+
+Mengelola jadwal dan status verifikasi alat. Tampilan menyediakan pemilihan tahun dan mode jadwal sesuai jenis verifikasi yang dipakai.
+
+- Admin dapat menambah, mengubah, dan menghapus jadwal.
+- Status verifikasi dapat dikonfirmasi dan dibuka kembali bila perlu.
+- Jadwal dapat diimpor dari workbook atau template yang sesuai, serta diekspor ke Excel dan PDF.
+- Notifikasi pengingat dapat memberi tahu admin tentang jadwal yang mendekat atau terlambat.
+
+### 7. List Up Internal Verification
+
+Mengelola daftar verifikasi internal berdasarkan periode. Fitur ini terpisah dari jadwal verifikasi tahunan dan menyediakan tampilan periode serta pencatatan statusnya.
+
+- Admin dapat menambah, mengubah, menghapus, dan mengimpor daftar.
+- Tersedia ekspor workbook dan PDF.
+- Jenis seperti verifikasi internal, kalibrasi internal, dan QC2 mengikuti halaman atau tab yang disediakan aplikasi.
+
+### 8. Kalibrasi Alat
+
+Kelompok ini menampilkan jadwal kalibrasi berdasarkan jenis alat:
+
+- **Jadwal Kalibrasi:** daftar alat yang perlu dikalibrasi secara eksternal untuk alat kecil.
+- **Mesin:** jadwal atau data kalibrasi untuk mesin.
+- **Master Kalibrator:** daftar master kalibrator beserta data pendukungnya.
+
+Admin dapat mengelola data, mengimpor workbook, serta mengunduh ekspor Excel atau PDF jika tersedia pada halaman tersebut.
+
+### 9. List Up External Calibration
+
+Daftar pemantauan alat yang dikirim atau diproses melalui kalibrasi eksternal. Aplikasi menyediakan halaman daftar umum, mesin, dan master kalibrator.
+
+- Data dapat ditambahkan, diperbarui, diimpor, diekspor, atau dihapus sesuai jenis daftar.
+- Tersedia fungsi scan pada daftar umum untuk membuka data terkait.
+
+### 10. Data Inventory Alat Ukur
+
+Mengelola enam sheet operasional workbook: **SPP**, **KEDATANGAN**, **RETURN PLEASE UPDATE !!**, **REKAP ALAT UKUR**, **MASUK**, dan **KELUAR**.
+
+- **SPP** mencatat permintaan alat dan progres persetujuan serta PO.
+- **KEDATANGAN** mencatat penerimaan alat dan detail distribusinya.
+- **RETURN PLEASE UPDATE !!** mencatat klaim dan tindak lanjut pengembalian.
+- **REKAP ALAT UKUR** menyimpan master dan perhitungan stok akhir.
+- **MASUK** dan **KELUAR** mencatat transaksi stok. Keduanya mengambil kode dan detail alat dari REKAP serta memengaruhi stok.
+- Admin dapat mengimpor workbook dari menu **Impor Excel** dan mengelola baris melalui halaman sheet.
+
+Workbook sumber juga memiliki sheet grafik. Sheet grafik belum dikelola sebagai data terpisah di aplikasi. Menu IN OUT dan Laporan Harian tidak termasuk fitur aktif.
+
+### 11. Notifikasi
+
+Menampilkan pengingat atau aktivitas yang perlu ditindaklanjuti. Jika tersedia pada item, admin dapat menandai status seperti diproses, selesai, atau batal.
+
+Email pengingat verifikasi dan rekap mingguan berjalan jika alamat penerima dan konfigurasi email sudah diatur serta Laravel Scheduler aktif.
+
+### 12. Reports
+
+Halaman analitik untuk melihat ringkasan dan grafik berdasarkan aktivitas aplikasi. Admin juga dapat mengekspor laporan atau log aktivitas ke Excel/PDF sesuai pilihan yang tersedia.
+
+### 13. Settings
+
+Pengaturan admin, antara lain:
+
+- Membuat, mengubah peran, dan menghapus akun user.
+- Mengatur ambang peringatan, tampilan notifikasi, dan warna status verifikasi.
+- Mengatur sensitivitas dan penempatan notifikasi pada dashboard/header.
+
+Pengingat email dikirim ke alamat penerima yang diatur di setting `reminder_emails`; bila daftar itu belum diisi, sistem menggunakan akun admin yang memiliki alamat email.
+
+### 14. Profile dan autentikasi
+
+Pengguna dapat masuk/keluar, memperbarui profil, dan memakai fitur pemulihan kata sandi yang tersedia pada halaman login.
+
+## Alur kerja yang umum
+
+1. Siapkan **Daftar Induk** atau **REKAP ALAT UKUR** sebagai sumber data alat.
+2. Impor data awal melalui fitur impor yang sesuai. Pastikan workbook memakai sheet dan header yang benar.
+3. Kelola jadwal verifikasi atau kalibrasi pada modul terkait.
+4. Perbarui status, tindak lanjut, dan transaksi saat pekerjaan berjalan.
+5. Gunakan notifikasi dan Reports untuk memantau pekerjaan yang perlu ditindaklanjuti.
+
+Fitur-fitur ini berada dalam aplikasi yang sama, tetapi tidak semua tabel saling mengisi otomatis. Contohnya, MASUK dan KELUAR memakai REKAP ALAT UKUR untuk identitas alat dan perhitungan stok; SPP, KEDATANGAN, dan RETURN dikelola pada sheet masing-masing.
+
+## Menjalankan aplikasi di Windows / XAMPP
+
+### Kebutuhan
+
+- PHP 8.2 atau lebih baru dan Composer.
+- MariaDB/MySQL.
+- Node.js dan npm untuk membangun aset tampilan.
+- Apache XAMPP atau server PHP Laravel.
+
+### Persiapan pertama
+
+Dari folder proyek:
+
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+npm install
+```
+
+Atur koneksi database pada `.env` (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`), lalu jalankan migrasi:
+
+```powershell
+php artisan migrate
+npm run build
+```
+
+Jangan menjalankan `php artisan migrate:fresh` pada database yang berisi data penting; perintah tersebut menghapus tabel dan data.
+
+### Menjalankan
+
+- Dengan XAMPP, hidupkan Apache dan MySQL, lalu buka alamat lokal yang diarahkan ke folder `public` Laravel.
+- Untuk pengembangan, jalankan `php artisan serve` di terminal.
+- Setelah perubahan kode, bangun ulang aset bila diperlukan dengan `npm run build`.
+
+### Email pengingat terjadwal
+
+Atur koneksi email pada `.env`, penerima pengingat pada Settings, lalu pastikan scheduler Laravel berjalan. Untuk mencoba isi pengingat tanpa mengirim email:
+
+```powershell
+php artisan verifikasi:reminders --dry-run
+```
+
+Perintah scheduler memeriksa pengingat harian dan rekap mingguan. Pada server produksi, jadwalkan `php artisan schedule:run` melalui Windows Task Scheduler atau gunakan proses scheduler yang sesuai lingkungan server.
+
+## Struktur folder penting
+
+| Folder / file | Kegunaan |
+| --- | --- |
+| `app/Http/Controllers` | Logika halaman, validasi, dan aksi pengguna |
+| `app/Models` | Model tabel database |
+| `app/Imports` dan `app/Exports` | Pembacaan dan pembuatan file Excel/PDF |
+| `app/Services` | Proses bisnis bersama, seperti impor dan sinkronisasi status |
+| `resources/views` | Halaman Blade dan komponen tampilan |
+| `routes/web.php` | URL, nama route, dan perlindungan akses |
+| `database/migrations` | Pembuatan dan perubahan struktur database |
+| `config` | Konfigurasi fitur, termasuk Data Inventory Alat Ukur |
+
+## Catatan impor dan keamanan data
+
+- Selalu cocokkan header workbook dengan template atau petunjuk pada halaman impor.
+- Buat salinan file Excel dan database sebelum impor besar atau perubahan skema.
+- Opsi **Ganti data yang sebelumnya diimpor** hanya disediakan pada impor yang menampilkan opsi tersebut; baca keterangan sebelum mencentangnya.
+- Jangan membagikan file `.env`, kata sandi, atau data pribadi melalui repository.
+- Data impor dapat menghasilkan catatan baris yang dilewati; baca pesan hasil impor dan perbaiki sumbernya sebelum mengulang.
