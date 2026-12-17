@@ -11,10 +11,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingController;
-use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NotificationSettingsController;
-use App\Http\Controllers\StockController;
 use App\Http\Controllers\ToolDefectController;
 use App\Http\Controllers\ProductionDataController;
 use App\Http\Controllers\ProfileController;
@@ -23,6 +21,14 @@ use App\Http\Controllers\ExternalCalibrationListUpController;
 use App\Http\Controllers\ExternalMachineListUpController;
 use App\Http\Controllers\ExternalMasterCalibratorListUpController; // <-- BARU: List Up Master Kalibrator
 use App\Http\Controllers\ListUpNgController;
+use App\Http\Controllers\DataInventoryAlatUkur\InventoryImportController;
+use App\Http\Controllers\DataInventoryAlatUkur\InventoryDashboardController;
+use App\Http\Controllers\DataInventoryAlatUkur\KedatanganController as InventoryKedatanganController;
+use App\Http\Controllers\DataInventoryAlatUkur\KeluarController as InventoryKeluarController;
+use App\Http\Controllers\DataInventoryAlatUkur\MasukController as InventoryMasukController;
+use App\Http\Controllers\DataInventoryAlatUkur\RekapAlatUkurController as InventoryRekapAlatUkurController;
+use App\Http\Controllers\DataInventoryAlatUkur\ReturnPleaseUpdateController as InventoryReturnPleaseUpdateController;
+use App\Http\Controllers\DataInventoryAlatUkur\SppController as InventorySppController;
 
 /*
 |--------------------------------------------------------------------------
@@ -55,9 +61,6 @@ Route::get('/list-up-ng', [ListUpNgController::class, 'index'])->name('list-up-n
 */
 Route::middleware('auth')->group(function () {
 
-    Route::get('/stock', [StockController::class, 'index'])->name('stock.index');
-    Route::get('/stock/rekap-bulanan', [StockController::class, 'summary'])->name('stock.summary');
-
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -76,6 +79,21 @@ Route::middleware('auth')->group(function () {
 */
 Route::middleware(['auth', 'role:admin'])->group(function () {
 
+    // ===== DATA INVENTORY ALAT UKUR =====
+    Route::prefix('data-inventory-alat-ukur')->name('DataInventoryAlatUkur.')->group(function () {
+        Route::get('/', [InventoryDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/import', [InventoryImportController::class, 'create'])->name('import.form');
+        Route::post('/import', [InventoryImportController::class, 'store'])->name('import.store');
+        Route::get('/rekap-alat-ukur/lookup/{kode}', [InventoryRekapAlatUkurController::class, 'lookup'])
+            ->name('rekap-alat-ukur.lookup');
+        Route::resource('spp', InventorySppController::class)->except(['show']);
+        Route::resource('kedatangan', InventoryKedatanganController::class)->except(['show']);
+        Route::resource('return-please-update', InventoryReturnPleaseUpdateController::class)->except(['show']);
+        Route::resource('rekap-alat-ukur', InventoryRekapAlatUkurController::class)->except(['show']);
+        Route::resource('masuk', InventoryMasukController::class)->except(['show']);
+        Route::resource('keluar', InventoryKeluarController::class)->except(['show']);
+    });
+
     // ===== DATA ALL PRODUKSI (FITUR BARU) =====
     Route::get('/data-all-produksi/get-tools', [ProductionDataController::class, 'getToolsByDivision'])->name('data-all-produksi.get-tools');
     Route::get('/data-all-produksi/export', [ProductionDataController::class, 'export'])->name('data-all-produksi.export');
@@ -83,14 +101,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/data-all-produksi/import', [ProductionDataController::class, 'importStore'])->name('data-all-produksi.import.store');
     
     Route::resource('data-all-produksi', ProductionDataController::class);
-
-    // ===== STOCK =====
-    Route::post('/stock/movements', [StockController::class, 'store'])->name('stock.movements.store');
-    Route::post('/stock/grid', [StockController::class, 'storeGrid'])->name('stock.grid.store');
-    Route::post('/stock/items', [StockController::class, 'storeItem'])->name('stock.items.store');
-    Route::get('/stock/import', [StockController::class, 'importForm'])->name('stock.import.form');
-    Route::post('/stock/import', [StockController::class, 'importMovements'])->name('stock.import');
-    Route::get('/stock/export', [StockController::class, 'export'])->name('stock.export');
 
     // ===== DAFTAR INDUK =====
     Route::get('/tools/create', [ToolController::class, 'create'])->name('tools.create');
@@ -262,12 +272,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/reports/export-all/pdf', [ReportController::class, 'exportAllPdf'])->name('reports.export.all.pdf');
     Route::get('/reports/export-log/excel', [ReportController::class, 'exportLogExcel'])->name('reports.export.log.excel');
     Route::get('/reports/export-log/pdf', [ReportController::class, 'exportLogPdf'])->name('reports.export.log.pdf');
-
-    // ===== LAPORAN HARIAN =====
-    Route::get('/laporan-harian', [DailyReportController::class, 'index'])->name('laporan.harian.index');
-    Route::get('/laporan-harian/preview-nomor', [DailyReportController::class, 'previewNomor'])->name('laporan.harian.preview');
-    Route::get('/laporan-harian/export-pdf', [DailyReportController::class, 'exportPdf'])->name('laporan.harian.pdf');
-    Route::get('/laporan-harian/export-excel', [DailyReportController::class, 'exportExcel'])->name('laporan.harian.excel');
 
     // ===== SETTINGS =====
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');

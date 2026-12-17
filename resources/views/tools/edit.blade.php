@@ -29,22 +29,6 @@
             </div>
         </div>
 
-        <h3 class="font-semibold text-gray-700 mb-3 border-b pb-2">Informasi Stok</h3>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <div>
-                <label class="block text-sm font-semibold mb-1">Nomor Order</label>
-                <input type="text" name="order_number" value="{{ old('order_number', $tool->stockInfo?->order_number) }}" class="w-full border border-gray-300 p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
-            </div>
-            <div>
-                <label class="block text-sm font-semibold mb-1">Spesifikasi</label>
-                <input type="text" name="specification" value="{{ old('specification', $tool->stockInfo?->specification) }}" class="w-full border border-gray-300 p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
-            </div>
-            <div>
-                <label class="block text-sm font-semibold mb-1">Stok Awal *</label>
-                <input type="number" name="opening_stock" min="0" max="2147483647" step="1" required value="{{ old('opening_stock', $tool->stockInfo?->opening_stock ?? $tool->total) }}" class="w-full border border-gray-300 p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none">
-            </div>
-        </div>
-
         <!-- Input Angka -->
         <h3 class="font-semibold text-gray-700 mb-3 border-b pb-2">Jumlah Penggunaan / Kalibrasi</h3>
         <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 mb-6">

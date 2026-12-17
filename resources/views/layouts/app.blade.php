@@ -80,12 +80,12 @@
         .main-content table th,
         .main-content table td { border: 1px solid #d9d9d9; }
 
-        .main-content table thead tr:first-child th {
+        .main-content table:not(.inventory-table) thead tr:first-child th {
             background-color: #0070f2;
             border-color: #0054b5;
             color: #ffffff;
         }
-        .main-content table thead tr:not(:first-child) th {
+        .main-content table:not(.inventory-table) thead tr:not(:first-child) th {
             background-color: #eaf3fc;
             border-color: #d9d9d9;
             color: #1d2d3e;
@@ -162,7 +162,7 @@
             width: 256px; z-index: 40; transition: transform 0.3s ease-in-out;
         }
         .sidebar-desktop.collapsed { transform: translateX(-100%); }
-        .main-content { margin-left: 256px; transition: margin-left 0.3s ease-in-out; }
+        .main-content { min-width: 0; margin-left: 256px; transition: margin-left 0.3s ease-in-out; }
         .main-content.expanded { margin-left: 0; }
 
         .list-up-ng-form-card { margin: 2rem auto; }
@@ -182,6 +182,18 @@
         @media (max-width: 1023px) {
             .sidebar-desktop { display: none; }
             .main-content { margin-left: 0 !important; }
+        }
+
+        @media (max-width: 639px) {
+            .main-content > div { min-width: 0; padding: 0.75rem; }
+            .main-content input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+            .main-content select,
+            .main-content textarea { min-height: 42px; max-width: 100%; font-size: 16px; }
+            .inventory-table-scroll {
+                max-width: calc(100vw - 1.5rem);
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: thin;
+            }
         }
     </style>
 </head>
@@ -207,8 +219,10 @@
                 <button type="button"
                         @click="if (window.innerWidth >= 1024) { sidebarDesktopOpen = !sidebarDesktopOpen } else { sidebarOpen = !sidebarOpen }"
                         class="bg-slate-100 hover:bg-slate-200 rounded-lg p-2 shrink-0 transition">
-                    <svg x-show="!sidebarOpen && !sidebarDesktopOpen" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
-                    <svg x-show="sidebarOpen || sidebarDesktopOpen" x-cloak xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    <svg x-show="!sidebarOpen" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700 lg:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                    <svg x-show="sidebarOpen" x-cloak xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700 lg:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    <svg x-show="!sidebarDesktopOpen" xmlns="http://www.w3.org/2000/svg" class="hidden w-5 h-5 text-slate-700 lg:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                    <svg x-show="sidebarDesktopOpen" x-cloak xmlns="http://www.w3.org/2000/svg" class="hidden w-5 h-5 text-slate-700 lg:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
 
                 <div class="shrink-0 flex items-center justify-center w-9 h-9 rounded-lg overflow-hidden">
@@ -283,9 +297,9 @@
            class="sidebar-desktop hidden lg:flex flex-col bg-white border-r border-slate-200"
            x-data="{
                verifikasiOpen: {{ $verifikasiSidebarOpen ? 'true' : 'false' }},
-               stockOpen: {{ request()->routeIs('stock.*') ? 'true' : 'false' }},
                ngOpen: {{ request()->routeIs('defects.*') || request()->routeIs('list-up-ng.*') ? 'true' : 'false' }},
-               kalibrasiOpen: {{ $kalibrasiSidebarOpen ? 'true' : 'false' }}
+               kalibrasiOpen: {{ $kalibrasiSidebarOpen ? 'true' : 'false' }},
+               inventoryOpen: {{ request()->routeIs('DataInventoryAlatUkur.*') ? 'true' : 'false' }}
            }">
         <div class="flex-1 overflow-y-auto sidebar-scroll py-4">
 
@@ -353,18 +367,7 @@
             </nav>
 
             @if(Auth::check() && Auth::user()->role === 'admin')
-            <p class="sidebar-section">Inventaris</p>
-            <nav class="px-3 space-y-1">
-                <button type="button" @click="stockOpen = !stockOpen" class="sidebar-link {{ request()->routeIs('stock.*') ? 'active' : '' }}">
-                    <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 12 3l9 4.5M4.5 9v9L12 21l7.5-3V9M12 21v-9m9-4.5-9 4.5-9-4.5" /></svg></span>
-                    <span class="flex-1 text-left">Manajemen Stok</span>
-                    <svg class="chevron w-4 h-4" :class="stockOpen ? 'rotate-90' : ''" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
-                </button>
-                <div x-show="stockOpen" x-cloak class="pl-3 space-y-1 mt-1">
-                    <a href="{{ route('stock.index') }}" class="sidebar-sublink {{ request()->routeIs('stock.index', 'stock.import.form') ? 'active' : '' }}"><span class="dot"></span><span>Daftar Stok</span></a>
-                    <a href="{{ route('stock.summary') }}" class="sidebar-sublink {{ request()->routeIs('stock.summary') ? 'active' : '' }}"><span class="dot"></span><span>Laporan Bulanan</span></a>
-                </div>
-            </nav>
+                @include('DataInventoryAlatUkur.Sidebar')
             @endif
 
             @if(Auth::check() && Auth::user()->role === 'admin')
@@ -374,10 +377,7 @@
                     <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg></span>
                     <span>Reports</span>
                 </a>
-                <a href="{{ route('laporan.harian.index') }}" class="sidebar-link {{ request()->routeIs('laporan.harian.*') ? 'active' : '' }}">
-                    <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></span>
-                    <span>Laporan Harian</span>
-                </a>
+
                 <a href="{{ route('settings.index') }}" class="sidebar-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
                     <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg></span>
                     <span>Settings</span>
@@ -397,13 +397,13 @@
     <aside x-show="sidebarOpen" x-cloak
            x-transition:enter="transition ease-out duration-200" x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0"
            x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-x-0" x-transition:leave-end="-translate-x-full"
-           class="lg:hidden fixed left-0 z-50 bg-white border-r border-slate-200 w-64 shadow-2xl flex flex-col"
+           class="lg:hidden fixed left-0 z-50 bg-white border-r border-slate-200 w-72 max-w-[88vw] shadow-2xl flex flex-col"
            style="top: 64px; bottom: 0;"
            x-data="{
                verifikasiOpen: {{ $verifikasiSidebarOpen ? 'true' : 'false' }},
-               stockOpen: {{ request()->routeIs('stock.*') ? 'true' : 'false' }},
                ngOpen: {{ request()->routeIs('defects.*') || request()->routeIs('list-up-ng.*') ? 'true' : 'false' }},
-               kalibrasiOpen: {{ $kalibrasiSidebarOpen ? 'true' : 'false' }}
+               kalibrasiOpen: {{ $kalibrasiSidebarOpen ? 'true' : 'false' }},
+               inventoryOpen: {{ request()->routeIs('DataInventoryAlatUkur.*') ? 'true' : 'false' }}
            }">
         <div class="flex-1 overflow-y-auto sidebar-scroll py-4">
 
@@ -467,31 +467,15 @@
             </nav>
 
             @if(Auth::check() && Auth::user()->role === 'admin')
-            <p class="sidebar-section">Inventaris</p>
-            <nav class="px-3 space-y-1">
-                <button type="button" @click="stockOpen = !stockOpen" class="sidebar-link {{ request()->routeIs('stock.*') ? 'active' : '' }}">
-                    <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 12 3l9 4.5M4.5 9v9L12 21l7.5-3V9M12 21v-9m9-4.5-9 4.5-9-4.5" /></svg></span>
-                    <span class="flex-1 text-left">Manajemen Stok</span>
-                    <svg class="chevron w-4 h-4" :class="stockOpen ? 'rotate-90' : ''" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
-                </button>
-                <div x-show="stockOpen" x-cloak class="pl-3 space-y-1 mt-1">
-                    <a href="{{ route('stock.index') }}" @click="sidebarOpen = false" class="sidebar-sublink {{ request()->routeIs('stock.index', 'stock.import.form') ? 'active' : '' }}"><span class="dot"></span><span>Daftar Stok</span></a>
-                    <a href="{{ route('stock.summary') }}" @click="sidebarOpen = false" class="sidebar-sublink {{ request()->routeIs('stock.summary') ? 'active' : '' }}"><span class="dot"></span><span>Laporan Bulanan</span></a>
-                </div>
-            </nav>
-            @endif
+                @include('DataInventoryAlatUkur.Sidebar')
 
-            @if(Auth::check() && Auth::user()->role === 'admin')
             <p class="sidebar-section">Analitik & Setting</p>
             <nav class="px-3 space-y-1">
                 <a href="{{ route('reports.index') }}" @click="sidebarOpen = false" class="sidebar-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                     <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg></span>
                     <span>Reports</span>
                 </a>
-                <a href="{{ route('laporan.harian.index') }}" @click="sidebarOpen = false" class="sidebar-link {{ request()->routeIs('laporan.harian.*') ? 'active' : '' }}">
-                    <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></span>
-                    <span>Laporan Harian</span>
-                </a>
+
                 <a href="{{ route('settings.index') }}" @click="sidebarOpen = false" class="sidebar-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
                     <span class="icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg></span>
                     <span>Settings</span>
@@ -506,7 +490,7 @@
     </aside>
 
     <main :class="sidebarDesktopOpen ? '' : 'expanded'" class="main-content pt-16 min-h-screen">
-        <div class="p-4 sm:p-5 md:p-6">
+        <div class="min-w-0 p-3 sm:p-5 md:p-6">
             @yield('content')
         </div>
     </main>
