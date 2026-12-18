@@ -11,6 +11,16 @@
     <style>
         [x-cloak] { display: none !important; }
         body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+        .inventory-toolbar-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; min-width: 0; }
+        .inventory-toolbar-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; width: 100%; }
+        @media (min-width: 640px) {
+            .inventory-toolbar-actions { display: flex; flex-wrap: nowrap; }
+            .inventory-toolbar-actions > a { min-width: 96px; }
+        }
+        @media (min-width: 1280px) {
+            .inventory-toolbar-controls { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+            .inventory-toolbar-actions { width: auto; justify-content: flex-end; }
+        }
 
         select:not(.select2-hidden-accessible) {
             appearance: none !important;
@@ -67,6 +77,30 @@
             background-color: #0070f2;
             box-shadow: 0 0 0 3px rgba(0, 112, 242, 0.16);
         }
+        .sidebar-group-row { display: flex; align-items: stretch; width: 100%; border-radius: 6px; }
+        .sidebar-group-row > .sidebar-sublink { flex: 1; width: auto; min-width: 0; border-radius: 6px 0 0 6px; }
+        .sidebar-group-toggle {
+            display: flex; align-items: center; justify-content: center;
+            width: 32px; flex: 0 0 32px; padding: 8px;
+            border: 0; border-radius: 0 6px 6px 0;
+            background: transparent; color: #8296aa; cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .sidebar-group-toggle:hover { background: #edf5fc; color: #0054b5; }
+        .sidebar-group-row.active > .sidebar-group-toggle { background: #eaf3fc; color: #0054b5; }
+
+        .sidebar-toggle-icon { position: relative; display: block; width: 20px; height: 16px; color: #0f172a; }
+        .sidebar-toggle-icon span {
+            position: absolute; left: 1px; width: 18px; height: 2px;
+            border-radius: 9999px; background: currentColor;
+            transform-origin: center; transition: top 0.2s ease, transform 0.2s ease, opacity 0.15s ease;
+        }
+        .sidebar-toggle-icon span:nth-child(1) { top: 1px; }
+        .sidebar-toggle-icon span:nth-child(2) { top: 7px; }
+        .sidebar-toggle-icon span:nth-child(3) { top: 13px; }
+        .sidebar-toggle-icon.is-open span:nth-child(1) { top: 7px; transform: rotate(45deg); }
+        .sidebar-toggle-icon.is-open span:nth-child(2) { opacity: 0; transform: scaleX(0.25); }
+        .sidebar-toggle-icon.is-open span:nth-child(3) { top: 7px; transform: rotate(-45deg); }
 
         .chevron { transition: transform 0.2s ease; }
 
@@ -97,8 +131,106 @@
             color: #1d2d3e;
             font-weight: 700;
         }
-        .main-content table tbody tr:hover > td {
+        .main-content table tbody tr:not(.inventory-status-row):hover > td {
             background-color: #f0f7fd;
+        }
+        .main-content .inventory-status-row > td {
+            background-color: var(--inventory-status-color) !important;
+            color: #1e293b;
+        }
+        .main-content .inventory-ng-row > td {
+            background-color: #fee2e2 !important;
+        }
+        .main-content .inventory-ng-row > td:first-child {
+            background-color: #fee2e2 !important;
+            color: #991b1b;
+            font-weight: 700;
+        }
+        .main-content .inventory-action-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 26px;
+            padding: 4px 9px;
+            border: 1px solid;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 500;
+            line-height: 1;
+            text-decoration: none;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .main-content .inventory-action-edit {
+            border-color: #a5b4fc !important;
+            background-color: #e0e7ff !important;
+            color: #3730a3 !important;
+        }
+        .main-content .inventory-action-edit:hover {
+            border-color: #818cf8 !important;
+            background-color: #c7d2fe !important;
+            color: #312e81 !important;
+        }
+        .main-content .inventory-action-delete {
+            border-color: #fda4af !important;
+            background-color: #fff1f2 !important;
+            color: #be123c !important;
+            cursor: pointer;
+        }
+        .main-content .inventory-action-delete:hover {
+            border-color: #fb7185 !important;
+            background-color: #ffe4e6 !important;
+            color: #9f1239 !important;
+        }
+        .main-content .inventory-table-scroll {
+            overflow-x: auto;
+            scrollbar-color: #94a3b8 #f1f5f9;
+            scrollbar-width: thin;
+        }
+        .main-content .inventory-table {
+            width: 100%;
+            min-width: max-content;
+        }
+        .main-content .inventory-table-scroll::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .main-content .inventory-table-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .main-content .inventory-table-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border: 2px solid #f1f5f9;
+            border-radius: 9999px;
+        }
+        .main-content .inventory-table-scroll::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        .main-content .table-sticky-scroll,
+        .main-content .overflow-x-auto {
+            scrollbar-color: #94a3b8 #f1f5f9;
+            scrollbar-width: thin;
+            -webkit-overflow-scrolling: touch;
+        }
+        .main-content .table-sticky-scroll::-webkit-scrollbar,
+        .main-content .overflow-x-auto::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .main-content .table-sticky-scroll::-webkit-scrollbar-track,
+        .main-content .overflow-x-auto::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .main-content .table-sticky-scroll::-webkit-scrollbar-thumb,
+        .main-content .overflow-x-auto::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border: 2px solid #f1f5f9;
+            border-radius: 9999px;
+        }
+        .main-content .table-sticky-scroll::-webkit-scrollbar-thumb:hover,
+        .main-content .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
         }
 
         .main-content input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
@@ -197,7 +329,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 antialiased" x-data="{ sidebarOpen: false, sidebarDesktopOpen: true }">
+<body class="bg-slate-50 antialiased" x-data="{ sidebarOpen: false, sidebarDesktopOpen: true, sidebarIconOpen: window.innerWidth >= 1024 }" @resize.window="sidebarIconOpen = window.innerWidth >= 1024 ? sidebarDesktopOpen : sidebarOpen">
     @php
         $externalListUpSidebarContext = request('sidebar_context') === 'external-list-up';
         $internalCalibrationSidebarContext = request()->routeIs('verifikasi.periode.kalibrasi.*')
@@ -217,12 +349,10 @@
         <div class="h-full px-2 sm:px-4 lg:px-6 flex items-center gap-2 sm:gap-3">
             <div class="flex items-center gap-2 min-w-0 flex-1">
                 <button type="button"
-                        @click="if (window.innerWidth >= 1024) { sidebarDesktopOpen = !sidebarDesktopOpen } else { sidebarOpen = !sidebarOpen }"
-                        class="bg-slate-100 hover:bg-slate-200 rounded-lg p-2 shrink-0 transition">
-                    <svg x-show="!sidebarOpen" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700 lg:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
-                    <svg x-show="sidebarOpen" x-cloak xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-700 lg:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-                    <svg x-show="!sidebarDesktopOpen" xmlns="http://www.w3.org/2000/svg" class="hidden w-5 h-5 text-slate-700 lg:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
-                    <svg x-show="sidebarDesktopOpen" x-cloak xmlns="http://www.w3.org/2000/svg" class="hidden w-5 h-5 text-slate-700 lg:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                        @click="if (window.innerWidth >= 1024) { sidebarDesktopOpen = !sidebarDesktopOpen; sidebarIconOpen = sidebarDesktopOpen } else { sidebarOpen = !sidebarOpen; sidebarIconOpen = sidebarOpen }"
+                        aria-label="Buka atau tutup menu navigasi"
+                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-transparent p-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500">
+                    <span class="sidebar-toggle-icon" :class="sidebarIconOpen ? 'is-open' : ''" aria-hidden="true"><span></span><span></span><span></span></span>
                 </button>
 
                 <div class="shrink-0 flex items-center justify-center w-9 h-9 rounded-lg overflow-hidden">
@@ -367,6 +497,7 @@
             </nav>
 
             @if(Auth::check() && Auth::user()->role === 'admin')
+                <p class="sidebar-section">Data Inventory Alat Ukur</p>
                 @include('DataInventoryAlatUkur.Sidebar')
             @endif
 
@@ -467,6 +598,7 @@
             </nav>
 
             @if(Auth::check() && Auth::user()->role === 'admin')
+                <p class="sidebar-section">Data Inventory Alat Ukur</p>
                 @include('DataInventoryAlatUkur.Sidebar')
 
             <p class="sidebar-section">Analitik & Setting</p>
@@ -496,6 +628,14 @@
     </main>
 
     <script>
+        document.querySelectorAll('[data-auto-dismiss]').forEach((message) => {
+            window.setTimeout(() => {
+                message.style.transition = 'opacity 300ms ease';
+                message.style.opacity = '0';
+                window.setTimeout(() => message.remove(), 300);
+            }, 5000);
+        });
+
         document.addEventListener('input', function(e) {
             if (e.target.tagName === 'INPUT' && e.target.type === 'text') {
                 if (e.target.classList.contains('no-caps')) return;

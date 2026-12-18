@@ -22,6 +22,7 @@ use App\Http\Controllers\ExternalMachineListUpController;
 use App\Http\Controllers\ExternalMasterCalibratorListUpController; // <-- BARU: List Up Master Kalibrator
 use App\Http\Controllers\ListUpNgController;
 use App\Http\Controllers\DataInventoryAlatUkur\InventoryImportController;
+use App\Http\Controllers\DataInventoryAlatUkur\InventorySheetController;
 use App\Http\Controllers\DataInventoryAlatUkur\InventoryDashboardController;
 use App\Http\Controllers\DataInventoryAlatUkur\KedatanganController as InventoryKedatanganController;
 use App\Http\Controllers\DataInventoryAlatUkur\KeluarController as InventoryKeluarController;
@@ -84,6 +85,18 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         Route::get('/', [InventoryDashboardController::class, 'index'])->name('dashboard');
         Route::get('/import', [InventoryImportController::class, 'create'])->name('import.form');
         Route::post('/import', [InventoryImportController::class, 'store'])->name('import.store');
+        foreach (['spp', 'kedatangan', 'return_please_update', 'rekap_alat_ukur', 'masuk', 'keluar'] as $sheetKey) {
+            $sheetRoute = config("DataInventoryAlatUkur.sheets.{$sheetKey}.route");
+            Route::get("/{$sheetRoute}/import", [InventorySheetController::class, 'importForm'])
+                ->defaults('sheetKey', $sheetKey)
+                ->name("{$sheetRoute}.import.form");
+            Route::post("/{$sheetRoute}/import", [InventorySheetController::class, 'importStore'])
+                ->defaults('sheetKey', $sheetKey)
+                ->name("{$sheetRoute}.import.store");
+            Route::get("/{$sheetRoute}/export", [InventorySheetController::class, 'export'])
+                ->defaults('sheetKey', $sheetKey)
+                ->name("{$sheetRoute}.export");
+        }
         Route::get('/rekap-alat-ukur/lookup/{kode}', [InventoryRekapAlatUkurController::class, 'lookup'])
             ->name('rekap-alat-ukur.lookup');
         Route::resource('spp', InventorySppController::class)->except(['show']);

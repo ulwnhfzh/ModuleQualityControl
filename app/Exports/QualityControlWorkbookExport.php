@@ -2,6 +2,16 @@
 
 namespace App\Exports;
 
+use App\Exports\Calibration\ExternalExport;
+use App\Exports\Calibration\InternalExport;
+use App\Exports\Calibration\MachineExport;
+use App\Exports\DataNg\ToolDefectsExport;
+use App\Exports\InternalCalibration\InternalCalibrationListUpExport;
+use App\Exports\Production\ProductionDataExport;
+use App\Exports\Qc2\Qc2VerificationExport;
+use App\Exports\Tools\ToolsExport;
+use App\Exports\Verification\VerificationExport;
+use App\Exports\VerificationPeriod\VerificationPeriodExport;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
 class QualityControlWorkbookExport implements WithMultipleSheets

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Imports\VerificationSixMonthImport;
-use App\Imports\VerificationWorkbookRouter;
+use App\Imports\Verification\VerificationSixMonthImport;
+use App\Imports\Verification\VerificationWorkbookRouter;
 use App\Models\Verification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;

@@ -70,13 +70,13 @@
 
 <!-- TABEL DATA: tabel mengisi layar, header diam, hanya baris data yang bergerak -->
 <div class="w-full min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-    <div class="table-sticky-scroll table-fill-screen max-w-full w-full min-w-0">
+    <div id="production-horizontal-table" class="table-sticky-scroll table-fill-screen max-w-full w-full min-w-0">
         <table class="data-grid w-full min-w-[1800px] table-fixed border-collapse text-xs text-slate-700">
             <colgroup>
                 <col style="width:40px">
                 @if($selectedDivision === 'ALL')<col style="width:100px">@endif
                 <col style="width:150px"><col style="width:85px"><col style="width:95px">
-                <col style="width:90px"><col style="width:90px"><col style="width:130px"><col style="width:125px">
+                <col style="width:90px"><col style="width:90px"><col style="width:130px"><col style="width:125px"><col style="width:140px">
                 @for($monthColumn = 0; $monthColumn < 12; $monthColumn++)<col style="width:52px">@endfor
                 <col style="width:150px"><col style="width:121px">
             </colgroup>
@@ -93,6 +93,7 @@
                     <th rowspan="2" class="border px-2 py-3 align-middle">Number Reg</th>
                     <th rowspan="2" class="border px-2 py-3 text-center align-middle">Part Name</th>
                     <th rowspan="2" class="border px-2 py-3 text-center align-middle">Part Number</th>
+                    <th rowspan="2" class="border px-2 py-3 text-center align-middle">Adjustment</th>
                     <th colspan="12" class="border px-2 py-2">Result</th>
                     <th rowspan="2" class="border px-2 py-3 align-middle">Note</th>
                     <th rowspan="2" class="border px-2 py-3 align-middle text-center">Aksi</th>
@@ -129,6 +130,7 @@
                         <td class="border px-2 py-3">{{ $item->number_reg ?: '-' }}</td>
                         <td class="border px-2 py-3"><span class="block truncate" title="{{ $item->part_name ?: '-' }}">{{ $item->part_name ?: '-' }}</span></td>
                         <td class="border px-2 py-3"><span class="block truncate" title="{{ $item->part_number ?: '-' }}">{{ $item->part_number ?: '-' }}</span></td>
+                        <td class="border px-2 py-3 font-semibold" style="{{ $item->adjustmentMarkingStyle() }}"><span class="block truncate" title="{{ $item->adjustment ?: '-' }}">{{ $item->adjustment ?: '-' }}</span></td>
 
                         @foreach(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'] as $month)
                             @php($resultStatus = $item->resultStatus($month))
@@ -158,7 +160,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ $selectedDivision === 'ALL' ? '23' : '22' }}" class="px-4 py-12 text-center text-slate-500">
+                        <td colspan="{{ $selectedDivision === 'ALL' ? '24' : '23' }}" class="px-4 py-12 text-center text-slate-500">
                             Belum ada data untuk pencarian ini.
                         </td>
                     </tr>

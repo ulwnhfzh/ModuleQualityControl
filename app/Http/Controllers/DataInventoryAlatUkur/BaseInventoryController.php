@@ -48,7 +48,7 @@ abstract class BaseInventoryController extends Controller
             'headers' => array_keys($this->columns()),
             'rows' => $rows,
             'paginator' => $paginator,
-            'tahun' => $request->integer('tahun') ?: null,
+            'tahun' => $request->integer('tahun') ?: (int) date('Y'),
             'bulan' => $request->integer('bulan') ?: null,
             'tahunOptions' => range((int) date('Y'), 2023),
         ], $this->extraIndexData($request)));
@@ -61,7 +61,7 @@ abstract class BaseInventoryController extends Controller
             return $query;
         }
 
-        $tahun = $request->integer('tahun') ?: null;
+        $tahun = $request->integer('tahun') ?: (int) date('Y');
         $bulan = $request->integer('bulan') ?: null;
 
         if ($column === 'year') {
@@ -71,9 +71,7 @@ abstract class BaseInventoryController extends Controller
             return $query;
         }
 
-        if ($tahun) {
-            $query->whereYear($column, $tahun);
-        }
+        $query->whereYear($column, $tahun);
         if ($bulan) {
             $query->whereMonth($column, $bulan);
         }
@@ -97,7 +95,8 @@ abstract class BaseInventoryController extends Controller
 
         foreach ($this->columns() as $header => [$key, $type]) {
             $row[$header] = match ($type) {
-                'auto' => $no,
+                // Nomor tabel mengikuti hasil filter agar kembali ke 1 tiap tahun.
+                'auto' => $this->present($no),
                 'computed' => $computed[$key] ?? null,
                 'from_rekap' => $model->rekap?->{$key},
                 default => $this->present($model->{$key} ?? null),

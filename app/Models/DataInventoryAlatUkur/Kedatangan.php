@@ -3,6 +3,7 @@
 namespace App\Models\DataInventoryAlatUkur;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Services\DataInventoryAlatUkur\KedatanganNgSyncService;
 
 class Kedatangan extends Model
 {
@@ -11,12 +12,33 @@ class Kedatangan extends Model
     protected $fillable = [
         'no', 'received_date', 'spp_number', 'tool_name', 'type', 'size', 'number_seri',
         'number_reg', 'part_name', 'part_number', 'process_name', 'status_order', 'maker', 'source_key',
-        'dept', 'distribution_date', 'note', 'klasifikasi', 'schedule_type',
-        'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec',
+        'dept', 'status_ng_ok', 'status_ng_at', 'distribution_date', 'note',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $kedatangan): void {
+            $newStatus = strtoupper(trim((string) $kedatangan->status_ng_ok));
+            $oldStatus = strtoupper(trim((string) $kedatangan->getOriginal('status_ng_ok')));
+
+            if ($newStatus === 'NG' && $oldStatus !== 'NG') {
+                $kedatangan->status_ng_at = now();
+            }
+        });
+
+        static::saved(function (self $kedatangan): void {
+            if (strtoupper(trim((string) $kedatangan->status_ng_ok)) === 'NG') {
+                app(KedatanganNgSyncService::class)->sync($kedatangan);
+            }
+        });
+    }
 
     protected function casts(): array
     {
-        return ['received_date' => 'date', 'distribution_date' => 'date'];
+        return [
+            'received_date' => 'date',
+            'status_ng_at' => 'datetime',
+            'distribution_date' => 'date',
+        ];
     }
 }

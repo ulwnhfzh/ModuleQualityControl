@@ -491,7 +491,7 @@
                 labels: ['PLAN', 'ACTUAL', 'BEFORE'],
                 datasets: [
                     { type: 'bar', label: 'QTY', data: [plan, actual, Math.max(before, 0)], backgroundColor: [colors.plan, colors.actual, colors.before], borderColor: [darken(colors.plan, 0.15), darken(colors.actual, 0.15), darken(colors.before, 0.15)], borderWidth: 1, barPercentage: 0.8, categoryPercentage: 0.8, maxBarThickness: 38, yAxisID: 'y' },
-                    { type: 'line', label: 'PERCENTAGE', data: percentages, borderColor: colors.line, backgroundColor: colors.line, borderWidth: 2, pointRadius: 4, tension: 0, yAxisID: 'y1' },
+                    { type: 'line', label: 'PERCENTAGE', data: percentages, borderColor: colors.line, backgroundColor: colors.line, borderWidth: 2, borderCapStyle: 'round', borderJoinStyle: 'round', pointRadius: 3, pointHoverRadius: 5, tension: 0.3, yAxisID: 'y1' },
                 ],
             },
             plugins: [achievementValueLabels],

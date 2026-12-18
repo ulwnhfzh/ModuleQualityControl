@@ -6,8 +6,8 @@ use App\Models\ProductionData;
 use App\Models\InternalVerificationSchedule;
 use App\Services\ListUpNgStatusSynchronizer;
 use Illuminate\Http\Request;
-use App\Exports\ProductionDataExport;
-use App\Imports\ProductionDataImport;
+use App\Exports\Production\ProductionDataExport;
+use App\Imports\Production\ProductionDataImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\DB;
 
@@ -128,7 +128,8 @@ class ProductionDataController extends Controller
         $validated = $request->validate([
             'division' => 'required|string', 'category' => 'required|string|max:255', 'year' => 'required|integer|between:2000,2100',
             'tool_name' => 'required|string', 'type' => 'required|string', 'size' => 'required|string',
-            'number_seri' => 'nullable|string', 'number_reg' => 'nullable|string', 'part_name' => 'nullable|string', 'part_number' => 'nullable|string', 'note' => 'nullable|string',
+            'number_seri' => 'nullable|string', 'number_reg' => 'nullable|string', 'part_name' => 'nullable|string', 'part_number' => 'nullable|string',
+            'adjustment' => 'nullable|string|max:255', 'note' => 'nullable|string',
         ]);
         $validated['category'] = $this->normalizeProductionCategory($validated['category']);
         $validated['is_year_template'] = false;
@@ -167,7 +168,8 @@ class ProductionDataController extends Controller
         $validated = $request->validate([
             'division' => 'required|string', 'category' => 'required|string|max:255', 'year' => 'required|integer|between:2000,2100',
             'tool_name' => 'required|string', 'type' => 'required|string', 'size' => 'required|string',
-            'number_seri' => 'nullable|string', 'number_reg' => 'nullable|string', 'part_name' => 'nullable|string', 'part_number' => 'nullable|string', 'note' => 'nullable|string',
+            'number_seri' => 'nullable|string', 'number_reg' => 'nullable|string', 'part_name' => 'nullable|string', 'part_number' => 'nullable|string',
+            'adjustment' => 'nullable|string|max:255', 'note' => 'nullable|string',
         ]);
         $validated['category'] = $this->normalizeProductionCategory($validated['category']);
         $validated['is_year_template'] = false;

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Imports\AnnualStatusWorkbookImport;
+use App\Imports\Shared\AnnualStatusWorkbookImport;
 use App\Models\ExternalCalibrationListUp;
 use App\Models\InternalCalibrationListUp;
 use App\Models\InternalVerificationSchedule;

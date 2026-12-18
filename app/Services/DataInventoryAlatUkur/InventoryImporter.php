@@ -171,7 +171,7 @@ class InventoryImporter
 
     private function importKedatangan(Worksheet $s): void
     {
-        $g = $this->grid($s, 'AE');
+        $g = $this->grid($s, 'Q');
         for ($r = 3; $r <= count($g); $r++) {
             $tool = $this->txt($this->col($g, $r, 'E'));
             if ($tool === null) {
@@ -194,20 +194,6 @@ class InventoryImporter
                 'dept' => $this->txt($this->col($g, $r, 'O')),
                 'distribution_date' => $this->date($this->col($g, $r, 'P')),
                 'note' => $this->txt($this->col($g, $r, 'Q')),
-                'klasifikasi' => $this->txt($this->col($g, $r, 'R')),
-                'schedule_type' => $this->txt($this->col($g, $r, 'S')),
-                'jan' => $this->monthValue($this->col($g, $r, 'T')),
-                'feb' => $this->monthValue($this->col($g, $r, 'U')),
-                'mar' => $this->monthValue($this->col($g, $r, 'V')),
-                'apr' => $this->monthValue($this->col($g, $r, 'W')),
-                'may' => $this->monthValue($this->col($g, $r, 'X')),
-                'jun' => $this->monthValue($this->col($g, $r, 'Y')),
-                'jul' => $this->monthValue($this->col($g, $r, 'Z')),
-                'aug' => $this->monthValue($this->col($g, $r, 'AA')),
-                'sep' => $this->monthValue($this->col($g, $r, 'AB')),
-                'oct' => $this->monthValue($this->col($g, $r, 'AC')),
-                'nov' => $this->monthValue($this->col($g, $r, 'AD')),
-                'dec' => $this->monthValue($this->col($g, $r, 'AE')),
             ]);
             $this->bump('kedatangan');
         }
@@ -266,17 +252,6 @@ class InventoryImporter
         $lastColumn ??= $s->getHighestDataColumn();
         $range = 'A1:' . $lastColumn . $maxRow;
         return $s->rangeToArray($range, null, false, false, false);
-    }
-
-    private function monthValue(mixed $value): ?string
-    {
-        if ($value === null || $value === '') {
-            return null;
-        }
-        if (is_numeric($value) && (float) $value > 10000) {
-            return $this->date($value);
-        }
-        return $this->txt($value);
     }
 
     private function cell(array $g, int $row, int $col): mixed

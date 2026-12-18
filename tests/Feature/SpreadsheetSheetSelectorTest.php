@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Imports\InternalImport;
-use App\Imports\ProductionDataImport;
-use App\Imports\SpreadsheetImportHeaders;
-use App\Imports\SpreadsheetInput;
-use App\Imports\SpreadsheetSheetSelector;
+use App\Imports\Calibration\InternalImport;
+use App\Imports\Production\ProductionDataImport;
+use App\Imports\Shared\SpreadsheetImportHeaders;
+use App\Imports\Shared\SpreadsheetInput;
+use App\Imports\Shared\SpreadsheetSheetSelector;
 use App\Models\Internal;
 use App\Models\ProductionData;
 use Illuminate\Foundation\Testing\RefreshDatabase;

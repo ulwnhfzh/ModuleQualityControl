@@ -287,6 +287,17 @@
         white-space: nowrap;
     }
 
+    /* Inventory tables keep readable column widths instead of squeezing every field. */
+    main .table-sticky-scroll table.inventory-table {
+        width: max-content;
+        min-width: 100%;
+        table-layout: fixed;
+    }
+
+    main .table-sticky-scroll table.inventory-table tbody td {
+        max-width: 180px;
+    }
+
     /* Sel yang berisi tombol, link, atau form tidak dipotong */
     main .table-sticky-scroll table tbody td:has(a, button, form, input, select, span.rounded) {
         max-width: none;

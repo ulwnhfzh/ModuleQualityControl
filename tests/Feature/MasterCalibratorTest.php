@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Exports\MasterCalibratorExport;
+use App\Exports\MasterCalibrator\MasterCalibratorExport;
 use App\Models\MasterCalibrator;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

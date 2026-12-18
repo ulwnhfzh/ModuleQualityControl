@@ -23,6 +23,6 @@ class SppController extends BaseInventoryController
 
     protected function defaults(): array
     {
-        return ['year' => (int) date('Y')];
+        return ['year' => (int) date('Y'), 'status_spp' => 'OPEN'];
     }
 }

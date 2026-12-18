@@ -13,7 +13,7 @@ use App\Models\InternalCalibrationListUp;
 use App\Models\ToolDefect;
 use App\Models\InternalVerificationSchedule;
 use App\Models\Qc2Verification;
-use App\Exports\ActivityLogExport;
+use App\Exports\Reports\ActivityLogExport;
 use App\Exports\QualityControlWorkbookExport;
 use App\Models\User;
 use App\Traits\LogsActivity;

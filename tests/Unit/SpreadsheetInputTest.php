@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Imports\SpreadsheetInput;
+use App\Imports\Shared\SpreadsheetInput;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 

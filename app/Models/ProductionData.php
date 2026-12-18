@@ -13,7 +13,7 @@ class ProductionData extends Model
 
     protected $fillable = [
         'division', 'category', 'year', 'is_year_template', 'tool_name', 'type', 'size', 'number_seri', 'number_reg',
-        'part_name', 'part_number', 'jan', 'feb', 'mar', 'apr', 'may', 'jun', 
+        'part_name', 'part_number', 'adjustment', 'jan', 'feb', 'mar', 'apr', 'may', 'jun',
         'jul', 'aug', 'sep', 'oct', 'nov', 'dec', 'note'
     ];
 
@@ -37,5 +37,24 @@ class ProductionData extends Model
         }
 
         return null;
+    }
+
+    public function adjustmentMarkingStyle(): string
+    {
+        $adjustment = strtoupper(trim((string) $this->adjustment));
+
+        if ($adjustment === '') {
+            return '';
+        }
+
+        if (str_contains($adjustment, 'PROGRESS')) {
+            return 'background-color: #fff2cc; color: #7f6000;';
+        }
+
+        if (str_contains($adjustment, 'VERIFIKASI') || str_contains($adjustment, 'KALIBRASI')) {
+            return 'background-color: #d9ead3; color: #274e13;';
+        }
+
+        return 'background-color: #fce4d6; color: #783f04;';
     }
 }

@@ -23,6 +23,8 @@ Workbook sumber juga memuat empat sheet grafik: `GRAFIK SPP 2026`, `GRAFIK SPP 2
 
 Kolom dasar mencatat tahun, status SPP, nama/type/ukuran alat, nama dan nomor part, proses, status order, shop, jumlah, order, maker, dan nomor SPP. Kolom berikutnya mengelompokkan tanggal progres tanda tangan SPP dan progres pembuatan PO, termasuk status, kuantitas, tanggal penerimaan, catatan, dan status order akhir. Header progres ditampilkan bertingkat untuk mengikuti workbook.
 
+`STATUS SPP` menyediakan pilihan `OPEN`, `REVISE`, `CLOSED`, `CANCEL`, `PROGRESS`, dan `PENDING`. Warna seluruh baris mengikuti legenda workbook: putih, pink, biru, kuning, oranye, dan ungu keabu-abuan. Data SPP baru dimulai dengan status `OPEN`; admin dapat mengubahnya kapan saja.
+
 ### KEDATANGAN
 
 Mencatat tanggal diterima, nomor SPP, identitas alat, maker, departemen, tanggal distribusi ke produksi, catatan, klasifikasi, dan periode pengecekan. Kolom Januari sampai Desember menyimpan jadwal/nilai bulanan sesuai baris periode pada workbook.

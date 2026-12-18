@@ -3,7 +3,7 @@
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
-use App\Imports\ProductionDataFolderImport;
+use App\Imports\Production\ProductionDataFolderImport;
 use App\Services\ReminderService;
 use Carbon\Carbon;
 

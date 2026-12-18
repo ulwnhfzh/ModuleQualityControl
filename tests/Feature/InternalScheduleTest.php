@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Exports\InternalExport;
+use App\Exports\Calibration\InternalExport;
 use App\Models\Internal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Exports\ToolDefectsExport;
-use App\Imports\ToolDefectsImport;
+use App\Exports\DataNg\ToolDefectsExport;
+use App\Imports\DataNg\ToolDefectsImport;
 use App\Models\ListUpNg;
 use App\Models\ProductionData;
 use App\Models\ToolDefect;

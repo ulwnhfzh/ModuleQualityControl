@@ -83,6 +83,10 @@
                         <input type="text" name="part_number" class="w-full rounded-lg border-slate-300 text-sm focus:ring-blue-500 focus:border-blue-500" value="{{ old('part_number', $item->part_number) }}">
                     </div>
                     <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Adjustment</label>
+                        <input type="text" name="adjustment" class="w-full rounded-lg border-slate-300 text-sm focus:ring-blue-500 focus:border-blue-500" value="{{ old('adjustment', $item->adjustment) }}" placeholder="ON PROGRESS / DIVERIFIKASI / KALIBRASI / lainnya">
+                    </div>
+                    <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Number Seri</label>
                         <input type="text" name="number_seri" class="w-full rounded-lg border-slate-300 text-sm focus:ring-blue-500 focus:border-blue-500" value="{{ old('number_seri', $item->number_seri) }}">
                     </div>

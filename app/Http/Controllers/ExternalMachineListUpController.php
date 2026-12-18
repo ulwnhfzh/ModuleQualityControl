@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Exports\ExternalMachineExport;
-use App\Imports\SpreadsheetInput;
+use App\Exports\ExternalCalibration\ExternalMachineExport;
+use App\Imports\Shared\SpreadsheetInput;
 use App\Models\ExternalMachineListUp;
 use Carbon\Carbon;
 use Illuminate\Http\Request;

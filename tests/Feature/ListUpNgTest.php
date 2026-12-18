@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Imports\ListUpNgImport;
-use App\Imports\ProductionDataFolderImport;
-use App\Imports\SpreadsheetSheetSelector;
+use App\Imports\DataNg\ListUpNgImport;
+use App\Imports\Production\ProductionDataFolderImport;
+use App\Imports\Shared\SpreadsheetSheetSelector;
 use App\Models\InternalCalibrationListUp;
 use App\Models\InternalVerificationSchedule;
 use App\Models\ListUpNg;
@@ -13,7 +13,7 @@ use App\Models\ToolDefect;
 use App\Models\User;
 use App\Services\EquipmentIdentityMatcher;
 use App\Services\ListUpNgStatusSynchronizer;
-use App\Exports\ListUpNgExport;
+use App\Exports\DataNg\ListUpNgExport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
