@@ -26,13 +26,22 @@ class DashboardService
     private const BULAN = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
     /** Data utama dashboard. Jadwal dan mesin memakai logika yang sama dengan email dan halaman Notification. */
-    public function build(int $tahun): array
+    public function build(int $tahun, ?int $bulan = null): array
     {
         $today = Carbon::today()->startOfDay();
         $jadwal = $this->jadwal($today);
         $doneMachineIds = app(ReminderService::class)->doneMachineIds($today);
         $mesin = $this->mesin($today, $doneMachineIds);
+        if ($bulan !== null) {
+            $jadwal = $jadwal->filter(fn (array $row) => $this->matchesDateFilter($row['tanggal_iso'], $tahun, $bulan))->values();
+            $mesin = $mesin->filter(fn (array $row) => $this->matchesDateFilter($row['tanggal_iso'], $tahun, $bulan))->values();
+        }
         $expiredDaftar = $this->expiredItems($tahun, $today);
+        if ($bulan !== null) {
+            foreach ($expiredDaftar as $key => $items) {
+                $expiredDaftar[$key] = array_values(array_filter($items, fn (array $row) => $this->matchesDateFilter($row['tanggal_iso'], $tahun, $bulan)));
+            }
+        }
 
         $tindakan = $jadwal->concat($mesin)
             ->filter(fn (array $r) => $r['sisa'] >= -self::LATE_LIMIT_DAYS && $r['sisa'] <= $r['batas'])
@@ -41,17 +50,184 @@ class DashboardService
             ->values()
             ->all();
 
-        $hasil = $this->hasilCapaian($tahun);
+        $hasil = $this->hasilCapaian($tahun, $bulan);
+        $ringkasan = $this->kartuUtama($tahun, $hasil, $bulan);
+        $pareto = $this->pareto($tahun, $jadwal, $mesin, $bulan);
+        $jadwalAktif = $jadwal->concat($mesin);
+        $jumlahAlat = $ringkasan['master']['small_tool']
+            + $ringkasan['master']['master_calibrator']
+            + $ringkasan['master']['mesin'];
+        $jumlahJatuhTempo = $jadwalAktif->filter(fn (array $r) => $r['sisa'] >= 0)->count();
+        $jumlahTerlambat = array_sum(array_map('count', $expiredDaftar));
+        $jumlahNgQuery = ListUpNg::where('tahun', $tahun);
+        if ($bulan !== null) {
+            $jumlahNgQuery->whereMonth('ng_date', $bulan);
+        }
+        $jumlahNg = $jumlahNgQuery->count();
+
+        $jadwalVerifikasi = InternalVerificationSchedule::where('tahun', $tahun)->get([
+            'period1_next_verification_date', 'period2_next_verification_date',
+        ]);
+        $jadwalQc2 = Qc2Verification::where('tahun', $tahun)->get([
+            'period1_next_verification_date',
+        ]);
+        $jadwalKalibrasiDaftar = $this->jadwalKalibrasi($tahun, $bulan);
+        $jumlahJadwalVerifikasi = $this->countScheduleDates($jadwalVerifikasi, [
+            'period1_next_verification_date', 'period2_next_verification_date',
+        ], $tahun, $bulan) + $this->countScheduleDates($jadwalQc2, ['period1_next_verification_date'], $tahun, $bulan);
+        $jumlahJadwalKalibrasi = count($jadwalKalibrasiDaftar);
+
+        $monthlyNg = array_combine(array_slice(self::BULAN, 1), array_fill(0, 12, 0));
+        foreach ($pareto['bulan']['labels'] as $index => $label) {
+            $monthlyNg[$label] = (int) $pareto['bulan']['values'][$index];
+        }
+        if ($bulan !== null) {
+            $namaBulan = self::BULAN[$bulan];
+            $monthlyNg = [$namaBulan => $monthlyNg[$namaBulan] ?? 0];
+        }
+
+        $statusChart = $this->statusChart($tahun, $bulan);
 
         return [
             'tindakan' => $tindakan,
             'hasil' => $hasil,
-            'ringkasan' => $this->kartuUtama($tahun, $hasil),
+            'ringkasan' => $ringkasan,
+            'dashboard_kpi' => [
+                'jadwal_verifikasi' => $jumlahJadwalVerifikasi,
+                'jadwal_kalibrasi' => $jumlahJadwalKalibrasi,
+                'jatuh_tempo' => $jumlahJatuhTempo,
+                'terlambat' => $jumlahTerlambat,
+                'ng' => $jumlahNg,
+            ],
+            'jadwal_kalibrasi_daftar' => $jadwalKalibrasiDaftar,
+            'jadwal_kalibrasi_perusahaan' => collect($jadwalKalibrasiDaftar)->pluck('perusahaan')->filter()->unique()->sort()->values()->all(),
+            'jadwal_kalibrasi_jenis' => collect($jadwalKalibrasiDaftar)->pluck('jenis')->filter()->unique()->sort()->values()->all(),
+            'dashboard_charts' => [
+                'ng_bulanan' => ['labels' => array_keys($monthlyNg), 'values' => array_values($monthlyNg)],
+                'status_pemeriksaan' => $statusChart,
+                'ng_divisi' => ['labels' => $pareto['divisi']['labels'], 'values' => $pareto['divisi']['values']],
+            ],
             'expired' => array_map(fn (array $l) => count($l), $expiredDaftar),
             'expired_daftar' => $expiredDaftar,
-            'pareto' => $this->pareto($tahun, $jadwal, $mesin),
+            'pareto' => $pareto,
             'warna_periode' => $this->warnaPeriode($tahun, $today),
         ];
+    }
+
+    /** Hitung jumlah tanggal jatuh tempo pada tahun dan bulan yang dipilih. */
+    private function countScheduleDates(Collection $rows, array $fields, int $tahun, ?int $bulan): int
+    {
+        $count = 0;
+        foreach ($rows as $row) {
+            foreach ($fields as $field) {
+                $value = $row->getAttribute($field);
+                if (! $value) {
+                    continue;
+                }
+                try {
+                    $date = Carbon::parse($value);
+                } catch (\Throwable) {
+                    continue;
+                }
+                if ((int) $date->year === $tahun && ($bulan === null || (int) $date->month === $bulan)) {
+                    $count++;
+                }
+            }
+        }
+        return $count;
+    }
+
+    /** Daftar tanggal kalibrasi berikutnya untuk rincian kartu Dashboard. */
+    private function jadwalKalibrasi(int $tahun, ?int $bulan): array
+    {
+        $items = collect();
+        $tambahkan = function ($rows, string $jenis, ?string $perusahaan, array $tanggalFields) use ($items, $tahun, $bulan): void {
+            foreach ($rows as $row) {
+                foreach ($tanggalFields as [$field, $periode]) {
+                    $tanggal = $row->getAttribute($field);
+                    if (! $this->matchesDateFilter($tanggal, $tahun, $bulan)) continue;
+                    $date = Carbon::parse($tanggal);
+                    $items->push([
+                        'jenis' => $jenis,
+                        'perusahaan' => $perusahaan ?? ($row->company ?: 'Eksternal'),
+                        'alat' => $row->tool_name ?: '-',
+                        'shop' => $row->shop ?: '-',
+                        'periode' => $periode,
+                        'tanggal' => $this->tanggal($date->toDateString()),
+                        'tanggal_sort' => $date->toDateString(),
+                    ]);
+                }
+            }
+        };
+
+        $internal = InternalCalibrationListUp::where('tahun', $tahun)
+            ->get(['company', 'tool_name', 'shop', 'next_calibration_date', 'period2_next_calibration_date']);
+        $tambahkan($internal, 'Kalibrasi internal', null, [
+            ['next_calibration_date', 'Periode 1'],
+            ['period2_next_calibration_date', 'Periode 2'],
+        ]);
+        $tambahkan(
+            ExternalCalibrationListUp::where('tahun', $tahun)->get(['tool_name', 'shop', 'next_calibration_date']),
+            'Small Tool eksternal', 'Eksternal', [['next_calibration_date', '']]
+        );
+        $tambahkan(
+            ExternalMachineListUp::where('tahun', $tahun)->get(['tool_name', 'shop', 'next_calibration_date']),
+            'Mesin eksternal', 'Eksternal', [['next_calibration_date', '']]
+        );
+        $tambahkan(
+            ExternalMasterCalibratorListUp::where('tahun', $tahun)->get(['tool_name', 'shop', 'next_calibration_date']),
+            'Master kalibrator eksternal', 'Eksternal', [['next_calibration_date', '']]
+        );
+
+        return $items->sortBy('tanggal_sort')->values()->map(fn (array $item) => collect($item)->except('tanggal_sort')->all())->all();
+    }
+
+    private function matchesDateFilter(mixed $value, int $tahun, ?int $bulan): bool
+    {
+        if (! $value) return false;
+        try { $date = Carbon::parse($value); } catch (\Throwable) { return false; }
+        return (int) $date->year === $tahun && ($bulan === null || (int) $date->month === $bulan);
+    }
+
+    /** Data status yang tanggal pemeriksaannya jatuh pada bulan terpilih. */
+    private function statusChart(int $tahun, ?int $bulan): array
+    {
+        $definitions = [
+            'Kalibrasi internal' => [
+                InternalCalibrationListUp::where('tahun', $tahun)->get(['jgm', 'calibration_date', 'period2_jgm', 'period2_calibration_date']),
+                [['jgm', 'calibration_date'], ['period2_jgm', 'period2_calibration_date']],
+            ],
+            'Verifikasi internal' => [
+                InternalVerificationSchedule::where('tahun', $tahun)->get(['period1_jgm', 'period1_verification_date', 'period2_jgm', 'period2_verification_date']),
+                [['period1_jgm', 'period1_verification_date'], ['period2_jgm', 'period2_verification_date']],
+            ],
+            'Verifikasi QC2' => [
+                Qc2Verification::where('tahun', $tahun)->get(['period1_jgm', 'period1_verification_date']),
+                [['period1_jgm', 'period1_verification_date']],
+            ],
+        ];
+
+        $result = ['labels' => [], 'ok' => [], 'ng' => [], 'belum' => []];
+        foreach ($definitions as $label => [$rows, $pairs]) {
+            $statuses = collect();
+            foreach ($rows as $row) {
+                foreach ($pairs as [$statusField, $dateField]) {
+                    $dateValue = $row->getAttribute($dateField);
+                    if ($bulan !== null) {
+                        if (! $dateValue) continue;
+                        try { $date = Carbon::parse($dateValue); } catch (\Throwable) { continue; }
+                        if ((int) $date->year !== $tahun || (int) $date->month !== $bulan) continue;
+                    }
+                    $statuses->push($row->getAttribute($statusField));
+                }
+            }
+            $counts = $this->rekapStatus($statuses);
+            $result['labels'][] = $label;
+            $result['ok'][] = $counts['ok'];
+            $result['ng'][] = $counts['ng'];
+            $result['belum'][] = $counts['belum'];
+        }
+        return $result;
     }
 
     /**
@@ -146,6 +322,7 @@ class DashboardService
             'nama' => $nama ?: '-',
             'detail' => collect([$shop ? 'Shop: ' . $shop : null, $company])->filter()->implode(' · ') ?: null,
             'jatuh_tempo' => $this->tanggal($due->toDateString()),
+            'tanggal_iso' => $due->toDateString(),
             'terakhir' => $terakhir ? $this->tanggal(Carbon::parse($terakhir)->toDateString()) : 'Belum ada',
             'keterangan' => 'Terlambat ' . $hari . ' hari',
             'sort' => $due->timestamp,
@@ -183,7 +360,7 @@ class DashboardService
      * Hasil OK, NG, dan belum ada hasil untuk kalibrasi dan verifikasi.
      * Item NG berarti perlu direvisi, jadi daftarnya ditampilkan di dashboard.
      */
-    public function hasilCapaian(int $tahun): array
+    public function hasilCapaian(int $tahun, ?int $bulan = null): array
     {
         $kalibrasi = InternalCalibrationListUp::where('tahun', $tahun)
             ->get(['tool_name', 'shop', 'company', 'calibration_date', 'jgm']);
@@ -194,16 +371,25 @@ class DashboardService
         $qc2 = Qc2Verification::where('tahun', $tahun)
             ->get(['tool_name', 'shop', 'company', 'period1_verification_date', 'period1_jgm']);
 
+        $verifikasiP1 = $verifikasiInternal;
+        $verifikasiP2 = $verifikasiInternal;
+        if ($bulan !== null) {
+            $kalibrasi = $kalibrasi->filter(fn ($row) => $this->matchesDateFilter($row->calibration_date, $tahun, $bulan))->values();
+            $verifikasiP1 = $verifikasiInternal->filter(fn ($row) => $this->matchesDateFilter($row->period1_verification_date, $tahun, $bulan))->values();
+            $verifikasiP2 = $verifikasiInternal->filter(fn ($row) => $this->matchesDateFilter($row->period2_verification_date, $tahun, $bulan))->values();
+            $qc2 = $qc2->filter(fn ($row) => $this->matchesDateFilter($row->period1_verification_date, $tahun, $bulan))->values();
+        }
+
         $kartu = [
             'kalibrasi' => ['judul' => 'Kalibrasi internal', 'rekap' => $this->rekapStatus($kalibrasi->pluck('jgm'))],
             'verifikasi_internal' => [
                 'judul' => 'Verifikasi internal',
                 'rekap' => $this->rekapStatus(
-                    $verifikasiInternal->pluck('period1_jgm')->concat($verifikasiInternal->pluck('period2_jgm'))
+                    $verifikasiP1->pluck('period1_jgm')->concat($verifikasiP2->pluck('period2_jgm'))
                 ),
             ],
-            'verifikasi_p1' => ['judul' => 'Verifikasi internal periode 1', 'rekap' => $this->rekapStatus($verifikasiInternal->pluck('period1_jgm'))],
-            'verifikasi_p2' => ['judul' => 'Verifikasi internal periode 2', 'rekap' => $this->rekapStatus($verifikasiInternal->pluck('period2_jgm'))],
+            'verifikasi_p1' => ['judul' => 'Verifikasi internal periode 1', 'rekap' => $this->rekapStatus($verifikasiP1->pluck('period1_jgm'))],
+            'verifikasi_p2' => ['judul' => 'Verifikasi internal periode 2', 'rekap' => $this->rekapStatus($verifikasiP2->pluck('period2_jgm'))],
             'qc2' => ['judul' => 'Verifikasi QC2', 'rekap' => $this->rekapStatus($qc2->pluck('period1_jgm'))],
         ];
 
@@ -216,10 +402,10 @@ class DashboardService
         }
 
         foreach ($verifikasiInternal as $r) {
-            if ($this->statusOf($r->period1_jgm) === 'NG') {
+            if (($bulan === null || $this->matchesDateFilter($r->period1_verification_date, $tahun, $bulan)) && $this->statusOf($r->period1_jgm) === 'NG') {
                 $ng->push($this->barisNg('Verifikasi internal P1', $r->tool_name, $r->shop, $r->company, $r->period1_verification_date));
             }
-            if ($this->statusOf($r->period2_jgm) === 'NG') {
+            if (($bulan === null || $this->matchesDateFilter($r->period2_verification_date, $tahun, $bulan)) && $this->statusOf($r->period2_jgm) === 'NG') {
                 $ng->push($this->barisNg('Verifikasi internal P2', $r->tool_name, $r->shop, $r->company, $r->period2_verification_date));
             }
         }
@@ -278,18 +464,21 @@ class DashboardService
     }
 
     /** Data empat kartu utama: master calibrator, kalibrasi internal, verifikasi, dan pencapaian. */
-    public function kartuUtama(int $tahun, array $hasil): array
+    public function kartuUtama(int $tahun, array $hasil, ?int $bulan = null): array
     {
+        $kolomBulan = [1 => 'jan', 2 => 'feb', 3 => 'mar', 4 => 'apr', 5 => 'may', 6 => 'jun', 7 => 'jul', 8 => 'aug', 9 => 'sep', 10 => 'oct', 11 => 'nov', 12 => 'dec'];
+        $kolomJumlah = $bulan === null ? 'qty' : $kolomBulan[$bulan];
         $kalibrasi = Internal::where('tahun', $tahun)
-            ->selectRaw('company, SUM(qty) as nilai')
+            ->selectRaw('company, SUM(`' . $kolomJumlah . '`) as nilai')
             ->groupBy('company')
             ->orderByDesc('nilai')
             ->get()
             ->map(fn ($r) => ['nama' => $r->company ?: '-', 'nilai' => (int) $r->nilai])
             ->values();
 
+        $kolomRealisasi = $bulan === null ? 'total' : $kolomBulan[$bulan];
         $realisasi = Verification::where('tahun', $tahun)
-            ->selectRaw('company, tipe, COUNT(*) as jumlah, SUM(total) as pcs')
+            ->selectRaw('company, tipe, COUNT(*) as jumlah, SUM(`' . $kolomRealisasi . '`) as pcs')
             ->groupBy('company', 'tipe')
             ->get()
             ->groupBy(fn ($r) => $r->company ?: '-')
@@ -352,7 +541,7 @@ class DashboardService
      * Enam sumber data untuk grafik Pareto. Setiap sumber dikirim sekaligus ke browser,
      * sehingga dropdown bisa berganti grafik tanpa memuat ulang halaman.
      */
-    public function pareto(int $tahun, Collection $jadwal, Collection $mesin): array
+    public function pareto(int $tahun, Collection $jadwal, Collection $mesin, ?int $bulanDipilih = null): array
     {
         // Jenis kerusakan dari Rekap Data NG
         $defect = [];
@@ -368,7 +557,9 @@ class DashboardService
 
         // Bulan dari order NG (List Up NG). Dihitung di PHP agar tidak bergantung pada fungsi SQL tertentu.
         $bulan = [];
-        foreach (ListUpNg::where('tahun', $tahun)->whereNotNull('ng_date')->pluck('ng_date') as $tanggal) {
+        $ngDated = ListUpNg::where('tahun', $tahun)->whereNotNull('ng_date');
+        if ($bulanDipilih !== null) $ngDated->whereMonth('ng_date', $bulanDipilih);
+        foreach ($ngDated->pluck('ng_date') as $tanggal) {
             $label = self::BULAN[(int) Carbon::parse($tanggal)->format('n')];
             $bulan[$label] = ($bulan[$label] ?? 0) + 1;
         }
@@ -382,17 +573,20 @@ class DashboardService
 
         return [
             'defect' => $this->paretoBlock('Jenis kerusakan NG', 'Frekuensi tiap jenis kerusakan dari Rekap Data NG.', $defect, 12),
-            'divisi' => $this->paretoBlock('Kontribusi NG per divisi', 'Jumlah order NG (List Up NG) per divisi.', $this->countBy($tahun, 'division'), 12),
-            'alat' => $this->paretoBlock('Alat penyumbang NG', 'Jumlah order NG per nama alat, 15 teratas.', $this->countBy($tahun, 'tool_name'), 15),
-            'kategori' => $this->paretoBlock('Kategori NG', 'Jumlah order NG per kategori.', $this->countBy($tahun, 'category_ng'), 12),
+            'divisi' => $this->paretoBlock('Kontribusi NG per divisi', 'Jumlah order NG (List Up NG) per divisi.', $this->countBy($tahun, 'division', $bulanDipilih), 12),
+            'alat' => $this->paretoBlock('Alat penyumbang NG', 'Jumlah order NG per nama alat, 15 teratas.', $this->countBy($tahun, 'tool_name', $bulanDipilih), 15),
+            'kategori' => $this->paretoBlock('Kategori NG', 'Jumlah order NG per kategori.', $this->countBy($tahun, 'category_ng', $bulanDipilih), 12),
             'bulan' => $this->paretoBlock('Order NG per bulan', 'Jumlah order NG setiap bulan.', $bulan, 12),
             'belum_selesai' => $this->paretoBlock('Jadwal belum selesai per jenis', 'Verifikasi, kalibrasi, dan mesin yang terlambat atau jatuh tempo dalam jendela pengingat.', $belumSelesai, 12),
         ];
     }
 
-    private function countBy(int $tahun, string $column): array
+    private function countBy(int $tahun, string $column, ?int $bulan = null): array
     {
-        return ListUpNg::where('tahun', $tahun)
+        $query = ListUpNg::where('tahun', $tahun);
+        if ($bulan !== null) $query->whereMonth('ng_date', $bulan);
+
+        return $query
             ->selectRaw("{$column} as label, COUNT(*) as total")
             ->groupBy($column)
             ->orderByDesc('total')
@@ -506,6 +700,7 @@ class DashboardService
             'nama' => $nama,
             'detail' => $detail,
             'jatuh_tempo' => $this->tanggal($due),
+            'tanggal_iso' => $due,
             'sisa' => $sisa,
             'batas' => $batas,
             'keterangan' => $sisa < 0

@@ -7,14 +7,19 @@ use App\Models\Verification;
 use App\Models\Internal;
 use App\Models\External;
 use App\Models\ExternalMachine;
+use App\Models\ProductionData;
+use App\Models\ToolDefect;
+use App\Models\ChartTitle;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class GuestController extends Controller
 {
     public function index(Request $request)
     {
         $filters = $request->validate([
-            'tab' => 'nullable|in:semua,induk,verifikasi,internal,eksternal,mesin',
+            'tab' => 'nullable|in:semua,induk,verifikasi,internal,eksternal,mesin,produksi,ng',
             'search' => 'nullable|string|max:255',
             'tahun' => 'nullable|integer|between:2000,2100',
         ]);
@@ -143,6 +148,69 @@ class GuestController extends Controller
                 'nov' => $mesin->sum('nov'),
                 'dec' => $mesin->sum('dec'),
                 'qty_set' => $mesin->sum('qty_set'),
+            ];
+        }
+
+        if ($tab === 'produksi') {
+            $productionQuery = ProductionData::query()
+                ->where('year', $tahun)
+                ->where('is_year_template', false);
+
+            if ($search !== '') {
+                $productionQuery->where(function ($query) use ($search): void {
+                    foreach (['division', 'category', 'tool_name', 'type', 'size', 'number_seri', 'number_reg', 'part_name', 'part_number', 'adjustment'] as $column) {
+                        $query->orWhere($column, 'like', '%' . $search . '%');
+                    }
+                });
+            }
+
+            $data['produksi'] = $productionQuery
+                ->orderBy('division')
+                ->orderBy('tool_name')
+                ->orderBy('id')
+                ->paginate(100)
+                ->withQueryString();
+        }
+
+        if ($tab === 'ng') {
+            $months = ToolDefect::MONTHS;
+            $monthlyTotals = array_fill_keys($months, 0);
+            $defectTotals = array_fill_keys(ToolDefect::COUNT_FIELDS, 0);
+            $divisionTotals = [];
+            $yearRows = ToolDefect::where('tahun', $tahun)->get();
+
+            foreach ($yearRows as $row) {
+                $month = strtoupper((string) $row->bulan);
+                foreach (ToolDefect::COUNT_FIELDS as $field) {
+                    $count = (int) ($row->{$field} ?? 0);
+                    if (isset($monthlyTotals[$month])) {
+                        $monthlyTotals[$month] += $count;
+                    }
+                    $defectTotals[$field] += $count;
+                    $divisionTotals[$row->division] = ($divisionTotals[$row->division] ?? 0) + $count;
+                }
+            }
+
+            arsort($defectTotals);
+            arsort($divisionTotals);
+
+            $listUpTools = [];
+            if (Schema::hasTable('tool_defect_details')) {
+                $listUpTools = DB::table('tool_defect_details')
+                    ->where('tahun', $tahun)
+                    ->select('tool_name as label', DB::raw('COUNT(*) as total'))
+                    ->groupBy('tool_name')->orderByDesc('total')->get()
+                    ->map(fn ($row) => ['label' => $row->label, 'value' => (int) $row->total])->all();
+            }
+
+            $data['ng'] = [
+                'monthly' => $monthlyTotals,
+                'defects' => $defectTotals,
+                'divisions' => $divisionTotals,
+                'list_up_tools' => $listUpTools,
+                'total' => array_sum($monthlyTotals),
+                'has_year_data' => $yearRows->isNotEmpty(),
+                'chart_titles' => ChartTitle::titles(),
             ];
         }
 

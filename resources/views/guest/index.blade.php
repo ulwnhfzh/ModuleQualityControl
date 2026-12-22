@@ -2,76 +2,53 @@
 
 @section('content')
 
-{{-- ============================================ --}}
-{{-- BANNER MODE GUEST --}}
-{{-- ============================================ --}}
-<div class="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-3 mb-4">
-    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-    </svg>
-    <div>
-        <p class="text-sm font-semibold text-blue-800">Mode Guest (View Only)</p>
-        <p class="text-xs text-blue-600 mt-0.5">Anda dapat melihat data, namun tidak dapat menambah, mengubah, atau menghapus data.</p>
-    </div>
-</div>
-
-{{-- ============================================ --}}
-{{-- CARD 1: JUDUL --}}
-{{-- ============================================ --}}
-<div class="feature-toolbar bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-3">
-    <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-white shrink-0 shadow-md" style="background-color:#0070f2;">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-        </div>
-        <div>
-            <h1 class="text-xl font-bold text-slate-800 leading-tight">
-                Daftar Alat Ukur & Jadwal
-            </h1>
-            <p class="text-xs text-slate-500 mt-0.5">
-                Mode Guest — Hanya bisa melihat data
+<section class="mb-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-col gap-4 bg-white p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="min-w-0">
+            <p class="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-blue-700">QC Measurement Tools</p>
+            <h1 class="text-lg font-bold leading-tight text-slate-900 sm:text-xl">Informasi Alat Ukur & Kualitas</h1>
+            <p class="mt-1 max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm">
+                Aplikasi ini membantu operator melihat data alat ukur, jadwal pemeriksaan, hasil produksi, dan ringkasan NG.
+                Pilih menu sesuai kebutuhan, lalu cari data berdasarkan nama atau tahun.
             </p>
         </div>
+        <div class="flex shrink-0 items-center gap-2 self-start rounded-full border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-800 lg:self-center">
+            <span class="h-2 w-2 rounded-full bg-blue-600"></span> Mode lihat saja
+        </div>
     </div>
-</div>
+    <div class="grid grid-cols-1 gap-3 border-t border-slate-200 bg-slate-50 p-3 sm:grid-cols-3 sm:p-4">
+        <div class="rounded-lg border border-slate-200 bg-white p-3"><p class="text-xs font-semibold text-slate-800">1. Data alat</p><p class="mt-1 text-[11px] leading-relaxed text-slate-500">Cari master alat ukur dan lihat data produksi.</p></div>
+        <div class="rounded-lg border border-slate-200 bg-white p-3"><p class="text-xs font-semibold text-slate-800">2. Jadwal pemeriksaan</p><p class="mt-1 text-[11px] leading-relaxed text-slate-500">Periksa jadwal verifikasi dan kalibrasi alat atau mesin.</p></div>
+        <div class="rounded-lg border border-slate-200 bg-white p-3"><p class="text-xs font-semibold text-slate-800">3. Analisis kualitas</p><p class="mt-1 text-[11px] leading-relaxed text-slate-500">Lihat tren NG dan data List Up untuk tahun terpilih.</p></div>
+    </div>
+</section>
 
 {{-- ============================================ --}}
 {{-- CARD 2: FILTER --}}
 {{-- ============================================ --}}
-<div class="feature-toolbar bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-3">
-    <form method="GET" action="{{ route('guest.index') }}" class="feature-toolbar-layout flex flex-col sm:flex-row gap-3">
+<div class="feature-toolbar mb-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+    <form method="GET" action="{{ route('guest.index') }}" class="grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_160px_auto]">
         <input type="hidden" name="tab" value="{{ $tab }}">
 
-        {{-- Search --}}
-        <div class="relative flex-1 max-w-md">
-            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-            </div>
-            <input type="text" name="search" value="{{ $search }}"
-                   placeholder="Cari alat, mesin, atau jadwal..."
-                   class="w-full h-11 pl-11 pr-4 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700
-                          placeholder:text-slate-400
-                          focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
-        </div>
+        <label class="min-w-0 text-[11px] font-semibold text-slate-600">
+            Cari data
+            <span class="mt-1 block">
+                <input type="text" name="search" value="{{ $search }}"
+                   placeholder="Nama alat, divisi, mesin, atau jadwal"
+                   class="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-normal text-slate-700 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </span>
+        </label>
 
-        {{-- Filter Tahun --}}
-        <div class="sm:w-44">
-            <select name="tahun"
-                    class="w-full h-11 px-4 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700
-                           focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 cursor-pointer transition">
+        <label class="text-[11px] font-semibold text-slate-600">
+            Tahun data
+            <select name="tahun" class="mt-1 h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
                 @for($y = date('Y'); $y >= date('Y') - 5; $y--)
                     <option value="{{ $y }}" {{ $tahun == $y ? 'selected' : '' }}>Tahun {{ $y }}</option>
                 @endfor
             </select>
-        </div>
+        </label>
 
-        {{-- Tombol Cari --}}
-        <button type="submit"
-                class="h-11 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold
-                       transition inline-flex items-center justify-center gap-2 shrink-0">
+        <button type="submit" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
@@ -83,32 +60,48 @@
 {{-- ============================================ --}}
 {{-- CARD 3: TAB --}}
 {{-- ============================================ --}}
-<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 mb-4">
-    <div class="flex gap-1.5 overflow-x-auto">
+<div class="mb-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+    <div class="mb-3">
+        <h2 class="text-sm font-bold text-slate-800">Pilih data yang ingin dilihat</h2>
+        <p class="mt-1 text-xs text-slate-500">Menu dikelompokkan berdasarkan pekerjaan operator.</p>
+    </div>
+    <div class="grid grid-cols-1 gap-3 lg:grid-cols-3">
         @php
             $tabs = [
-                'semua' => ['label' => 'Semua', 'icon' => 'M4 6h16M4 10h16M4 14h16M4 18h16'],
-                'induk' => ['label' => 'Daftar Induk', 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'],
-                'verifikasi' => ['label' => 'Verification', 'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
-                'internal' => ['label' => 'Internal', 'icon' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'],
-                'eksternal' => ['label' => 'External', 'icon' => 'M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2'],
-                'mesin' => ['label' => 'Machine', 'icon' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'],
+                'semua' => ['label' => 'Semua Data', 'icon' => 'M4 6h16M4 10h16M4 14h16M4 18h16'],
+                'induk' => ['label' => 'Master Alat', 'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'],
+                'verifikasi' => ['label' => 'Jadwal Verifikasi', 'icon' => 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'],
+                'internal' => ['label' => 'Kalibrasi Internal', 'icon' => 'M12 8v8m-4-4h8m5-1a9 9 0 11-18 0 9 9 0 0118 0z'],
+                'eksternal' => ['label' => 'Kalibrasi Eksternal', 'icon' => 'M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2'],
+                'mesin' => ['label' => 'Jadwal Mesin', 'icon' => 'M12 8v8m-4-4h8m5-1a9 9 0 11-18 0 9 9 0 0118 0z'],
+                'produksi' => ['label' => 'Data All Produksi', 'icon' => 'M4 5h16M4 10h16M4 15h10M4 20h10'],
+                'ng' => ['label' => 'Analisis NG', 'icon' => 'M3 3v18h18M7 14l4-4 4 4 6-7'],
+            ];
+            $tabGroups = [
+                'Data & Produksi' => ['description' => 'Lihat daftar alat dan hasil produksi.', 'tabs' => ['semua', 'induk', 'produksi']],
+                'Jadwal Pemeriksaan' => ['description' => 'Lihat jadwal verifikasi, kalibrasi, dan mesin.', 'tabs' => ['verifikasi', 'internal', 'eksternal', 'mesin']],
+                'Analisis Kualitas' => ['description' => 'Pantau jumlah NG dan sumber masalahnya.', 'tabs' => ['ng']],
             ];
         @endphp
 
-        @foreach($tabs as $key => $item)
-            @php $isActive = $tab == $key; @endphp
-            <a href="{{ route('guest.index', ['tab' => $key, 'search' => $search, 'tahun' => $tahun]) }}"
-               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition
-                      {{ $isActive
-                          ? 'text-white shadow-sm'
-                          : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100' }}"
-               @if($isActive) style="background-color:#0070f2;" @endif>
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
-                </svg>
-                <span>{{ $item['label'] }}</span>
-            </a>
+        @foreach($tabGroups as $groupTitle => $group)
+        <section class="flex min-w-0 flex-col rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <h2 class="text-xs font-bold text-slate-800">{{ $groupTitle }}</h2>
+            <p class="mt-1 text-[11px] leading-relaxed text-slate-500">{{ $group['description'] }}</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+                @foreach($group['tabs'] as $key)
+                    @php $item = $tabs[$key]; $isActive = $tab == $key; @endphp
+                    <a href="{{ route('guest.index', ['tab' => $key, 'search' => $search, 'tahun' => $tahun]) }}"
+                       class="inline-flex h-9 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition {{ $isActive ? 'border-blue-600 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50' }}"
+                       @if($isActive) style="background-color:#0070f2;" aria-current="page" @endif>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}" />
+                        </svg>
+                        <span>{{ $item['label'] }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
         @endforeach
     </div>
 </div>
@@ -558,6 +551,236 @@
         </table>
     </div>
 </div>
+@endif
+
+{{-- ============ TAB: DATA ALL PRODUKSI (GUEST) ============ --}}
+@if(isset($data['produksi']))
+    <section class="mb-5 min-w-0">
+        <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+            <div>
+                <h2 class="text-base font-bold text-slate-800 sm:text-lg">Data All Produksi</h2>
+                <p class="text-xs text-slate-500">Tahun {{ $tahun }} · {{ number_format($data['produksi']->total()) }} data alat dari seluruh divisi.</p>
+            </div>
+            <p class="text-[11px] text-slate-500 sm:hidden">Geser tabel ke samping untuk kolom lainnya.</p>
+        </div>
+
+        <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] text-slate-600">
+            <span class="font-semibold text-slate-700">Arti warna Adjustment:</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm border border-amber-300 bg-yellow-200"></span>On Progress</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm border border-green-300 bg-green-200"></span>Diverifikasi / Kalibrasi</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm border border-orange-300 bg-orange-200"></span>Adjustment lainnya</span>
+        </div>
+
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="table-sticky-scroll overflow-x-auto">
+                <table class="data-grid min-w-[1280px] w-full table-fixed border-collapse text-xs text-slate-700">
+                    <colgroup>
+                        <col style="width:54px"><col style="width:110px"><col style="width:178px">
+                        <col style="width:88px"><col style="width:92px"><col style="width:125px">
+                        <col style="width:118px"><col style="width:170px"><col style="width:175px"><col style="width:180px">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            @foreach(['NO', 'DIVISION', 'TOOL NAME', 'TYPE', 'SIZE', 'NUMBER SERI', 'NUMBER REG', 'PART NAME', 'PART NUMBER', 'ADJUSTMENT'] as $heading)
+                                <th class="whitespace-normal border border-blue-700 bg-blue-600 px-2 py-2 text-center text-[10px] font-bold text-white sm:text-xs">{{ $heading }}</th>
+                            @endforeach
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($data['produksi'] as $index => $item)
+                            <tr class="{{ $index % 2 ? 'bg-slate-50' : 'bg-white' }} hover:bg-blue-50">
+                                <td class="border border-slate-200 px-2 py-2 text-center">{{ ($data['produksi']->firstItem() ?? 1) + $index }}</td>
+                                <td class="border border-slate-200 px-2 py-2 text-center font-semibold text-blue-700"><span class="block truncate" title="{{ $item->division }}">{{ $item->division }}</span></td>
+                                <td class="border border-slate-200 px-2 py-2 font-semibold text-slate-800"><span class="block truncate" title="{{ $item->tool_name }}">{{ $item->tool_name }}</span></td>
+                                <td class="border border-slate-200 px-2 py-2 text-center"><span class="block truncate" title="{{ $item->type }}">{{ $item->type }}</span></td>
+                                <td class="border border-slate-200 px-2 py-2 text-center"><span class="block truncate" title="{{ $item->size }}">{{ $item->size }}</span></td>
+                                <td class="border border-slate-200 px-2 py-2 text-center"><span class="block truncate" title="{{ $item->number_seri ?: '-' }}">{{ $item->number_seri ?: '-' }}</span></td>
+                                <td class="border border-slate-200 px-2 py-2 text-center"><span class="block truncate" title="{{ $item->number_reg ?: '-' }}">{{ $item->number_reg ?: '-' }}</span></td>
+                                <td class="border border-slate-200 px-2 py-2 text-center"><span class="block truncate" title="{{ $item->part_name ?: '-' }}">{{ $item->part_name ?: '-' }}</span></td>
+                                <td class="border border-slate-200 px-2 py-2 text-center"><span class="block truncate" title="{{ $item->part_number ?: '-' }}">{{ $item->part_number ?: '-' }}</span></td>
+                                <td class="border border-slate-200 px-2 py-2 text-center font-semibold" style="{{ $item->adjustmentMarkingStyle() }}"><span class="block truncate" title="{{ $item->adjustment ?: '-' }}">{{ $item->adjustment ?: '-' }}</span></td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="10" class="border border-slate-200 px-4 py-10 text-center text-slate-500">Belum ada data produksi untuk tahun {{ $tahun }}.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mt-3">{{ $data['produksi']->links() }}</div>
+    </section>
+@endif
+
+{{-- ============ TAB: RINGKASAN GRAFIK NG ============ --}}
+@if(isset($data['ng']))
+    @php
+        $guestNgCharts = [
+            ['key' => 'monthly', 'canvas' => 'guestNgMonthlyChart', 'title' => $data['ng']['chart_titles']['monthly'], 'ranked' => false],
+            ['key' => 'defect', 'canvas' => 'guestNgDefectChart', 'title' => $data['ng']['chart_titles']['defect'], 'ranked' => true],
+            ['key' => 'division', 'canvas' => 'guestNgDivisionChart', 'title' => $data['ng']['chart_titles']['division'], 'ranked' => true],
+            ['key' => 'tool', 'canvas' => 'guestNgToolChart', 'title' => $data['ng']['chart_titles']['tool'], 'ranked' => true],
+        ];
+        $guestNgMonths = array_keys($data['ng']['monthly']);
+        $guestNgMonthlyValues = array_values($data['ng']['monthly']);
+        $guestNgRankedData = [
+            'defect' => ['labels' => array_map(fn ($key) => strtoupper(str_replace('_', ' ', $key)), array_keys($data['ng']['defects'])), 'values' => array_values($data['ng']['defects']), 'barBox' => '#ffff99', 'lineColor' => '#c0504d'],
+            'division' => ['labels' => array_keys($data['ng']['divisions']), 'values' => array_values($data['ng']['divisions']), 'barBox' => '#ffff99', 'lineColor' => '#4f81bd'],
+            'tool' => ['labels' => array_column($data['ng']['list_up_tools'], 'label'), 'values' => array_column($data['ng']['list_up_tools'], 'value'), 'barBox' => '#d99694', 'lineColor' => '#4f81bd'],
+        ];
+        $guestNgLegend = [];
+        foreach (['monthly', 'defect', 'division', 'tool'] as $chartKey) {
+            $guestNgLegend[$chartKey] = [
+                'bar' => $data['ng']['chart_titles'][$chartKey . '_legend_bar'],
+                'line' => $data['ng']['chart_titles'][$chartKey . '_legend_line'],
+            ];
+        }
+    @endphp
+
+    @if(!$data['ng']['has_year_data'])
+        <div class="mt-4 rounded-lg border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+            Analisis NG untuk YEAR {{ $tahun }} akan tampil setelah data tahun tersebut tersedia.
+        </div>
+    @else
+    <style>
+        .guest-rekap-ng-card { border: 1px solid #e2e8f0; border-radius: 8px; background: #ffffff; padding: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
+        .guest-rekap-ng-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: #222; text-align: center; margin-bottom: 8px; }
+    </style>
+    <section class="mb-5 min-w-0">
+        <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <div>
+                <h2 class="text-base font-bold text-slate-800 sm:text-lg">Ringkasan NG {{ $tahun }}</h2>
+                <p class="text-xs text-slate-500">Tren bulanan dan kontribusi kerusakan berdasarkan rekap tahunan.</p>
+            </div>
+            <div class="rounded-lg border border-rose-100 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">Total NG: {{ number_format($data['ng']['total']) }}</div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            @foreach($guestNgCharts as $card)
+                <article class="guest-rekap-ng-card min-w-0">
+                    <div class="mb-2 flex items-start justify-between gap-2">
+                        <h3 class="guest-rekap-ng-title flex-1 text-left">{{ $card['title'] }}</h3>
+                    </div>
+
+                    @if($card['ranked'])
+                        <div class="mb-2 flex items-center gap-2 text-xs text-slate-600">
+                            <label for="guest-ng-filter-{{ $card['key'] }}" class="font-semibold">Tampilkan</label>
+                            <select id="guest-ng-filter-{{ $card['key'] }}" class="rounded border border-slate-300 bg-white px-2 py-1 text-xs"></select>
+                            <span class="text-slate-400">diurutkan dari terbesar</span>
+                        </div>
+                    @endif
+
+                    @if($card['key'] === 'tool' && !count($data['ng']['list_up_tools']))
+                        <div class="flex h-64 items-center justify-center rounded-md bg-slate-50 px-6 text-center text-sm text-slate-500">
+                            Belum ada detail nama alat untuk tahun {{ $tahun }}.
+                        </div>
+                    @else
+                        <div class="relative h-64 w-full min-w-0"><canvas id="{{ $card['canvas'] }}"></canvas></div>
+                    @endif
+                </article>
+            @endforeach
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <script>
+        const guestNgMonths = @json($guestNgMonths);
+        const guestNgMonthlyValues = @json($guestNgMonthlyValues);
+        const guestNgRanked = @json($guestNgRankedData);
+        const guestNgCanvasIds = { defect: 'guestNgDefectChart', division: 'guestNgDivisionChart', tool: 'guestNgToolChart' };
+        const guestNgLegend = @json($guestNgLegend);
+        const guestNgLabelBox = (bg) => ({ anchor: ctx => Number(ctx.dataset.data[ctx.dataIndex]) === 0 ? 'center' : 'end', align: ctx => Number(ctx.dataset.data[ctx.dataIndex]) === 0 ? 'top' : 'end', offset: ctx => Number(ctx.dataset.data[ctx.dataIndex]) === 0 ? 14 : 0, backgroundColor: bg, borderColor: '#7f7f7f', borderWidth: 1, borderRadius: 2, color: '#000000', font: { weight: 'bold', size: 11 }, padding: 3 });
+        const guestNgLineLabel = { display: ctx => Number(ctx.dataset.data[ctx.dataIndex]) !== 0, anchor: 'center', align: ctx => Number(ctx.dataset.data[ctx.dataIndex]) === 0 ? 'bottom' : 'top', offset: 4, backgroundColor: '#b7dee8', borderColor: '#7f7f7f', borderWidth: 1, borderRadius: 2, color: '#000000', font: { size: 10, weight: 'bold' }, padding: 2, formatter: value => Math.round(value) + '%' };
+        const guestNgCharts = {};
+
+        if (window.Chart && window.ChartDataLabels) Chart.register(ChartDataLabels);
+
+        const guestNgPercentShare = values => {
+            const total = values.reduce((sum, value) => sum + Number(value || 0), 0);
+            return values.map(value => total ? Math.round((Number(value || 0) / total) * 1000) / 10 : 0);
+        };
+
+        const guestNgMakePareto = (canvasId, labels, values, percents, options = {}) => {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas || !window.Chart) return null;
+            return new Chart(canvas, {
+                data: { labels, datasets: [
+                    { type: 'bar', label: options.legend.bar, data: values, backgroundColor: options.barColor || '#c4d79b', borderRadius: 2, maxBarThickness: 48, yAxisID: 'y', datalabels: guestNgLabelBox(options.barBox) },
+                    { type: 'line', label: options.legend.line, data: percents, borderColor: options.lineColor, backgroundColor: options.lineColor, pointRadius: 3, tension: 0.25, yAxisID: 'y1', datalabels: guestNgLineLabel }
+                ] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top', align: 'end' } },
+                    scales: {
+                        x: { ticks: { autoSkip: false, maxRotation: 55, minRotation: 0 } },
+                        y: { beginAtZero: true, title: { display: true, text: 'Frekuensi' }, ticks: { precision: 0 } },
+                        y1: { beginAtZero: true, max: 100, position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: value => value + '%' } }
+                    }
+                }
+            });
+        };
+
+        const guestNgSortedRows = key => guestNgRanked[key].labels
+            .map((label, index) => ({ label, value: Number(guestNgRanked[key].values[index] || 0) }))
+            .sort((a, b) => b.value - a.value);
+
+        const guestNgPercentOfTotal = (rows, total) => rows.map(row => total ? Math.round((row.value / total) * 1000) / 10 : 0);
+
+        const guestNgRenderRanked = (key, limit) => {
+            const chart = guestNgCharts[key];
+            if (!chart) return;
+            const rows = guestNgSortedRows(key);
+            const total = rows.reduce((sum, row) => sum + row.value, 0);
+            const shown = limit ? rows.slice(0, limit) : rows;
+            chart.data.labels = shown.map(row => row.label);
+            chart.data.datasets[0].data = shown.map(row => row.value);
+            chart.data.datasets[1].data = guestNgPercentOfTotal(shown, total);
+            chart.update();
+        };
+
+        const guestNgSetupRanked = key => {
+            if (!document.getElementById(guestNgCanvasIds[key])) return;
+            const rows = guestNgSortedRows(key);
+            const total = rows.reduce((sum, row) => sum + row.value, 0);
+            guestNgCharts[key] = guestNgMakePareto(
+                guestNgCanvasIds[key], rows.map(row => row.label), rows.map(row => row.value), guestNgPercentOfTotal(rows, total),
+                { barBox: guestNgRanked[key].barBox, lineColor: guestNgRanked[key].lineColor, legend: guestNgLegend[key] }
+            );
+
+            const select = document.getElementById('guest-ng-filter-' + key);
+            if (!select) return;
+            if (!rows.length) {
+                select.closest('.mb-2')?.classList.add('hidden');
+                return;
+            }
+            for (let i = 1; i <= rows.length; i++) select.add(new Option(i + ' data', String(i)));
+            select.add(new Option('Semua (' + rows.length + ')', 'all'));
+            select.value = 'all';
+            select.addEventListener('change', () => guestNgRenderRanked(key, select.value === 'all' ? null : Number(select.value)));
+        };
+
+        if (window.Chart) {
+            Chart.defaults.font.family = 'Inter, ui-sans-serif, system-ui, sans-serif';
+            Chart.defaults.color = '#333333';
+
+            const monthlyCanvas = document.getElementById('guestNgMonthlyChart');
+            if (monthlyCanvas) {
+                guestNgCharts.monthly = new Chart(monthlyCanvas, {
+                    data: { labels: guestNgMonths, datasets: [
+                        { type: 'bar', label: guestNgLegend.monthly.bar, data: guestNgMonthlyValues, backgroundColor: '#9bbb59', borderRadius: 2, yAxisID: 'y', datalabels: guestNgLabelBox('#ffff99') },
+                        { type: 'line', label: guestNgLegend.monthly.line, data: guestNgPercentShare(guestNgMonthlyValues), borderColor: '#4f81bd', backgroundColor: '#4f81bd', pointRadius: 3, datalabels: { display: false }, tension: 0.2, yAxisID: 'y1' }
+                    ] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', align: 'end' } }, scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } },
+                        y1: { beginAtZero: true, max: 100, position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: value => value + '%' } }
+                    } }
+                });
+            }
+
+            ['defect', 'division', 'tool'].forEach(guestNgSetupRanked);
+        }
+    </script>
+    @endif
 @endif
 
 @endsection

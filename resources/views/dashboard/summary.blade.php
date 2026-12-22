@@ -16,6 +16,35 @@
         background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 10px;
         padding: 8px 12px; font-size: 14px; font-weight: 600; min-width: 110px;
     }
+    .dash-month-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+    .dash-month-filter-label { margin-right: 4px; color: #475569; font-size: 12px; font-weight: 700; }
+    .dash-month-button { display: inline-flex; min-width: 48px; justify-content: center; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #475569; font-size: 12px; font-weight: 600; text-decoration: none; transition: .15s ease; }
+    .dash-month-button:hover { border-color: #93c5fd; background: #eff6ff; }
+    .dash-month-button.active { border-color: #2563eb; background: #2563eb; color: #fff; }
+    .dash-section-heading { margin: 0 0 -8px; }
+    .dash-section-heading h2 { margin: 0; color: #0f172a; font-size: 16px; font-weight: 700; }
+    .dash-section-heading p { margin: 4px 0 0; color: #64748b; font-size: 12px; line-height: 1.5; }
+    .dash-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 14px; }
+    .dash-kpi-card { min-width: 0; padding: 16px 18px; border: 1px solid #e2e8f0; border-left: 4px solid var(--kpi-color); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+    .dash-kpi-card span { display: block; color: #64748b; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .dash-kpi-card strong { display: block; margin-top: 7px; color: var(--kpi-color); font-size: 30px; font-weight: 800; line-height: 1.1; }
+    .dash-kpi-card small { display: block; margin-top: 5px; color: #94a3b8; font-size: 11px; line-height: 1.4; }
+    .dash-kpi-detail-toggle { margin-top: 10px; padding: 0; border: 0; background: transparent; color: #2563eb; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .dash-kpi-detail-toggle:hover { text-decoration: underline; }
+    .calibration-detail { padding: 16px; }
+    .calibration-detail-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .calibration-detail-filters label { display: grid; gap: 5px; color: #64748b; font-size: 11px; font-weight: 700; }
+    .calibration-detail-filters select { min-width: 180px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; font: inherit; font-size: 12px; }
+    .calibration-detail-table-wrap { overflow-x: auto; margin-top: 12px; }
+    .calibration-detail .dash-table { min-width: 680px; }
+    .dash-chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+    .dash-chart-card { min-width: 0; min-height: 320px; padding: 18px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+    .dash-chart-card h3 { margin: 0; color: #0f172a; font-size: 14px; font-weight: 700; }
+    .dash-chart-card p { margin: 4px 0 12px; color: #64748b; font-size: 11px; line-height: 1.4; }
+    .dash-chart-canvas { position: relative; height: 250px; width: 100%; }
+    .dash-chart-empty { display: flex; min-height: 190px; align-items: center; justify-content: center; padding: 20px; border: 1px dashed #cbd5e1; border-radius: 10px; background: #f8fafc; color: #64748b; font-size: 12px; line-height: 1.5; text-align: center; }
+    .dash-advanced summary { color: #1d4ed8; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .dash-advanced[open] summary { margin-bottom: 16px; }
 
     .dash-expiry-grid {
         display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
@@ -47,11 +76,10 @@
         box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
     }
     .dash-summary-card .title {
-        min-height: 28px; margin-bottom: 10px; color: #475569; font-size: 11px; font-weight: 700;
-        letter-spacing: .6px; text-transform: uppercase;
+        margin-bottom: 8px; color: #334155; font-size: 13px; font-weight: 700;
     }
     .dash-summary-card .big { color: var(--card-color); font-size: 34px; font-weight: 800; line-height: 1; }
-    .dash-summary-card .desc { margin: 6px 0 14px; color: #64748b; font-size: 12px; line-height: 1.4; }
+    .dash-summary-card .desc { margin: 6px 0 12px; color: #64748b; font-size: 12px; line-height: 1.45; }
     .dash-summary-card .items { border-top: 1px solid #f1f5f9; padding-top: 4px; }
     .dash-summary-card .item {
         display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
@@ -70,7 +98,14 @@
         margin-top: 10px; padding: 7px 9px; border: 1px solid #fde68a; border-radius: 8px;
         background: #fffbeb; color: #92400e; font-size: 11px; line-height: 1.4;
     }
-    .dash-summary-card .source { margin-top: auto; padding-top: 12px; color: #94a3b8; font-size: 10px; line-height: 1.4; }
+    .dash-summary-card .source { margin-top: 12px; color: #94a3b8; font-size: 10px; line-height: 1.4; }
+    .status-summary-item { padding: 9px 0; border-bottom: 1px solid #f1f5f9; }
+    .status-summary-item:last-child { border-bottom: 0; }
+    .status-summary-item > strong { display: block; margin-bottom: 6px; color: #475569; font-size: 11px; font-weight: 700; }
+    .status-summary-counts { display: flex; flex-wrap: wrap; gap: 7px; }
+    .status-summary-counts span { display: inline-flex; gap: 4px; align-items: center; padding: 4px 7px; border-radius: 6px; font-size: 11px; }
+    .status-summary-counts .ok { color: #047857; background: #ecfdf5; }
+    .status-summary-counts .ng { color: #be123c; background: #fff1f2; }
     .dash-split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
     .dash-panel {
         background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px;
@@ -133,9 +168,10 @@
         <div>
             <small>Quality Control</small>
             <h1>Dashboard</h1>
-            <p>Yang perlu ditindaklanjuti hari ini, dan pola order NG tahun {{ $tahun }}.</p>
+            <p>Ringkasan pemeriksaan, jadwal jatuh tempo, dan kualitas data tahun {{ $tahun }}.</p>
         </div>
         <form method="GET" action="{{ route('dashboard') }}">
+            @if($bulan)<input type="hidden" name="bulan" value="{{ $bulan }}">@endif
             <label for="tahunSelect" style="display:none">Tahun laporan</label>
             <select id="tahunSelect" name="tahun" onchange="this.form.submit()">
                 @for($y = date('Y'); $y >= date('Y') - 12; $y--)
@@ -145,12 +181,95 @@
         </form>
     </div>
 
+    @php($namaBulan = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'])
+    <nav class="dash-month-filter" aria-label="Filter bulan Dashboard">
+        <span class="dash-month-filter-label">Tampilkan bulan</span>
+        <a class="dash-month-button {{ $bulan === null ? 'active' : '' }}" href="{{ route('dashboard', ['tahun' => $tahun]) }}" @if($bulan === null) aria-current="page" @endif>Semua</a>
+        @foreach(array_slice($namaBulan, 1, null, true) as $nomorBulan => $labelBulan)
+            <a class="dash-month-button {{ (int) $bulan === $nomorBulan ? 'active' : '' }}" href="{{ route('dashboard', ['tahun' => $tahun, 'bulan' => $nomorBulan]) }}" @if((int) $bulan === $nomorBulan) aria-current="page" @endif>{{ $labelBulan }}</a>
+        @endforeach
+    </nav>
+
+    <div class="dash-kpi-grid" aria-label="Ringkasan utama Dashboard">
+        <article class="dash-kpi-card" style="--kpi-color:#2563eb">
+            <span>Jadwal Verifikasi</span>
+            <strong>{{ number_format($dashboard_kpi['jadwal_verifikasi'], 0, ',', '.') }}</strong>
+            <small>{{ $bulan ? 'Jatuh tempo ' . $namaBulan[$bulan] . ' ' . $tahun : 'Jatuh tempo sepanjang ' . $tahun }}</small>
+        </article>
+        <article class="dash-kpi-card" style="--kpi-color:#059669">
+            <span>Jadwal Kalibrasi</span>
+            <strong>{{ number_format($dashboard_kpi['jadwal_kalibrasi'], 0, ',', '.') }}</strong>
+            <small>{{ $bulan ? 'Jatuh tempo ' . $namaBulan[$bulan] . ' ' . $tahun : 'Jatuh tempo sepanjang ' . $tahun }}</small>
+            <button type="button" class="dash-kpi-detail-toggle" id="kalibrasiDetailToggle" aria-expanded="false" aria-controls="kalibrasiDetail">Lihat rincian jadwal</button>
+        </article>
+        <article class="dash-kpi-card" style="--kpi-color:#e11d48">
+            <span>Jatuh Tempo</span>
+            <strong>{{ number_format($dashboard_kpi['jatuh_tempo'], 0, ',', '.') }}</strong>
+            <small>{{ $bulan ? 'Dalam pengingat pada ' . $namaBulan[$bulan] . ' ' . $tahun : 'Dalam batas pengingat tahun ' . $tahun }}</small>
+        </article>
+        <article class="dash-kpi-card" style="--kpi-color:#7c3aed">
+            <span>Data NG · {{ $bulan ? $namaBulan[$bulan] : 'Semua bulan' }}</span>
+            <strong>{{ number_format($dashboard_kpi['ng'], 0, ',', '.') }}</strong>
+            <small>Baris List Up NG</small>
+        </article>
+    </div>
+
+    <section class="dash-panel calibration-detail" id="kalibrasiDetail" hidden>
+        <div class="dash-head">
+            <div>
+                <h2>Rincian jadwal kalibrasi</h2>
+                <p class="desc">Daftar tanggal kalibrasi berikutnya untuk {{ $bulan ? $namaBulan[$bulan] . ' ' . $tahun : 'tahun ' . $tahun }}.</p>
+            </div>
+            <button type="button" class="link" id="kalibrasiDetailClose" style="background:none; border:0; cursor:pointer;">Tutup</button>
+        </div>
+        <div class="calibration-detail-filters">
+            <label>Perusahaan
+                <select id="kalibrasiFilterPerusahaan">
+                    <option value="">Semua perusahaan</option>
+                    @foreach($jadwal_kalibrasi_perusahaan as $perusahaan)
+                        <option value="{{ mb_strtolower($perusahaan) }}">{{ $perusahaan }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label>Jenis kalibrasi
+                <select id="kalibrasiFilterJenis">
+                    <option value="">Semua jenis</option>
+                    @foreach($jadwal_kalibrasi_jenis as $jenis)
+                        <option value="{{ mb_strtolower($jenis) }}">{{ $jenis }}</option>
+                    @endforeach
+                </select>
+            </label>
+        </div>
+        <div class="calibration-detail-table-wrap">
+            <table class="dash-table">
+                <thead><tr><th>Tanggal</th><th>Jenis</th><th>Perusahaan</th><th>Nama alat</th><th>Shop</th><th>Periode</th></tr></thead>
+                <tbody id="kalibrasiDetailRows">
+                    @forelse($jadwal_kalibrasi_daftar as $item)
+                        <tr data-company="{{ mb_strtolower($item['perusahaan']) }}" data-type="{{ mb_strtolower($item['jenis']) }}">
+                            <td>{{ $item['tanggal'] }}</td><td>{{ $item['jenis'] }}</td><td>{{ $item['perusahaan'] }}</td>
+                            <td>{{ $item['alat'] }}</td><td>{{ $item['shop'] }}</td><td>{{ $item['periode'] ?: '—' }}</td>
+                        </tr>
+                    @empty
+                        <tr class="calibration-empty"><td colspan="6" class="empty">Tidak ada jadwal kalibrasi untuk filter ini.</td></tr>
+                    @endforelse
+                    @if(count($jadwal_kalibrasi_daftar))
+                        <tr class="calibration-empty" hidden><td colspan="6" class="empty">Tidak ada jadwal yang cocok dengan filter.</td></tr>
+                    @endif
+                </tbody>
+            </table>
+        </div>
+    </section>
+
     {{-- RINGKASAN KALIBRASI, VERIFIKASI, DAN PENCAPAIAN --}}
+    <div class="dash-section-heading">
+        <h2>Ringkasan pemeriksaan{{ $bulan ? ' · ' . $namaBulan[$bulan] : ' tahunan' }}</h2>
+        <p>{{ $bulan ? 'Rincian kalibrasi, verifikasi, dan hasil pemeriksaan pada ' . $namaBulan[$bulan] . ' ' . $tahun . '.' : 'Rincian kalibrasi, verifikasi, dan hasil pemeriksaan sepanjang ' . $tahun . '.' }}</p>
+    </div>
     <div class="dash-summary-grid">
         <article class="dash-summary-card" style="--card-color:#059669">
             <div class="title">Kalibrasi Internal</div>
             <div class="big">{{ number_format($ringkasan['kalibrasi']['total'], 0, ',', '.') }}</div>
-            <div class="desc">Total kalibrasi internal {{ $tahun }}</div>
+            <div class="desc">{{ $bulan ? 'Jumlah kalibrasi pada ' . $namaBulan[$bulan] . ' ' . $tahun . '.' : 'Jumlah kalibrasi sepanjang ' . $tahun . '.' }}</div>
             <div class="items">
                 @forelse($ringkasan['kalibrasi']['perusahaan'] as $perusahaan)
                     <div class="item"><span>{{ $perusahaan['nama'] }}</span><b>{{ number_format($perusahaan['nilai'], 0, ',', '.') }}</b></div>
@@ -158,15 +277,13 @@
                     <div class="item"><span>Belum ada data</span><b>0</b></div>
                 @endforelse
             </div>
-            <div class="note">Dihitung dari total kuantitas kalibrasi internal.</div>
-            <div class="source">Sumber: internals</div>
         </article>
 
         <article class="dash-summary-card" style="--card-color:#d97706">
             <div class="title">Verifikasi</div>
             <div class="big">{{ number_format($ringkasan['verifikasi']['total'], 0, ',', '.') }}</div>
-            <div class="desc">Total pcs verifikasi {{ $tahun }}</div>
-            <div class="section-label">QTY</div>
+            <div class="desc">{{ $bulan ? 'Jumlah unit yang diverifikasi pada ' . $namaBulan[$bulan] . ' ' . $tahun . '.' : 'Jumlah unit yang diverifikasi sepanjang ' . $tahun . '.' }}</div>
+            <div class="section-label">Jumlah per perusahaan</div>
             <div class="items">
                 @forelse($ringkasan['verifikasi']['realisasi'] as $realisasi)
                     <div class="item">
@@ -177,15 +294,6 @@
                     <div class="item"><span>Belum ada data</span><b>0</b></div>
                 @endforelse
             </div>
-            <div class="section-label">Jadwal verifikasi internal</div>
-            <div class="items">
-                @forelse($ringkasan['verifikasi']['jadwal'] as $jadwal)
-                    <div class="item"><span>{{ $jadwal['nama'] }}</span><b>{{ number_format($jadwal['nilai'], 0, ',', '.') }}</b></div>
-                @empty
-                    <div class="item"><span>Belum ada data</span><b>0</b></div>
-                @endforelse
-            </div>
-            <div class="source">Sumber: verifikasis, verifikasi_internal_schedules</div>
         </article>
 
         <article class="dash-summary-card" style="--card-color:#e11d48">
@@ -200,23 +308,25 @@
                     '.'
                 ) }}
             </div>
-            <div class="desc">Total OK kalibrasi internal, verifikasi internal, dan QC2</div>
+            <div class="desc">Jumlah hasil OK dari tiga jenis pemeriksaan.</div>
             @foreach(['kalibrasi' => 'Kalibrasi internal', 'verifikasi_internal' => 'Verifikasi internal', 'qc2' => 'Verifikasi QC2'] as $jenis => $judul)
                 @php($rekap = $ringkasan['pencapaian'][$jenis]['rekap'])
-                <div class="section-label">{{ $judul }}</div>
-                <div class="items">
-                    <div class="item"><span>OK</span><b>{{ number_format($rekap['ok'], 0, ',', '.') }}</b></div>
-                    <div class="item">
-                        <span>NG</span>
-                        <b class="{{ $rekap['ng'] === 0 ? 'na' : '' }}">{{ $rekap['ng'] === 0 ? 'Tidak ada di data' : number_format($rekap['ng'], 0, ',', '.') }}</b>
+                <div class="status-summary-item">
+                    <strong>{{ $judul }}</strong>
+                    <div class="status-summary-counts">
+                        <span class="ok">OK <b>{{ number_format($rekap['ok'], 0, ',', '.') }}</b></span>
+                        <span class="ng">NG <b>{{ number_format($rekap['ng'], 0, ',', '.') }}</b></span>
                     </div>
                 </div>
             @endforeach
-            <div class="source">Sumber: kalibrasi_internal_list_ups, verifikasi_internal_schedules, verifikasi_qc2</div>
         </article>
     </div>
 
     {{-- JUMLAH ALAT EXPIRED (klik kartu untuk melihat daftarnya) --}}
+    <div class="dash-section-heading">
+        <h2>Jadwal yang perlu diperiksa</h2>
+        <p>{{ $bulan ? 'Data ' . $namaBulan[$bulan] . ' ' . $tahun . '. Pilih kartu untuk melihat daftar alat yang terlambat.' : 'Data sepanjang ' . $tahun . '. Pilih kartu untuk melihat daftar alat yang terlambat.' }}</p>
+    </div>
     <div class="dash-expiry-grid">
         <button type="button" class="dash-expiry-card" data-expired="eksternal_small_tool">
             <span class="title">Small Tool Eksternal Expired</span>
@@ -261,47 +371,83 @@
         <div id="expiredIsi" style="overflow-x:auto; margin-top:12px;"></div>
     </section>
 
-    {{-- GRAFIK PARETO + PENYUMBANG --}}
-    <div class="dash-split">
-
-        <section class="dash-panel">
-            <div class="dash-head">
-                <div>
-                    <h2 id="paretoJudul">Grafik</h2>
-                    <p class="desc" id="paretoDeskripsi"></p>
-                </div>
-                <select id="paretoPilih" aria-label="Pilih data grafik">
-                    @foreach($pareto as $key => $p)
-                        <option value="{{ $key }}" {{ $key === $defaultPareto ? 'selected' : '' }}>{{ $p['judul'] }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="legend">
-                <span><i style="background:#7dd3fc"></i>Batang: jumlah</span>
-                <span><i style="background:#f97316"></i>Garis: persentase kumulatif</span>
-                <span style="margin-left:auto">Total: <b id="paretoTotal">0</b></span>
-            </div>
-
-            <div class="chart-box">
-                <canvas id="paretoChart"></canvas>
-                <p id="paretoKosong" class="chart-empty">Belum ada data untuk grafik ini.</p>
-            </div>
-        </section>
-
-        <section class="dash-panel">
-            <h2>Penyumbang terbesar</h2>
-            <p class="desc">Lima teratas dari grafik yang dipilih, beserta persentasenya.</p>
-            <div id="paretoTop"></div>
-        </section>
+    <div class="dash-section-heading">
+        <h2>Analisis kualitas</h2>
+        <p>Pantau perubahan NG, hasil pemeriksaan, dan divisi yang paling banyak mencatat NG.</p>
     </div>
+    <div class="dash-chart-grid">
+        <article class="dash-chart-card">
+            <h3>{{ $bulan ? 'Data NG ' . $namaBulan[$bulan] : 'Tren NG per bulan' }}</h3>
+            <p>{{ $bulan ? 'Jumlah baris List Up NG pada ' . $namaBulan[$bulan] . ' ' . $tahun . '.' : 'Jumlah baris List Up NG setiap bulan pada ' . $tahun . '.' }}</p>
+            @if(array_sum($dashboard_charts['ng_bulanan']['values']) > 0)
+                <div class="dash-chart-canvas"><canvas id="dashboardNgMonthly"></canvas></div>
+            @else
+                <div class="dash-chart-empty">{{ $bulan ? 'Belum ada data List Up NG pada ' . $namaBulan[$bulan] . ' ' . $tahun . '.' : 'Belum ada data List Up NG pada tahun ' . $tahun . '.' }}</div>
+            @endif
+        </article>
+        <article class="dash-chart-card">
+            <h3>Hasil pemeriksaan</h3>
+            <p>Perbandingan OK, NG, dan belum diisi pada tiap jenis pemeriksaan.</p>
+            @if(array_sum($dashboard_charts['status_pemeriksaan']['ok']) + array_sum($dashboard_charts['status_pemeriksaan']['ng']) + array_sum($dashboard_charts['status_pemeriksaan']['belum']) > 0)
+                <div class="dash-chart-canvas"><canvas id="dashboardInspectionStatus"></canvas></div>
+            @else
+                <div class="dash-chart-empty">{{ $bulan ? 'Belum ada hasil pemeriksaan pada ' . $namaBulan[$bulan] . ' ' . $tahun . '.' : 'Belum ada hasil pemeriksaan pada tahun ' . $tahun . '.' }}</div>
+            @endif
+        </article>
+        <article class="dash-chart-card">
+            <h3>NG menurut divisi</h3>
+            <p>Jumlah data List Up NG per divisi, hingga 12 divisi teratas.</p>
+            @if(count($dashboard_charts['ng_divisi']['labels']))
+                <div class="dash-chart-canvas"><canvas id="dashboardNgDivision"></canvas></div>
+            @else
+                <div class="dash-chart-empty">{{ $bulan ? 'Belum ada data NG per divisi pada ' . $namaBulan[$bulan] . ' ' . $tahun . '.' : 'Belum ada data NG per divisi pada tahun ' . $tahun . '.' }}</div>
+            @endif
+        </article>
+    </div>
+
+    <details class="dash-panel dash-advanced">
+        <summary>Analisis Pareto lanjutan</summary>
+        <p class="desc">Pilih kategori untuk melihat grafik Pareto dan lima penyumbang terbesar.</p>
+        <div class="dash-split" style="margin-top:14px;">
+            <section>
+                <div class="dash-head">
+                    <div>
+                        <h2 id="paretoJudul">Grafik</h2>
+                        <p class="desc" id="paretoDeskripsi"></p>
+                    </div>
+                    <select id="paretoPilih" aria-label="Pilih data grafik">
+                        @foreach($pareto as $key => $p)
+                            <option value="{{ $key }}" {{ $key === $defaultPareto ? 'selected' : '' }}>{{ $p['judul'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="legend">
+                    <span><i style="background:#7dd3fc"></i>Batang: jumlah</span>
+                    <span><i style="background:#f97316"></i>Garis: persentase kumulatif</span>
+                    <span style="margin-left:auto">Total: <b id="paretoTotal">0</b></span>
+                </div>
+
+                <div class="chart-box">
+                    <canvas id="paretoChart"></canvas>
+                    <p id="paretoKosong" class="chart-empty">Belum ada data untuk grafik ini.</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>Penyumbang terbesar</h2>
+                <p class="desc">Lima teratas dari grafik yang dipilih, beserta persentasenya.</p>
+                <div id="paretoTop"></div>
+            </section>
+        </div>
+    </details>
 
     {{-- PERLU TINDAKAN --}}
     <section class="dash-panel">
         <div class="dash-head">
             <div>
                 <h2>Perlu tindakan hari ini</h2>
-                <p class="desc">Lima item paling mendesak dari jadwal dan mesin, diurutkan dari yang paling terlambat.</p>
+                <p class="desc">{{ $bulan ? 'Jadwal paling mendesak pada ' . $namaBulan[$bulan] . ' ' . $tahun : 'Jadwal paling mendesak dari semua bulan tahun ' . $tahun }}.</p>
             </div>
             <a href="{{ route('notifikasi.index') }}" class="link">Lihat semua di halaman Notification</a>
         </div>
@@ -370,6 +516,123 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+    const DASHBOARD_CHARTS = @json($dashboard_charts);
+    const chartText = '#475569';
+    const chartGrid = '#e2e8f0';
+    const dashboardValueLabels = {
+        id: 'dashboardValueLabels',
+        afterDatasetsDraw(chart) {
+            const context = chart.ctx;
+            context.save();
+            context.font = '600 10px system-ui, sans-serif';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+
+            chart.data.datasets.forEach((dataset, datasetIndex) => {
+                const meta = chart.getDatasetMeta(datasetIndex);
+                if (meta.hidden || !chart.isDatasetVisible(datasetIndex)) return;
+
+                meta.data.forEach((element, index) => {
+                    const rawValue = Number(dataset.data[index] ?? 0);
+                    if (!rawValue || !Number.isFinite(rawValue)) return;
+                    const value = Math.round(rawValue).toLocaleString('id-ID');
+
+                    if (chart.config.type === 'doughnut' || chart.config.type === 'pie') {
+                        const arc = element.getProps(['x', 'y', 'startAngle', 'endAngle', 'innerRadius', 'outerRadius'], true);
+                        const angle = (arc.startAngle + arc.endAngle) / 2;
+                        const radius = (arc.innerRadius + arc.outerRadius) / 2;
+                        const span = Math.abs(arc.endAngle - arc.startAngle);
+                        if (span < 0.16) return;
+                        context.fillStyle = '#ffffff';
+                        context.fillText(value, arc.x + Math.cos(angle) * radius, arc.y + Math.sin(angle) * radius);
+                        return;
+                    }
+
+                    if (dataset.type === 'line') {
+                        context.fillStyle = '#9a3412';
+                        context.fillText(`${Math.round(rawValue)}%`, element.x, element.y - 11);
+                    } else if (chart.options.indexAxis === 'y') {
+                        context.fillStyle = rawValue > 0 ? '#ffffff' : chartText;
+                        context.fillText(value, element.x, element.y);
+                    } else {
+                        context.fillStyle = chartText;
+                        context.fillText(value, element.x, element.y - 9);
+                    }
+                });
+            });
+            context.restore();
+        }
+    };
+    Chart.register(dashboardValueLabels);
+
+    if (document.getElementById('dashboardNgMonthly')) new Chart(document.getElementById('dashboardNgMonthly'), {
+        type: 'bar',
+        data: {
+            labels: DASHBOARD_CHARTS.ng_bulanan.labels,
+            datasets: [{ label: 'Jumlah NG', data: DASHBOARD_CHARTS.ng_bulanan.values, backgroundColor: '#4f81bd', borderRadius: 5, maxBarThickness: 38 }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: context => ` ${context.parsed.y} data` } } },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: chartText } },
+                y: { beginAtZero: true, ticks: { precision: 0, color: chartText }, grid: { color: chartGrid } }
+            }
+        }
+    });
+
+    if (document.getElementById('dashboardInspectionStatus')) new Chart(document.getElementById('dashboardInspectionStatus'), {
+        type: 'bar',
+        data: {
+            labels: DASHBOARD_CHARTS.status_pemeriksaan.labels,
+            datasets: [
+                { label: 'OK', data: DASHBOARD_CHARTS.status_pemeriksaan.ok, backgroundColor: '#22a06b', borderRadius: 3 },
+                { label: 'NG', data: DASHBOARD_CHARTS.status_pemeriksaan.ng, backgroundColor: '#e5484d', borderRadius: 3 },
+                { label: 'Belum diisi', data: DASHBOARD_CHARTS.status_pemeriksaan.belum, backgroundColor: '#cbd5e1', borderRadius: 3 }
+            ]
+        },
+        options: {
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, color: chartText } } },
+            scales: {
+                x: { beginAtZero: true, stacked: true, ticks: { precision: 0, color: chartText }, grid: { color: chartGrid } },
+                y: { stacked: true, ticks: { color: chartText }, grid: { display: false } }
+            }
+        }
+    });
+
+    if (document.getElementById('dashboardNgDivision')) new Chart(document.getElementById('dashboardNgDivision'), {
+        type: 'doughnut',
+        data: {
+            labels: DASHBOARD_CHARTS.ng_divisi.labels,
+            datasets: [{
+                label: 'Data NG', data: DASHBOARD_CHARTS.ng_divisi.values,
+                backgroundColor: ['#70c1ff', '#ffb86b', '#7ed6a5', '#b99af5', '#72d2d0', '#ff8f9c', '#b4dc70', '#d6a4ea', '#f4dc68', '#7eb5ee', '#f29a72', '#aab6c4'],
+                borderColor: '#ffffff', borderWidth: 2, hoverOffset: 5
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        boxWidth: 10, padding: 10, color: chartText,
+                        generateLabels(chart) {
+                            const values = chart.data.datasets[0].data;
+                            return chart.data.labels.map((label, index) => ({
+                                text: `${label}: ${Number(values[index] || 0).toLocaleString('id-ID')}`,
+                                fillStyle: chart.data.datasets[0].backgroundColor[index % chart.data.datasets[0].backgroundColor.length],
+                                strokeStyle: '#ffffff', lineWidth: 2, index
+                            }));
+                        }
+                    }
+                },
+                tooltip: { callbacks: { label: context => ` ${context.label}: ${context.parsed} data` } }
+            }
+        }
+    });
+
     const PARETO = @json($pareto);
     const pilih = document.getElementById('paretoPilih');
     let grafik = null;
@@ -435,6 +698,9 @@
 
     pilih.addEventListener('change', () => tampilkan(pilih.value));
     tampilkan(pilih.value);
+    document.querySelector('.dash-advanced').addEventListener('toggle', event => {
+        if (event.currentTarget.open && grafik) grafik.resize();
+    });
 </script>
 
 <script>
@@ -531,5 +797,41 @@
 
     kartuExpired.forEach(k => k.addEventListener('click', () => tampilkanExpired(k.dataset.expired)));
     document.getElementById('expiredTutup').addEventListener('click', tutupExpired);
+
+    const kalibrasiPanel = document.getElementById('kalibrasiDetail');
+    const kalibrasiToggle = document.getElementById('kalibrasiDetailToggle');
+    const kalibrasiTutup = document.getElementById('kalibrasiDetailClose');
+    const kalibrasiRows = [...document.querySelectorAll('#kalibrasiDetailRows tr[data-company]')];
+    const kalibrasiKosong = document.querySelector('#kalibrasiDetailRows .calibration-empty[hidden]');
+    const filterPerusahaan = document.getElementById('kalibrasiFilterPerusahaan');
+    const filterJenis = document.getElementById('kalibrasiFilterJenis');
+
+    function filterJadwalKalibrasi() {
+        const perusahaan = filterPerusahaan.value;
+        const jenis = filterJenis.value;
+        let terlihat = 0;
+        kalibrasiRows.forEach(row => {
+            const cocok = (!perusahaan || row.dataset.company === perusahaan) && (!jenis || row.dataset.type === jenis);
+            row.hidden = !cocok;
+            if (cocok) terlihat++;
+        });
+        if (kalibrasiKosong) kalibrasiKosong.hidden = terlihat > 0;
+    }
+
+    function tutupJadwalKalibrasi() {
+        kalibrasiPanel.hidden = true;
+        kalibrasiToggle.setAttribute('aria-expanded', 'false');
+        kalibrasiToggle.textContent = 'Lihat rincian jadwal';
+    }
+
+    kalibrasiToggle.addEventListener('click', () => {
+        kalibrasiPanel.hidden = !kalibrasiPanel.hidden;
+        kalibrasiToggle.setAttribute('aria-expanded', String(!kalibrasiPanel.hidden));
+        kalibrasiToggle.textContent = kalibrasiPanel.hidden ? 'Lihat rincian jadwal' : 'Tutup rincian jadwal';
+        if (!kalibrasiPanel.hidden) kalibrasiPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    kalibrasiTutup.addEventListener('click', tutupJadwalKalibrasi);
+    filterPerusahaan.addEventListener('change', filterJadwalKalibrasi);
+    filterJenis.addEventListener('change', filterJadwalKalibrasi);
 </script>
 @endsection
