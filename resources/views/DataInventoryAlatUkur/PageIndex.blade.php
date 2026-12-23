@@ -74,15 +74,13 @@
 </div>
 
 @if($route === 'spp')
-    <div class="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm" aria-label="Legenda status SPP">
+    <div class="spp-status-legend mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm" aria-label="Legenda status SPP">
         <span class="mr-1 text-xs font-semibold text-slate-600">MARKING STATUS</span>
         @foreach([
             'OPEN' => '#FFFFFF',
-            'REVISE' => '#FF66FF',
-            'CLOSED' => '#95B3D7',
+            'RE-SPP' => '#FF66FF',
+            'CLOSED' => '#00B0F0',
             'CANCEL' => '#FFFF00',
-            'PROGRESS' => '#FABF8F',
-            'PENDING' => '#B1A0C7',
         ] as $statusLabel => $statusColor)
             <span class="inline-flex items-center gap-1.5 rounded border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-800">
                 <span class="h-3.5 w-4 rounded-sm border border-slate-400" style="background-color: {{ $statusColor }}"></span>

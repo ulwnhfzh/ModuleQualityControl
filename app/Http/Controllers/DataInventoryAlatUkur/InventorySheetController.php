@@ -62,21 +62,9 @@ class InventorySheetController extends Controller
             ]);
         }
 
-        $sheetName = $result['sheet_name'] ?? $settings['excel_sheet'];
-        $message = "Impor {$sheetName} selesai. " . number_format($result['count']) . ' baris masuk.';
-        $redirect = redirect()->route(
-            'DataInventoryAlatUkur.' . $settings['route'] . '.index',
-            !empty($result['default_year']) ? ['tahun' => $result['default_year']] : [],
-        );
+        $message = number_format($result['count']) . ' baris berhasil diimpor atau diperbarui.';
 
-        if ($result['count'] === 0) {
-            $message = "Belum ada baris yang masuk dari sheet {$sheetName}. Cek catatan impor untuk melihat alasannya.";
-
-            return $redirect->with('error', $message)
-                ->with('importWarnings', $result['warnings']);
-        }
-
-        return $redirect
+        return redirect()->route('DataInventoryAlatUkur.' . $settings['route'] . '.index')
             ->with('success', $message)
             ->with('importWarnings', $result['warnings']);
     }
@@ -85,6 +73,9 @@ class InventorySheetController extends Controller
     {
         $settings = $this->settings($sheetKey);
         $columns = $settings['columns'];
+        if ($sheetKey === 'spp') {
+            unset($columns['STATUS ORDER (FINAL)']);
+        }
         $headers = array_keys($columns);
         $rows = [];
         $models = $this->filteredQuery($sheetKey, $request)->orderBy('id')->get();
@@ -179,3 +170,5 @@ class InventorySheetController extends Controller
         ];
     }
 }
+
+

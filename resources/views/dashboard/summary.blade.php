@@ -159,6 +159,34 @@
     @media (max-width: 720px) {
         .dash-hero h1 { font-size: 22px; }
     }
+    /* Compact, consistent dashboard layout across desktop and mobile. */
+    .dash { gap: 14px; padding-bottom: 24px; }
+    .dash-hero { padding: 18px 22px; border-radius: 12px; }
+    .dash-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .dash-kpi-card { padding: 14px 16px; }
+    .dash-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .dash-expiry-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .dash-chart-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .dash-chart-card { min-height: 290px; padding: 15px; border-radius: 12px; }
+    .dash-chart-canvas { height: 220px; }
+    .dash-panel { padding: 16px; border-radius: 12px; }
+    .dash-split { grid-template-columns: minmax(0, 1.7fr) minmax(260px, .8fr); gap: 14px; }
+    .dash-head select { min-width: 200px; }
+    @media (max-width: 1100px) {
+        .dash-expiry-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dash-summary-grid, .dash-chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dash-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+        .dash { gap: 12px; }
+        .dash-hero { padding: 16px; }
+        .dash-hero h1 { font-size: 22px; }
+        .dash-kpi-grid, .dash-summary-grid, .dash-chart-grid, .dash-expiry-grid { grid-template-columns: 1fr; }
+        .dash-chart-card { min-height: 250px; }
+        .dash-chart-canvas { height: 190px; }
+        .dash-head select { width: 100%; min-width: 0; }
+    }
 </style>
 
 <div class="dash">
@@ -835,3 +863,4 @@
     filterJenis.addEventListener('change', filterJadwalKalibrasi);
 </script>
 @endsection
+

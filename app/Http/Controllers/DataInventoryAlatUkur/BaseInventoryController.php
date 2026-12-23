@@ -23,6 +23,11 @@ abstract class BaseInventoryController extends Controller
         return $this->sheet()['columns'];
     }
 
+    protected function displayHeaders(): array
+    {
+        return $this->sheet()['display'] ?? array_keys($this->columns());
+    }
+
     protected function indexRoute(): string
     {
         return 'DataInventoryAlatUkur.' . $this->sheet()['route'] . '.index';
@@ -45,7 +50,7 @@ abstract class BaseInventoryController extends Controller
 
         return view('DataInventoryAlatUkur.PageIndex', array_merge([
             'sheet' => $sheet,
-            'headers' => array_keys($this->columns()),
+            'headers' => $this->displayHeaders(),
             'rows' => $rows,
             'paginator' => $paginator,
             'tahun' => $request->integer('tahun') ?: (int) date('Y'),

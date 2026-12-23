@@ -14,6 +14,51 @@
         'STOCK AWAL' => 100, 'STOCK AKHIR' => 100, 'MASUK' => 88, 'KELUAR' => 88,
         'JUMLAH MASUK' => 112, 'JUMLAH KELUAR' => 112, 'QTY (PCS)' => 90,
     ];
+    $widths = $sheet['widths'] ?? [];
+    $stickyLeft = $sheet['sticky_left'] ?? 1;
+    $widthOf = fn ($header) => $widths[$header] ?? ($columnWidths[$header] ?? 112);
+
+    // Posisi kiri (px) untuk kolom yang dibekukan
+    $leftOffsets = [];
+    $offset = 0;
+    foreach ($headers as $i => $header) {
+        $leftOffsets[$i] = $offset;
+        $offset += $widthOf($header);
+    }
+
+    // Susun header bertingkat: tiap sel ditempatkan di kolom kosong pertama, seperti tabel HTML
+    $matrix = $sheet['header_matrix'] ?? null;
+    $headerRows = [];
+    if ($matrix) {
+        $occupied = [];
+        foreach ($matrix as $r => $cells) {
+            $c = 0;
+            foreach ($cells as $cell) {
+                while (!empty($occupied[$r][$c])) {
+                    $c++;
+                }
+                $rowSpan = $cell['rows'] ?? 1;
+                $colSpan = $cell['cols'] ?? 1;
+                for ($dr = 0; $dr < $rowSpan; $dr++) {
+                    for ($dc = 0; $dc < $colSpan; $dc++) {
+                        $occupied[$r + $dr][$c + $dc] = true;
+                    }
+                }
+                $headerRows[$r][] = ['cell' => $cell, 'col' => $c];
+                $c += $colSpan;
+            }
+        }
+    }
+
+    // Warna baris SPP mengikuti Excel (OPEN tanpa warna)
+    $sppStatusColors = [
+        'OPEN' => null,
+        'REVISE' => '#FF66FF',
+        'CLOSED' => '#00B0F0',
+        'CANCEL' => '#FFFF00',
+        'PROGRESS' => '#FABF8F',
+        'PENDING' => '#B1A0C7',
+    ];
 @endphp
 <p class="mb-2 text-[11px] text-slate-500 sm:hidden">Geser tabel ke samping untuk melihat semua kolom.</p>
 <div class="w-full min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -21,51 +66,41 @@
     <table class="inventory-table border-collapse text-xs text-slate-800" style="width: max-content; min-width: 100%; table-layout: fixed;">
         <colgroup>
             @foreach($headers as $header)
-                <col style="width: {{ $columnWidths[$header] ?? 112 }}px">
+                <col style="width: {{ $widthOf($header) }}px">
             @endforeach
             @if(auth()->user()?->role === 'admin')
                 <col style="width: 122px">
             @endif
         </colgroup>
-        <thead class="bg-slate-100 text-slate-700">
-            @if(!empty($sheet['header_groups']))
-                @php
-                    $groups = $sheet['header_groups'];
-                    $groupedColumns = [];
-                    foreach ($groups as $group) {
-                        foreach (range($group['start'], $group['start'] + $group['span'] - 1) as $columnIndex) {
-                            $groupedColumns[] = $columnIndex;
-                        }
-                    }
-                @endphp
-                <tr>
-                    @foreach($headers as $index => $header)
-                        @php
-                            $group = collect($groups)->firstWhere('start', $index);
-                        @endphp
-                        @if($group)
-                            <th colspan="{{ $group['span'] }}" class="whitespace-normal border border-blue-700 bg-blue-600 px-2 py-2 text-center font-bold text-white">{{ $group['label'] }}</th>
-                        @elseif(!in_array($index, $groupedColumns, true))
-                            <th rowspan="2" class="whitespace-normal border border-blue-200 bg-blue-50 px-2 py-2 text-center font-semibold {{ $index === 0 ? 'sticky left-0 z-20' : '' }}">{{ $header }}</th>
+        <thead class="bg-blue-600 text-white">
+            @if($matrix)
+                @foreach($matrix as $r => $cells)
+                    <tr>
+                        @foreach(($headerRows[$r] ?? []) as $placed)
+                            @php
+                                $cell = $placed['cell'];
+                                $col = $placed['col'] ?? 0;
+                                $frozen = $col < ($stickyLeft ?? 1);
+                                $stickyStyle = $frozen
+                                    ? 'position: sticky; left: ' . ($leftOffsets[$col] ?? 0) . 'px; z-index: 30;'
+                                    : '';
+                            @endphp
+                            <th colspan="{{ $cell['cols'] ?? 1 }}" rowspan="{{ $cell['rows'] ?? 1 }}"
+                                style="background-color: {{ $cell['bg'] ?? '#2563EB' }}; {{ $stickyStyle }}"
+                                class="whitespace-normal border border-blue-700 px-2 py-2 text-center font-semibold text-white">{{ $cell['text'] ?? '' }}</th>
+                        @endforeach
+                        @if($r === 0 && ($canEdit ?? false))
+                            <th rowspan="{{ count($matrix) }}" class="whitespace-normal border border-blue-700 bg-blue-600 px-2 py-2 text-center font-semibold text-white">AKSI</th>
                         @endif
-                    @endforeach
-                @if($canEdit)
-                        <th rowspan="2" class="whitespace-normal border border-blue-200 bg-blue-50 px-2 py-2 text-center font-semibold">AKSI</th>
-                    @endif
-                </tr>
-                <tr>
-                    @foreach($headers as $index => $header)
-                        @if(in_array($index, $groupedColumns, true))
-                            <th class="whitespace-normal border border-blue-200 bg-blue-50 px-2 py-2 text-center font-semibold">{{ $header }}</th>
-                        @endif
-                    @endforeach
-                </tr>
+                    </tr>
+                @endforeach
             @else
                 <tr>
-                    @foreach($headers as $header)
-                        <th class="whitespace-normal border border-blue-700 bg-blue-600 px-2 py-2 text-left font-semibold text-white {{ $loop->first ? 'sticky left-0 z-20' : '' }}">{{ $header }}</th>
+                    @foreach($headers as $i => $header)
+                        <th class="whitespace-normal border border-blue-700 bg-blue-600 px-2 py-2 text-left font-semibold text-white"
+                            style="{{ $i < ($stickyLeft ?? 1) ? 'position: sticky; left: ' . ($leftOffsets[$i] ?? 0) . 'px; z-index: 30;' : '' }}">{{ $header }}</th>
                     @endforeach
-                    @if($canEdit)
+                    @if($canEdit ?? false)
                         <th class="whitespace-normal border border-blue-700 bg-blue-600 px-2 py-2 text-left font-semibold text-white">AKSI</th>
                     @endif
                 </tr>
@@ -75,14 +110,6 @@
             @forelse($rows as $row)
                 @php
                     $sppStatus = $sheet['route'] === 'spp' ? strtoupper(trim((string) ($row['STATUS SPP'] ?? ''))) : '';
-                    $sppStatusColors = [
-                        'OPEN' => '#FFFFFF',
-                        'REVISE' => '#FF66FF',
-                        'CLOSED' => '#95B3D7',
-                        'CANCEL' => '#FFFF00',
-                        'PROGRESS' => '#FABF8F',
-                        'PENDING' => '#B1A0C7',
-                    ];
                     $rowStatusColor = $sppStatusColors[$sppStatus] ?? null;
                     $isNgArrival = $sheet['route'] === 'kedatangan'
                         && strtoupper(trim((string) ($row['STATUS NG/OK'] ?? ''))) === 'NG';
@@ -91,8 +118,9 @@
                     }
                 @endphp
                 <tr class="hover:bg-slate-50 {{ $rowStatusColor !== null ? 'inventory-status-row' : '' }} {{ $isNgArrival ? 'inventory-ng-row' : '' }}" style="{{ $rowStatusColor !== null ? '--inventory-status-color: ' . $rowStatusColor . ';' : '' }}">
-                    @foreach($headers as $header)
-                        <td class="whitespace-nowrap border border-slate-200 px-2 py-1 {{ $loop->first ? 'sticky left-0 z-10 bg-white' : '' }}">{{ $row[$header] ?? '' }}</td>
+                    @foreach($headers as $i => $header)
+                        <td class="whitespace-nowrap border border-slate-200 px-2 py-1"
+                            style="{{ $i < $stickyLeft ? 'position: sticky; left: ' . $leftOffsets[$i] . 'px; z-index: 10; background-color: ' . ($rowStatusColor ?? '#FFFFFF') . ';' : '' }}">{{ $row[$header] ?? '' }}</td>
                     @endforeach
                     @if($canEdit)
                         <td class="whitespace-nowrap border border-slate-200 px-2 py-1.5">
