@@ -159,8 +159,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/verifikasi/create', [VerificationController::class, 'create'])->name('verifikasi.create');
     Route::post('/verifikasi', [VerificationController::class, 'store'])->name('verifikasi.store');
     Route::get('/verifikasi/{verifikasi}/edit', [VerificationController::class, 'edit'])->name('verifikasi.edit');
-    Route::post('/verifikasi/{verifikasi}/confirm', [VerificationController::class, 'confirm'])->name('verifikasi.confirm');
-    Route::post('/verifikasi/{verifikasi}/reopen', [VerificationController::class, 'reopen'])->name('verifikasi.reopen');
     Route::put('/verifikasi/{verifikasi}', [VerificationController::class, 'update'])->name('verifikasi.update');
     Route::delete('/verifikasi/{verifikasi}', [VerificationController::class, 'destroy'])->name('verifikasi.destroy');
     Route::get('/verifikasi/import/form', [VerificationController::class, 'importForm'])->name('verifikasi.import.form');
