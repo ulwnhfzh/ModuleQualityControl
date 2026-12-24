@@ -57,16 +57,13 @@
         'total' => $counts['mesin_jatuh_tempo'],
     ])
 
-    @if ($counts['lebih90'] > 0 || $counts['mesin_lama'] > 0 || $counts['verif_konfirmasi'] > 0)
+    @if ($counts['lebih90'] > 0 || $counts['mesin_lama'] > 0)
         <p style="margin-top:18px; font-size:13px; color:#444;">
             @if ($counts['lebih90'] > 0)
                 Ada {{ $counts['lebih90'] }} jadwal yang terlambat lebih dari 90 hari. Daftarnya dikirim setiap Senin.<br>
             @endif
             @if ($counts['mesin_lama'] > 0)
                 Ada {{ $counts['mesin_lama'] }} mesin yang masih lama (8 sampai 30 hari).<br>
-            @endif
-            @if ($counts['verif_konfirmasi'] > 0)
-                Ada {{ $counts['verif_konfirmasi'] }} data verifikasi yang belum dikonfirmasi.
             @endif
         </p>
     @endif

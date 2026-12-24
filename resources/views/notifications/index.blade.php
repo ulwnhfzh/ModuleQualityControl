@@ -100,7 +100,7 @@
     <div class="border-b border-rose-200 bg-rose-50 px-4 py-3 flex items-center justify-between">
         <div>
             <h3 class="text-sm font-semibold text-rose-900">Pengingat Expired Verifikasi & Kalibrasi (H-5 & Terlambat)</h3>
-            <p class="mt-0.5 text-xs text-rose-700">Mencakup Verifikasi Internal, Kalibrasi Internal, dan Kalibrasi Eksternal yang akan expired dalam ≤ 5 hari atau sudah lewat.</p>
+            <p class="mt-0.5 text-xs text-rose-700">Mencakup Verifikasi Reguler, Kalibrasi Internal, dan Kalibrasi Eksternal yang akan expired dalam ≤ 5 hari atau sudah lewat.</p>
         </div>
         <span class="rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-bold text-white">{{ $jadwalExpiredH5->count() }} Alat</span>
     </div>
@@ -156,48 +156,6 @@
 </div>
 @endif
 
-@if($verifikasiBelumDikonfirmasi->isNotEmpty())
-<div class="mb-4 overflow-hidden rounded-lg border border-amber-200 bg-white shadow-sm">
-    <div class="border-b border-amber-200 bg-amber-50 px-4 py-3">
-        <h3 class="text-sm font-semibold text-amber-900">Verification Menunggu Konfirmasi</h3>
-        <p class="mt-0.5 text-xs text-amber-700">Hanya record tahun ini yang memiliki aktivitas dan belum dicatat pemeriksanya.</p>
-    </div>
-    <div class="overflow-x-auto table-sticky-scroll">
-        <table class="w-full text-left text-xs text-slate-700">
-            <thead class="bg-slate-800 text-white uppercase">
-                <tr>
-                    <th class="px-3 py-2.5 text-[10px]">Alat</th>
-                    <th class="px-3 py-2.5 text-[10px]">Tipe / Periode</th>
-                    <th class="px-3 py-2.5 text-center text-[10px]">Jumlah Aktivitas</th>
-                    <th class="px-3 py-2.5 text-[10px]">Status</th>
-                    @if(Auth::check() && Auth::user()->role === 'admin')
-                        <th class="px-3 py-2.5 text-center text-[10px]">Aksi</th>
-                    @endif
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($verifikasiBelumDikonfirmasi as $record)
-                    <tr class="border-b last:border-0 hover:bg-amber-50/50">
-                        <td class="px-3 py-2 font-semibold">{{ $record->tool_name }}</td>
-                        <td class="px-3 py-2 text-slate-600">
-                            {{ ucfirst($record->tipe) }} ·
-                            {{ $record->tipe === 'harian' && $record->tanggal ? \Carbon\Carbon::parse($record->tanggal)->format('d/m/Y') : 'Tahun ' . $record->tahun }}
-                        </td>
-                        <td class="px-3 py-2 text-center font-semibold">{{ $record->total }}</td>
-                        <td class="px-3 py-2"><span class="rounded bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-800">Belum dikonfirmasi</span></td>
-                        @if(Auth::check() && Auth::user()->role === 'admin')
-                            <td class="px-3 py-2 text-center">
-                                <a href="{{ route('verifikasi.index', ['tahun' => $record->tahun, 'mode' => $record->tipe]) }}#verifikasi-{{ $record->id }}"
-                                   class="inline-block rounded bg-blue-600 px-2.5 py-1.5 text-[10px] font-semibold text-white hover:bg-blue-700">Buka Verification</a>
-                            </td>
-                        @endif
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
-@endif
 
 {{-- TABEL NOTIFIKASI --}}
 @php
@@ -329,7 +287,7 @@
 @endforeach
 
 {{-- EMPTY STATE --}}
-@if($alatTerlambat->count() == 0 && $alatJatuhTempo7->count() == 0 && $alatJatuhTempo30->count() == 0 && $verifikasiBelumDikonfirmasi->isEmpty() && (!isset($jadwalExpiredH5) || $jadwalExpiredH5->isEmpty()))
+@if($alatTerlambat->count() == 0 && $alatJatuhTempo7->count() == 0 && $alatJatuhTempo30->count() == 0 && (!isset($jadwalExpiredH5) || $jadwalExpiredH5->isEmpty()))
 <div class="bg-blue-50 border border-blue-200 rounded-xl p-12 text-center">
     <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 mx-auto text-blue-600 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
