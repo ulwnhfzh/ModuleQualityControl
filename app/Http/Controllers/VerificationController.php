@@ -174,9 +174,6 @@ class VerificationController extends Controller
             ])['periode'];
         }
 
-        $data['verified_by'] = $request->boolean('sudah_diverifikasi') ? Auth::user()->name : null;
-        $data['verified_at'] = $request->boolean('sudah_diverifikasi') ? now() : null;
-
         if ($message = $this->validateNissoCycle($data)) {
             return back()->withInput()->withErrors(['tanggal' => $message]);
         }
@@ -288,11 +285,6 @@ class VerificationController extends Controller
             return back()->withInput()->withErrors(['tanggal' => $message]);
         }
 
-        $wasVerified = (bool) $verifikasi->verified_at;
-        $dataChanged = collect($data)->contains(fn ($value, $key) => (string) ($verifikasi->{$key} ?? '') !== (string) ($value ?? ''));
-        $reopened = $wasVerified && $dataChanged;
-        $data['verified_by'] = $reopened ? null : $verifikasi->verified_by;
-        $data['verified_at'] = $reopened ? null : $verifikasi->verified_at;
         $verifikasi->update($data);
 
         $this->logUpdate(
@@ -304,9 +296,7 @@ class VerificationController extends Controller
         );
 
         return redirect()->route('verifikasi.index', ['tahun' => $verifikasi->tahun, 'mode' => $verifikasi->tipe, 'company' => $verifikasi->company])
-            ->with('success', $reopened
-                ? 'Data diperbarui. Status konfirmasi dibuka kembali dan perlu diperiksa ulang.'
-                : 'Jadwal verifikasi berhasil diperbarui!');
+            ->with('success', 'Jadwal verifikasi berhasil diperbarui');
     }
 
     public function destroy(Verification $verifikasi)

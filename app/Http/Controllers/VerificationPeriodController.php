@@ -448,10 +448,10 @@ class VerificationPeriodController extends Controller
             'company' => $company,
             'jenis' => $jenis,
             'jenisLabel' => match ($jenis) {
-                'verifikasi_qc2' => 'Verification Internal QC2',
+                'verifikasi_qc2' => 'Verifikasi Stock QA',
                 'kalibrasi' => 'Kalibrasi Internal',
                 'kalibrasi_eksternal' => 'External Calibration',
-                default => 'Verification Internal',
+                default => 'Verifikasi Reguler',
             },
             'selectedMonth' => $selectedMonth,
             'daysInMonth' => cal_days_in_month(CAL_GREGORIAN, $selectedMonth, $tahun),
@@ -777,7 +777,7 @@ class VerificationPeriodController extends Controller
         if ($company === 'HAMATETSU' && $jenis === 'verifikasi_qc2') {
             return Excel::download(
                 new Qc2VerificationWorkbookExport($tahun, $company),
-                "LIST UP VERIFIKASI QC2 {$company} {$tahun}.xlsx"
+                "LIST UP VERIFIKASI STOCK QA {$company} {$tahun}.xlsx"
             );
         }
 
@@ -794,7 +794,7 @@ class VerificationPeriodController extends Controller
         $jenis = $request->validate(['jenis' => 'nullable|in:verifikasi,verifikasi_qc2'])['jenis'] ?? 'verifikasi';
 
         if ($company === 'HAMATETSU' && $jenis === 'verifikasi_qc2') {
-            return $this->downloadPeriodPdf($request, Qc2Verification::class, 'Jadwal Verification Internal QC2', [
+            return $this->downloadPeriodPdf($request, Qc2Verification::class, 'Jadwal Verifikasi Stock QA', [
                 ['label' => 'Tool Name', 'key' => 'tool_name'],
                 ['label' => 'Type', 'key' => 'tool_type'],
                 ['label' => 'Specification', 'key' => 'specification'],
@@ -807,7 +807,7 @@ class VerificationPeriodController extends Controller
             ], 'list-up-qc2');
         }
 
-        return $this->downloadPeriodPdf($request, InternalVerificationSchedule::class, 'Jadwal Verification Internal', [
+        return $this->downloadPeriodPdf($request, InternalVerificationSchedule::class, 'Jadwal Verifikasi Reguler', [
             ['label' => 'Tool Name', 'key' => 'tool_name'],
             ['label' => 'Type', 'key' => 'tool_type'],
             ['label' => 'Specification', 'key' => 'specification'],
@@ -849,11 +849,11 @@ class VerificationPeriodController extends Controller
 
         if ($request->input('save_mode') === 'another') {
             return redirect()->route('verifikasi.qc2.create', ['tahun' => $data['tahun'], 'company' => $data['company']])
-                ->with('success', 'Jadwal QC2 berhasil disimpan. Lanjutkan input berikutnya.');
+                ->with('success', 'Jadwal Verifikasi Stock QA berhasil disimpan. Lanjutkan input berikutnya.');
         }
 
         return redirect()->route('verifikasi.periode.index', ['tahun' => $data['tahun'], 'jenis' => 'verifikasi_qc2', 'company' => $data['company']])
-            ->with('success', 'Jadwal QC2 berhasil ditambahkan.');
+            ->with('success', 'Jadwal Verifikasi Stock QA berhasil ditambahkan.');
     }
 
     public function qc2Edit(Qc2Verification $schedule)
@@ -877,7 +877,7 @@ class VerificationPeriodController extends Controller
         $schedule->update($this->validatedQc2Data($request));
 
         return redirect()->route('verifikasi.periode.index', ['tahun' => $schedule->tahun, 'jenis' => 'verifikasi_qc2', 'company' => $schedule->company])
-            ->with('success', 'Jadwal QC2 berhasil diperbarui.');
+            ->with('success', 'Jadwal Verifikasi Stock QA berhasil diperbarui.');
     }
 
     public function qc2Destroy(Qc2Verification $schedule)
@@ -887,7 +887,7 @@ class VerificationPeriodController extends Controller
         $schedule->delete();
 
         return redirect()->route('verifikasi.periode.index', ['tahun' => $tahun, 'jenis' => 'verifikasi_qc2', 'company' => $schedule->company])
-            ->with('success', 'Jadwal QC2 berhasil dihapus.');
+            ->with('success', 'Jadwal Verifikasi Stock QA berhasil dihapus.');
     }
 
     public function qc2ImportForm(Request $request)
@@ -910,7 +910,7 @@ class VerificationPeriodController extends Controller
                 $count = (new Qc2StockWorkbookImport((int) $data['tahun'], $data['company']))->import($path);
 
                 return redirect()->route('verifikasi.periode.index', ['tahun' => $data['tahun'], 'jenis' => 'verifikasi_qc2', 'company' => $data['company']])
-                    ->with('success', "{$count} data QC2 dari seluruh sheet Stock QA 2 berhasil diimpor.");
+                    ->with('success', "{$count} data Verifikasi Stock QA dari seluruh sheet Stock QA 2 berhasil diimpor.");
             }
 
             $import = SpreadsheetSheetSelector::forHeaders(
@@ -928,7 +928,7 @@ class VerificationPeriodController extends Controller
             return back()->withInput()->withErrors(['file' => 'Import dibatalkan: ' . $exception->getMessage()]);
         }
         return redirect()->route('verifikasi.periode.index', ['tahun' => $data['tahun'], 'jenis' => 'verifikasi_qc2', 'company' => $data['company']])
-            ->with('success', 'Data List Up QC2 berhasil diimpor.');
+            ->with('success', 'Data List Up Verifikasi Stock QA berhasil diimpor.');
     }
 
     public function qc2ExportExcel(Request $request)
@@ -937,14 +937,14 @@ class VerificationPeriodController extends Controller
         $company = 'HAMATETSU';
         return Excel::download(
             new Qc2VerificationWorkbookExport($tahun, $company),
-            "LIST UP VERIFIKASI QC2 {$company} {$tahun}.xlsx"
+            "LIST UP VERIFIKASI STOCK QA {$company} {$tahun}.xlsx"
         );
     }
 
     public function qc2ExportPdf(Request $request)
     {
         $request->merge(['company' => 'HAMATETSU']);
-        return $this->downloadPeriodPdf($request, Qc2Verification::class, 'Jadwal Verification Internal QC2', [
+        return $this->downloadPeriodPdf($request, Qc2Verification::class, 'Jadwal Verifikasi Stock QA', [
             ['label' => 'Tool Name', 'key' => 'tool_name'],
             ['label' => 'Type', 'key' => 'tool_type'],
             ['label' => 'Specification', 'key' => 'specification'],
