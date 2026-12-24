@@ -461,9 +461,9 @@
     @php($namaBulan = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'])
     <nav class="dash-month-filter" aria-label="Filter bulan Dashboard">
         <span class="dash-month-filter-label">Tampilkan bulan</span>
-        <a class="dash-month-button {{ $bulan === null ? 'active' : '' }}" href="{{ route('dashboard', ['tahun' => $tahun]) }}" @if($bulan === null) aria-current="page" @endif>Semua</a>
+        <a class="dash-month-button {{ !$bulan ? 'active' : '' }}" href="{{ route('dashboard', ['tahun' => $tahun]) }}" @if(!$bulan) aria-current="page" @endif>Semua</a>
         @foreach(array_slice($namaBulan, 1, null, true) as $nomorBulan => $labelBulan)
-            <a class="dash-month-button {{ (int) $bulan === $nomorBulan ? 'active' : '' }}" href="{{ route('dashboard', ['tahun' => $tahun, 'bulan' => $nomorBulan]) }}" @if((int) $bulan === $nomorBulan) aria-current="page" @endif>{{ $labelBulan }}</a>
+            <a class="dash-month-button {{ $bulan === $nomorBulan ? 'active' : '' }}" href="{{ route('dashboard', ['tahun' => $tahun, 'bulan' => $nomorBulan]) }}" @if($bulan === $nomorBulan) aria-current="page" @endif>{{ $labelBulan }}</a>
         @endforeach
     </nav>
 
@@ -507,21 +507,21 @@
         <article class="dash-kpi-card" style="--kpi-color:#2563eb">
             <span>Jadwal Verifikasi</span>
             <strong>{{ number_format($dashboard_kpi['jadwal_verifikasi'], 0, ',', '.') }}</strong>
-            <small>{{ $bulan ? 'Jatuh tempo ' . $namaBulan[$bulan] . ' ' . $tahun : 'Jatuh tempo sepanjang ' . $tahun }}</small>
+            <small>{{ $bulan ? 'Jatuh tempo ' . $bulanLabel . ' ' . $tahun : 'Jatuh tempo sepanjang ' . $tahun }}</small>
         </article>
         <article class="dash-kpi-card" style="--kpi-color:#059669">
             <span>Jadwal Kalibrasi</span>
             <strong>{{ number_format($dashboard_kpi['jadwal_kalibrasi'], 0, ',', '.') }}</strong>
-            <small>{{ $bulan ? 'Jatuh tempo ' . $namaBulan[$bulan] . ' ' . $tahun : 'Jatuh tempo sepanjang ' . $tahun }}</small>
+            <small>{{ $bulan ? 'Jatuh tempo ' . $bulanLabel . ' ' . $tahun : 'Jatuh tempo sepanjang ' . $tahun }}</small>
             <button type="button" class="dash-kpi-detail-toggle" id="kalibrasiDetailToggle" aria-expanded="false" aria-controls="kalibrasiDetail">Lihat rincian jadwal</button>
         </article>
         <article class="dash-kpi-card" style="--kpi-color:#e11d48">
             <span>Jatuh Tempo</span>
             <strong>{{ number_format($dashboard_kpi['jatuh_tempo'], 0, ',', '.') }}</strong>
-            <small>{{ $bulan ? 'Dalam pengingat pada ' . $namaBulan[$bulan] . ' ' . $tahun : 'Dalam batas pengingat tahun ' . $tahun }}</small>
+            <small>{{ $bulan ? 'Dalam pengingat pada ' . $bulanLabel . ' ' . $tahun : 'Dalam batas pengingat tahun ' . $tahun }}</small>
         </article>
         <article class="dash-kpi-card" style="--kpi-color:#7c3aed">
-            <span>Data NG · {{ $bulan ? $namaBulan[$bulan] : 'Semua bulan' }}</span>
+            <span>Data NG · {{ $bulan ? $bulanLabel : 'Semua bulan' }}</span>
             <strong>{{ number_format($dashboard_kpi['ng'], 0, ',', '.') }}</strong>
             <small>Baris List Up NG</small>
         </article>
@@ -531,7 +531,7 @@
         <div class="dash-head">
             <div>
                 <h2>Rincian jadwal kalibrasi</h2>
-                <p class="desc">Daftar tanggal kalibrasi berikutnya untuk {{ $bulan ? $namaBulan[$bulan] . ' ' . $tahun : 'tahun ' . $tahun }}.</p>
+                <p class="desc">Daftar tanggal kalibrasi berikutnya untuk {{ $bulan ? $bulanLabel . ' ' . $tahun : 'tahun ' . $tahun }}.</p>
             </div>
             <button type="button" class="link" id="kalibrasiDetailClose" style="background:none; border:0; cursor:pointer;">Tutup</button>
         </div>
@@ -576,7 +576,7 @@
     {{-- JUMLAH ALAT EXPIRED (klik kartu untuk melihat daftarnya) --}}
     <div class="dash-section-heading">
         <h2>Jadwal yang perlu diperiksa</h2>
-        <p>{{ $bulan ? 'Data ' . $namaBulan[$bulan] . ' ' . $tahun . '. Pilih kartu untuk melihat daftar alat yang terlambat.' : 'Data sepanjang ' . $tahun . '. Pilih kartu untuk melihat daftar alat yang terlambat.' }}</p>
+        <p>{{ $bulan ? 'Data ' . $bulanLabel . ' ' . $tahun . '. Pilih kartu untuk melihat daftar alat yang terlambat.' : 'Data sepanjang ' . $tahun . '. Pilih kartu untuk melihat daftar alat yang terlambat.' }}</p>
     </div>
     <div class="dash-expiry-grid">
         <button type="button" class="dash-expiry-card" data-expired="eksternal_small_tool">
@@ -628,12 +628,12 @@
     </div>
     <div class="dash-chart-grid">
         <article class="dash-chart-card">
-            <h3>{{ $bulan ? 'Data NG ' . $namaBulan[$bulan] : 'Tren NG per bulan' }}</h3>
-            <p>{{ $bulan ? 'Jumlah baris List Up NG pada ' . $namaBulan[$bulan] . ' ' . $tahun . '.' : 'Jumlah baris List Up NG setiap bulan pada ' . $tahun . '.' }}</p>
+            <h3>{{ $bulan ? 'Data NG ' . $bulanLabel : 'Tren NG per bulan' }}</h3>
+            <p>{{ $bulan ? 'Jumlah baris List Up NG pada ' . $bulanLabel . ' ' . $tahun . '.' : 'Jumlah baris List Up NG setiap bulan pada ' . $tahun . '.' }}</p>
             @if(array_sum($dashboard_charts['ng_bulanan']['values']) > 0)
                 <div class="dash-chart-canvas"><canvas id="dashboardNgMonthly"></canvas></div>
             @else
-                <div class="dash-chart-empty">{{ $bulan ? 'Belum ada data List Up NG pada ' . $namaBulan[$bulan] . ' ' . $tahun . '.' : 'Belum ada data List Up NG pada tahun ' . $tahun . '.' }}</div>
+                <div class="dash-chart-empty">{{ $bulan ? 'Belum ada data List Up NG pada ' . $bulanLabel . ' ' . $tahun . '.' : 'Belum ada data List Up NG pada tahun ' . $tahun . '.' }}</div>
             @endif
         </article>
         <article class="dash-chart-card">
@@ -642,7 +642,7 @@
             @if(array_sum($dashboard_charts['status_pemeriksaan']['ok']) + array_sum($dashboard_charts['status_pemeriksaan']['ng']) + array_sum($dashboard_charts['status_pemeriksaan']['belum']) > 0)
                 <div class="dash-chart-canvas"><canvas id="dashboardInspectionStatus"></canvas></div>
             @else
-                <div class="dash-chart-empty">{{ $bulan ? 'Belum ada hasil pemeriksaan pada ' . $namaBulan[$bulan] . ' ' . $tahun . '.' : 'Belum ada hasil pemeriksaan pada tahun ' . $tahun . '.' }}</div>
+                <div class="dash-chart-empty">{{ $bulan ? 'Belum ada hasil pemeriksaan pada ' . $bulanLabel . ' ' . $tahun . '.' : 'Belum ada hasil pemeriksaan pada tahun ' . $tahun . '.' }}</div>
             @endif
         </article>
 
@@ -695,7 +695,7 @@
         <div class="dash-head">
             <div>
                 <h2>Perlu tindakan hari ini</h2>
-                <p class="desc">{{ $bulan ? 'Jadwal paling mendesak pada ' . $namaBulan[$bulan] . ' ' . $tahun : 'Jadwal paling mendesak dari semua bulan tahun ' . $tahun }}.</p>
+                <p class="desc">{{ $bulan ? 'Jadwal paling mendesak pada ' . $bulanLabel . ' ' . $tahun : 'Jadwal paling mendesak dari semua bulan tahun ' . $tahun }}.</p>
             </div>
             <a href="{{ route('notifikasi.index') }}" class="link">Lihat semua di halaman Notification</a>
         </div>
