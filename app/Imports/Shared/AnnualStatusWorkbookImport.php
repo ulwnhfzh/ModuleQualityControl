@@ -198,8 +198,10 @@ class AnnualStatusWorkbookImport
     private function save(array $record): void
     {
         if ($this->kind === 'internal_calibration') {
+            $record['company'] = $this->company;
             $identity = [
                 'tahun' => $this->year,
+                'company' => $this->company,
                 'tool_name' => $record['tool_name'],
                 'tool_type' => $record['tool_type'],
                 'specification' => $record['specification'],
