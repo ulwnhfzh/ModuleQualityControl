@@ -3,9 +3,9 @@
 @section('content')
 <div class="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
     <div class="mb-4">
-        <a href="{{ route('verifikasi.periode.index', ['tahun' => $tahun, 'jenis' => 'verifikasi_qc2', 'company' => $company]) }}" class="text-sm font-medium text-blue-700">← Kembali ke Tabel QC2</a>
-        <h1 class="mt-3 text-xl font-bold text-slate-800">Import Data Verification QC2</h1>
-        <p class="text-sm text-slate-500 mt-1">File QC2 standar menggunakan header TOOL NAME, TYPE, SPECIFICATION, NUMBER SERI, NUMBER REGISTRATION, SHOP, VERIFICATION DATE, NEXT VERIFICATION DATE, JGM. Workbook Stock QA 2 multi-sheet juga didukung.</p>
+        <a href="{{ route('verifikasi.periode.index', ['tahun' => $tahun, 'jenis' => 'verifikasi_qc2', 'company' => $company]) }}" class="text-sm font-medium text-blue-700">← Kembali ke Tabel Verifikasi Stock QA</a>
+        <h1 class="mt-3 text-xl font-bold text-slate-800">Import Data Verifikasi Stock QA</h1>
+        <p class="text-sm text-slate-500 mt-1">File Verifikasi Stock QA standar menggunakan header TOOL NAME, TYPE, SPECIFICATION, NUMBER SERI, NUMBER REGISTRATION, SHOP, VERIFICATION DATE, NEXT VERIFICATION DATE, JGM. Workbook Stock QA 2 multi-sheet juga didukung.</p>
     </div>
 
     @if($errors->any())

@@ -26,8 +26,8 @@
                 <div class="flex w-full flex-col gap-1 sm:w-48">
                     <label for="jenis-list-up" class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">TYPE LIST UP</label>
                     <select id="jenis-list-up" name="jenis" onchange="this.form.submit()" class="w-full rounded-lg border-slate-300 bg-white px-3 py-2 text-sm">
-                        <option value="verifikasi" {{ $jenis === 'verifikasi' ? 'selected' : '' }}>Verification Internal</option>
-                        <option id="option-qc2" value="verifikasi_qc2" {{ $jenis === 'verifikasi_qc2' ? 'selected' : '' }}>Verification Internal QC2</option>
+                        <option value="verifikasi" {{ $jenis === 'verifikasi' ? 'selected' : '' }}>Verifikasi Reguler</option>
+                        <option id="option-qc2" value="verifikasi_qc2" {{ $jenis === 'verifikasi_qc2' ? 'selected' : '' }}>Verifikasi Stock QA</option>
                     </select>
                 </div>
             @endif

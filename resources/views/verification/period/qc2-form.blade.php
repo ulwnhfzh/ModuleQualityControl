@@ -10,10 +10,10 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
-            Kembali ke Tabel QC2
+            Kembali ke Tabel Verifikasi Stock QA
         </a>
-        <h1 class="mt-3 text-2xl font-bold text-slate-800">{{ $editing ? 'Edit' : 'Tambah' }} Jadwal Verification QC2</h1>
-        <p class="text-sm text-slate-500 mt-1">QC2 menggunakan 1 periode per tahun. Lengkapi informasi di bawah ini.</p>
+        <h1 class="mt-3 text-2xl font-bold text-slate-800">{{ $editing ? 'Edit' : 'Tambah' }} Jadwal Verifikasi Stock QA</h1>
+        <p class="text-sm text-slate-500 mt-1">Verifikasi Stock QA menggunakan 1 periode per tahun. Lengkapi informasi di bawah ini.</p>
     </div>
 
     <!-- FORM CARD -->

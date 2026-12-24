@@ -12,7 +12,7 @@
             </svg>
             Kembali ke List Up Periode
         </a>
-        <h1 class="mt-3 text-2xl font-bold text-slate-800">{{ $editing ? 'Edit' : 'Tambah' }} Jadwal Verification Internal</h1>
+        <h1 class="mt-3 text-2xl font-bold text-slate-800">{{ $editing ? 'Edit' : 'Tambah' }} Jadwal Verifikasi Reguler</h1>
         <p class="text-sm text-slate-500 mt-1">Lengkapi informasi alat dan periode verifikasi di bawah ini.</p>
     </div>
 

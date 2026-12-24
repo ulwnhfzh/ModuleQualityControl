@@ -13,13 +13,13 @@
         <!-- KIRI: Filter -->
         <form method="GET" action="{{ route('verifikasi.periode.index') }}" class="flex w-full min-w-0 flex-wrap items-end gap-2 xl:w-auto xl:flex-nowrap xl:items-center xl:gap-3">
             <input type="hidden" name="company" value="HAMATETSU">
-            <div class="flex h-8 items-center rounded-md border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-800">HAMATETSU · QC2</div>
+            <div class="flex h-8 items-center rounded-md border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-800">HAMATETSU · VERIFIKASI STOCK QA</div>
 
             <div class="flex min-w-0 basis-full flex-col gap-1 sm:basis-auto xl:flex-row xl:items-center xl:gap-1.5">
                 <label for="jenis-list-up" class="whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide text-slate-500">JENIS LIST UP</label>
                 <select id="jenis-list-up" name="jenis" onchange="this.form.submit()" class="w-full min-w-0 rounded-md border-slate-300 bg-white py-1.5 pl-2 pr-8 text-xs focus:border-blue-500 focus:ring-blue-500 sm:w-auto xl:w-[200px]">
-                    <option value="verifikasi" {{ $jenis === 'verifikasi' ? 'selected' : '' }}>Verification Internal</option>
-                    <option value="verifikasi_qc2" {{ $jenis === 'verifikasi_qc2' ? 'selected' : '' }}>Verification Internal QC2</option>
+                    <option value="verifikasi" {{ $jenis === 'verifikasi' ? 'selected' : '' }}>Verifikasi Reguler</option>
+                    <option value="verifikasi_qc2" {{ $jenis === 'verifikasi_qc2' ? 'selected' : '' }}>Verifikasi Stock QA</option>
                 </select>
             </div>
 
@@ -57,7 +57,7 @@
 
         <!-- KANAN: Total dan Tombol Aksi -->
         <div class="flex flex-wrap items-center justify-between gap-2 xl:justify-end">
-            <p class="whitespace-nowrap text-xs text-slate-500">Halaman ini {{ $schedules->count() }} jadwal QC2 (maks. 100)</p>
+            <p class="whitespace-nowrap text-xs text-slate-500">Halaman ini {{ $schedules->count() }} jadwal Verifikasi Stock QA (maks. 100)</p>
 
             @if(Auth::check() && Auth::user()->role === 'admin')
                 <div class="flex items-center gap-1.5 sm:gap-2">
@@ -93,7 +93,7 @@
 @include('verification.achievement-panel')
 
 <div class="mb-2 flex items-center justify-between text-xs text-slate-500">
-    <span>{{ $schedules->count() }} alat pada halaman ini (QC2)</span>
+    <span>{{ $schedules->count() }} alat pada halaman ini (Verifikasi Stock QA)</span>
     <span class="md:hidden">Geser tabel ke samping →</span>
 </div>
 
@@ -141,7 +141,7 @@
                             <td class="border px-3 py-3">
                                 <div class="flex justify-center gap-2">
                                     <a href="{{ route('verifikasi.qc2.edit', $schedule) }}" class="rounded bg-blue-600 px-2 py-1 font-semibold text-white hover:bg-blue-700">Edit</a>
-                                    <form method="POST" action="{{ route('verifikasi.qc2.destroy', $schedule) }}" onsubmit="return confirm('Hapus jadwal QC2 ini?')">
+                                    <form method="POST" action="{{ route('verifikasi.qc2.destroy', $schedule) }}" onsubmit="return confirm('Hapus jadwal Verifikasi Stock QA ini?')">
                                         @csrf @method('DELETE')
                                         <button class="rounded bg-rose-600 px-2 py-1 font-semibold text-white hover:bg-rose-700">Hapus</button>
                                     </form>
@@ -152,7 +152,7 @@
                 @empty
                     <tr>
                         <td colspan="{{ Auth::check() && Auth::user()->role === 'admin' ? 11 : 10 }}" class="px-4 py-12 text-center text-slate-500">
-                            Belum ada jadwal QC2 untuk tahun {{ $tahun }}. Tambahkan jadwal untuk mulai mengisi daftar ini.
+                            Belum ada jadwal Verifikasi Stock QA untuk tahun {{ $tahun }}. Tambahkan jadwal untuk mulai mengisi daftar ini.
                         </td>
                     </tr>
                 @endforelse
