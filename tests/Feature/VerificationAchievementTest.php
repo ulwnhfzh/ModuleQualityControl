@@ -548,7 +548,7 @@ class VerificationAchievementTest extends TestCase
         ]))
             ->assertViewHas('jenis', 'verifikasi_qc2')
             ->assertSee('name="jenis"', false)
-            ->assertSee('Verification Internal QC2')
+            ->assertSee('Verifikasi Stock QA')
             ->assertViewHas('totalYear', fn (array $total): bool => $total['plan'] === 8
                 && $total['actual'] === 3
                 && $total['before'] === 6)

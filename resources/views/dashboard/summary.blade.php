@@ -478,9 +478,10 @@
             </div>
         </section>
         <section class="dash-panel">
-            <div class="dash-head"><div><h2>Hasil pemeriksaan</h2><p class="desc">Total, OK, dan NG per kelompok.</p></div><small>{{ $tahun }}{{ $bulan ? ' · '.$namaBulan[$bulan] : '' }}</small></div>
+            <div class="dash-head"><div><h2>Hasil pemeriksaan</h2><p class="desc">Total, OK, dan NG per kelompok.</p></div></div>
             <div class="dash-result-grid">
-                @foreach(['Kalibrasi internal' => ['unit' => 'alat', 'filters' => $kelompok_pemeriksaan['kalibrasi_internal_filters']], 'Kalibrasi eksternal' => ['unit' => 'alat', 'filters' => $kelompok_pemeriksaan['eksternal']['filters']], 'Verifikasi reguler' => ['unit' => 'jadwal', 'filters' => $kelompok_pemeriksaan['verifikasi_reguler']['filters']], 'Verifikasi stock QA' => ['unit' => 'jadwal', 'filters' => $kelompok_pemeriksaan['stock_qa']['filters']]] as $judul => $card)
+                @foreach($resultCards as $card)
+                    @php($judul = $card['judul'])
                     @php($firstRekap = count($card['filters']) ? reset($card['filters']) : ['total' => 0, 'ok' => 0, 'ng' => 0, 'belum' => 0])
                     <article class="dash-result-card" data-result-card>
                         <div class="dash-result-heading"><h3>{{ $judul }}</h3><span>{{ $card['unit'] }}</span></div>

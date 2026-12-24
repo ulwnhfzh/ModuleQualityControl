@@ -77,7 +77,7 @@ class VerificationPeriodTest extends TestCase
                 'company' => 'HAMATETSU',
             ]))
             ->assertOk()
-            ->assertSee('Target pencapaian Verification Internal QC2')
+            ->assertSee('Target pencapaian Verifikasi Stock QA')
             ->assertSee('jenis=verifikasi_qc2', false);
 
         $nisso = $this->actingAs($admin)
@@ -90,8 +90,8 @@ class VerificationPeriodTest extends TestCase
             ->assertViewHas('jenis', 'verifikasi')
             ->assertDontSee('TYPE LIST UP')
             ->assertDontSee('option-qc2')
-            ->assertSee('Verification Internal')
-            ->assertSee('Target pencapaian Verification Internal');
+            ->assertSee('Verifikasi Reguler')
+            ->assertSee('Target pencapaian Verifikasi Reguler');
     }
 
     public function test_quality_control_list_up_pages_search_by_tool_and_shop_and_paginate_100_rows(): void

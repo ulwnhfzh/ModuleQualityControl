@@ -34,9 +34,9 @@ class DashboardTest extends TestCase
             ->assertSee('Machine Alat Ukur Eksternal Expired')
             ->assertSee('Small Tool Eksternal Expired')
             ->assertSee('Kalibrasi Internal')
-            ->assertSee('Verifikasi')
-            ->assertSee('Verifikasi internal')
-            ->assertSee('Pencapaian Kalibrasi & Verifikasi')
+            ->assertSee('Verifikasi reguler')
+            ->assertSee('Verifikasi reguler')
+            ->assertSee('Hasil pemeriksaan')
             ->assertDontSee('Pengingat & status tindak lanjut')
             ->assertDontSee('Order NG belum ditutup')
             ->assertDontSee('Akses Cepat');

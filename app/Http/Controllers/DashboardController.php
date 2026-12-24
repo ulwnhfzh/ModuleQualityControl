@@ -16,6 +16,12 @@ class DashboardController extends Controller
         $isAdmin = Auth::check() && Auth::user()->role === 'admin';
 
         $data = $dashboard->build($tahun, $bulan);
+        $data['resultCards'] = [
+            ['judul' => 'Kalibrasi internal', 'unit' => 'alat', 'filters' => $data['kelompok_pemeriksaan']['kalibrasi_internal_filters']],
+            ['judul' => 'Kalibrasi eksternal', 'unit' => 'alat', 'filters' => $data['kelompok_pemeriksaan']['eksternal']['filters']],
+            ['judul' => 'Verifikasi reguler', 'unit' => 'jadwal', 'filters' => $data['kelompok_pemeriksaan']['verifikasi_reguler']['filters']],
+            ['judul' => 'Verifikasi stock QA', 'unit' => 'jadwal', 'filters' => $data['kelompok_pemeriksaan']['stock_qa']['filters']],
+        ];
         $data['aktivitas'] = $isAdmin ? $dashboard->aktivitas() : [];
 
         return view('dashboard.summary', array_merge($data, [
