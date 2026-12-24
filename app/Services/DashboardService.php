@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Models\ActivityLog;
-use App\Models\ExternalCalibrationListUp;
 use App\Models\ExternalMachine;
+use App\Models\ExternalCalibrationListUp;
 use App\Models\ExternalMachineListUp;
 use App\Models\ExternalMasterCalibratorListUp;
 use App\Models\Internal;
@@ -109,8 +109,63 @@ class DashboardService
             ],
             'expired' => array_map(fn (array $l) => count($l), $expiredDaftar),
             'expired_daftar' => $expiredDaftar,
+            'kelompok_pemeriksaan' => $this->kelompokPemeriksaan($tahun, $bulan),
             'pareto' => $pareto,
             'warna_periode' => $this->warnaPeriode($tahun, $today),
+        ];
+    }
+
+    /** Ringkasan empat kelompok pemeriksaan untuk kartu dashboard. */
+    private function kelompokPemeriksaan(int $tahun, ?int $bulan): array
+    {
+        $internalRows = InternalCalibrationListUp::where('tahun', $tahun)->get(['company', 'calibration_date', 'jgm'])
+            ->filter(fn ($r) => $bulan === null || $this->matchesDateFilter($r->calibration_date, $tahun, $bulan));
+        $verRows = InternalVerificationSchedule::where('tahun', $tahun)->get(['company', 'period1_verification_date', 'period1_jgm', 'period2_verification_date', 'period2_jgm']);
+        $verByCompany = [];
+        foreach ($verRows as $row) {
+            foreach ([['period1_verification_date', 'period1_jgm'], ['period2_verification_date', 'period2_jgm']] as [$dateField, $statusField]) {
+                if ($bulan !== null && ! $this->matchesDateFilter($row->{$dateField}, $tahun, $bulan)) continue;
+                if (! $row->{$dateField}) continue;
+                $company = trim((string) ($row->company ?: 'Lainnya'));
+                $verByCompany[$company][] = $row->{$statusField};
+            }
+        }
+        $kolomBulan = [1 => 'jan', 2 => 'feb', 3 => 'mar', 4 => 'apr', 5 => 'may', 6 => 'jun', 7 => 'jul', 8 => 'aug', 9 => 'sep', 10 => 'oct', 11 => 'nov', 12 => 'dec'];
+        $externalQuery = ExternalCalibrationListUp::where('tahun', $tahun);
+        $machineListQuery = ExternalMachineListUp::where('tahun', $tahun);
+        $masterListQuery = ExternalMasterCalibratorListUp::where('tahun', $tahun);
+        if ($bulan !== null) {
+            foreach ([[$externalQuery, 'calibration_date'], [$machineListQuery, 'calibration_date'], [$masterListQuery, 'calibration_date']] as [$query, $field]) {
+                $query->whereMonth($field, $bulan);
+            }
+        }
+
+        $external = $externalQuery->get(['jgm']);
+        $machines = $machineListQuery->get(['jgm']);
+        $masters = $masterListQuery->get(['jgm']);
+        $externalStatus = $this->rekapStatus($external->pluck('jgm')->concat($machines->pluck('jgm'))->concat($masters->pluck('jgm')));
+
+        $qc2Query = Qc2Verification::where('tahun', $tahun);
+        if ($bulan !== null) $qc2Query->whereMonth('period1_verification_date', $bulan);
+        $qc2 = $qc2Query->get(['period1_jgm']);
+
+        $verStatus = $this->rekapStatus(collect($verByCompany)->flatten());
+        $qc2Status = $this->rekapStatus($qc2->pluck('period1_jgm'));
+
+        $externalCounts = ['Small Tool' => $external->count(), 'Mesin alat ukur' => $machines->count(), 'Master Calibrator' => $masters->count()];
+        $externalFilters = [
+            'Small Tool' => $this->rekapStatus($external->pluck('jgm')),
+            'Mesin alat ukur' => $this->rekapStatus($machines->pluck('jgm')),
+            'Master Calibrator' => $this->rekapStatus($masters->pluck('jgm')),
+        ];
+        $internalFilters = $internalRows->groupBy(fn ($r) => trim((string) ($r->company ?: 'Lainnya')))
+            ->map(fn ($rows) => $this->rekapStatus($rows->pluck('jgm')))->all();
+        $verFilters = collect($verByCompany)->map(fn ($statuses) => $this->rekapStatus(collect($statuses)))->all();
+        return [
+            'kalibrasi_internal_filters' => $internalFilters,
+            'eksternal' => ['total' => array_sum($externalCounts), 'rincian' => $externalCounts, 'status' => $externalStatus, 'filters' => $externalFilters],
+            'verifikasi_reguler' => ['total' => $verStatus['total'], 'status' => $verStatus, 'filters' => $verFilters],
+            'stock_qa' => ['total' => $qc2Status['total'], 'status' => $qc2Status, 'filters' => ['Semua stock QA' => $qc2Status]],
         ];
     }
 

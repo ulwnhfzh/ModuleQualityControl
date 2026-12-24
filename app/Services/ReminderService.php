@@ -128,7 +128,6 @@ class ReminderService
             'mesin_terlambat' => $mesinTerlambat->count(),
             'mesin_jatuh_tempo' => $mesinCepat->count(),
             'mesin_lama' => $mesinLama,
-            'verif_konfirmasi' => $this->verifikasiBelumKonfirmasi($today->year),
         ];
 
         $summary['sent'] = $counts['mendekati'] + $counts['terlambat'] + $counts['selesai_baru']
@@ -325,31 +324,13 @@ class ReminderService
             ->values();
     }
 
+    /**
+     * Kolom verified_at sudah dihapus. Sumber tanggal verifikasi per alat
+     * tidak ada lagi, sehingga pengingat mesin tidak ditandai selesai dari modul Verification.
+     */
     private function verifiedDatesByTool(int $year): array
     {
-        $map = [];
-
-        Verification::where('tahun', $year)
-            ->whereNotNull('verified_at')
-            ->get(['tool_name', 'verified_at'])
-            ->each(function (Verification $row) use (&$map) {
-                $key = $this->toolKey($row->tool_name);
-                $date = Carbon::parse($row->verified_at)->startOfDay();
-
-                if (! isset($map[$key]) || $date->gt($map[$key])) {
-                    $map[$key] = $date;
-                }
-            });
-
-        return $map;
-    }
-
-    private function verifikasiBelumKonfirmasi(int $year): int
-    {
-        return Verification::where('tahun', $year)
-            ->whereNull('verified_at')
-            ->where('total', '>', 0)
-            ->count();
+        return [];
     }
 
     // =====================================================================
