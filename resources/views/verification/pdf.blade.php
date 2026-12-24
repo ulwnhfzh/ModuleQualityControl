@@ -22,7 +22,7 @@
 
     {{-- ===== KOP SURAT ===== --}}
     @include('pdf.kop-surat', [
-        'judul' => 'JADWAL VERIFIKASI INTERNAL - ' . $company . ' - MODE ' . $labelMode,
+        'judul' => 'JADWAL VERIFIKASI REGULER - ' . $company . ' - MODE ' . $labelMode,
         'nomorDokumen' => $nomorDokumen ?? null,
     ])
 

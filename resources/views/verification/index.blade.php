@@ -19,7 +19,7 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <h1 class="text-sm sm:text-base font-bold text-gray-800 whitespace-nowrap">
-                Jadwal Verification Internal
+                Jadwal Verifikasi Reguler
             </h1>
 
             @if($company === 'HAMATETSU')
@@ -169,10 +169,6 @@
     <span>←</span> Geser tabel ke kanan untuk lihat semua kolom <span>→</span>
 </p>
 
-@php
-    $needsConfimation = $schedules->contains(fn ($row) => !$row->verified_at && ($row->total ?? 0) > 0);
-@endphp
-
 <div class="bg-white rounded-lg shadow-sm overflow-hidden">
     <div class="overflow-x-auto table-sticky-scroll" style="-webkit-overflow-scrolling: touch;">
 
@@ -195,9 +191,6 @@
                     <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs text-center">Nov</th>
                     <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs text-center">Dec</th>
                     <th class="px-2 py-2 md:py-3 text-[10px] md:text-xs text-center bg-blue-600 text-white">Total</th>
-                    @if($needsConfimation)
-                    <th class="px-2 py-2 md:py-3 text-[10px] md:text-xs text-center">Konfirmasi / Pemeriksa</th>
-                    @endif
                     <th class="px-2 py-2 md:py-3 text-[10px] md:text-xs text-center bg-gray-800 text-white sticky right-0 z-10">Aksi</th>
                 </tr>
             </thead>
@@ -219,30 +212,9 @@
                     <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->nov ?? 0 }}</td>
                     <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->dec ?? 0 }}</td>
                     <td class="px-2 py-2 text-center font-bold text-blue-700 bg-blue-50 text-[11px] md:text-xs">{{ $item->total ?? 0 }}</td>
-                    @if($needsConfimation)
-                    <td class="px-2 py-2 text-center text-[10px] md:text-xs">
-                        @if($item->verified_at)
-                            <span class="font-semibold text-blue-700">Sudah diverifikasi</span><br><span class="text-gray-500">{{ $item->verified_by }} · {{ $item->verified_at->format('d/m/Y') }}</span>
-                        @else
-                            <span class="text-amber-700">Belum dikonfirmasi</span>
-                        @endif
-                    </td>
-                    @endif
                     <td class="px-2 py-2 text-center bg-white sticky right-0 z-10 border-l border-gray-200">
                         @if(Auth::check() && Auth::user()->role === 'admin')
                         <div class="flex justify-center gap-1">
-                            @if($item->verified_at)
-                            <form action="{{ route('verifikasi.reopen', $item->id) }}" method="POST" onsubmit="return confirm('Buka kembali konfirmasi {{ addslashes($item->tool_name) }}? Tindakan ini tercatat di log aktivitas.');">
-                                @csrf
-                                <button type="submit" class="rounded bg-amber-600 px-2 py-1 text-[10px] text-white transition hover:bg-amber-700">Buka ulang</button>
-                            </form>
-                            @endif
-                            @if(!$item->verified_at && ($item->total ?? 0) > 0)
-                            <form action="{{ route('verifikasi.confirm', $item->id) }}" method="POST" onsubmit="return confirm('Konfirmasi verifikasi {{ addslashes($item->tool_name) }} sebagai selesai?');">
-                                @csrf
-                                <button type="submit" class="rounded bg-blue-600 px-2 py-1 text-[10px] text-white transition hover:bg-blue-700">Konfirmasi</button>
-                            </form>
-                            @endif
                             <a href="{{ route('verifikasi.edit', $item->id) }}"
                                class="rounded bg-blue-600 px-2 py-1 text-[10px] text-white transition hover:bg-blue-700">Edit</a>
                             <form action="{{ route('verifikasi.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus?');" class="inline">
@@ -258,7 +230,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="{{ $needsConfimation ? 17 : 16 }}" class="text-center py-6 md:py-8 text-gray-500 text-xs md:text-sm px-4">
+                    <td colspan="16" class="text-center py-6 md:py-8 text-gray-500 text-xs md:text-sm px-4">
                         Belum ada data tahunan untuk tahun <strong>{{ $tahun }}</strong>.
                     </td>
                 </tr>
@@ -281,7 +253,6 @@
                     <td class="px-2 py-2 md:py-3 text-center text-[11px] md:text-xs">{{ $schedules->sum('nov') }}</td>
                     <td class="px-2 py-2 md:py-3 text-center text-[11px] md:text-xs">{{ $schedules->sum('dec') }}</td>
                     <td class="px-2 py-2 md:py-3 text-center bg-blue-200 text-[11px] md:text-xs">{{ $schedules->sum('total') }}</td>
-                    <td class="px-2 py-2 md:py-3"></td>
                     <td class="px-2 py-2 md:py-3 bg-blue-100 sticky right-0 z-10 border-l border-blue-300"></td>
                 </tr>
             </tfoot>
@@ -311,7 +282,6 @@
                     <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs text-center">P8</th>
                     <th class="px-2 py-2 md:py-3 border-r border-gray-700 text-[10px] md:text-xs text-center">ENG</th>
                     <th class="px-2 py-2 md:py-3 text-[10px] md:text-xs text-center bg-blue-600 text-white">Total</th>
-                    <th class="px-2 py-2 md:py-3 text-[10px] md:text-xs text-center">Konfirmasi / Pemeriksa</th>
                     <th class="px-2 py-2 md:py-3 text-[10px] md:text-xs text-center bg-gray-800 text-white sticky right-0 z-10">Aksi</th>
                 </tr>
             </thead>
@@ -337,28 +307,9 @@
                     <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->p8 ?? 0 }}</td>
                     <td class="px-2 py-2 text-center text-[11px] md:text-xs">{{ $item->eng ?? 0 }}</td>
                     <td class="px-2 py-2 text-center font-bold text-blue-700 bg-blue-50 text-[11px] md:text-xs">{{ $item->total ?? 0 }}</td>
-                    <td class="px-2 py-2 text-center text-[10px] md:text-xs">
-                        @if($item->verified_at)
-                            <span class="font-semibold text-blue-700">Sudah diverifikasi</span><br><span class="text-gray-500">{{ $item->verified_by }} · {{ $item->verified_at->format('d/m/Y') }}</span>
-                        @else
-                            <span class="text-amber-700">Belum dikonfirmasi</span>
-                        @endif
-                    </td>
                     <td class="px-2 py-2 text-center bg-white sticky right-0 z-10 border-l border-gray-200">
                         @if(Auth::check() && Auth::user()->role === 'admin')
                         <div class="flex justify-center gap-1">
-                            @if($item->verified_at)
-                            <form action="{{ route('verifikasi.reopen', $item->id) }}" method="POST" onsubmit="return confirm('Buka kembali konfirmasi {{ addslashes($item->tool_name) }}? Tindakan ini tercatat di log aktivitas.');">
-                                @csrf
-                                <button type="submit" class="rounded bg-amber-600 px-2 py-1 text-[10px] text-white transition hover:bg-amber-700">Buka ulang</button>
-                            </form>
-                            @endif
-                            @if(!$item->verified_at && ($item->total ?? 0) > 0)
-                            <form action="{{ route('verifikasi.confirm', $item->id) }}" method="POST" onsubmit="return confirm('Konfirmasi verifikasi {{ addslashes($item->tool_name) }} sebagai selesai?');">
-                                @csrf
-                                <button type="submit" class="rounded bg-blue-600 px-2 py-1 text-[10px] text-white transition hover:bg-blue-700">Konfirmasi</button>
-                            </form>
-                            @endif
                             <a href="{{ route('verifikasi.edit', $item->id) }}"
                                class="rounded bg-blue-600 px-2 py-1 text-[10px] text-white transition hover:bg-blue-700">Edit</a>
                             <form action="{{ route('verifikasi.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus?');" class="inline">
@@ -374,7 +325,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="{{ $needsConfimation ? 21 : 20 }}" class="text-center py-6 md:py-8 text-gray-500 text-xs md:text-sm px-4">
+                    <td colspan="20" class="text-center py-6 md:py-8 text-gray-500 text-xs md:text-sm px-4">
                         Belum ada data bulanan untuk tahun <strong>{{ $tahun }}</strong>.
                     </td>
                 </tr>
@@ -400,7 +351,6 @@
                     <td class="px-2 py-2 md:py-3 text-center text-[11px] md:text-xs">{{ $schedules->sum('p8') }}</td>
                     <td class="px-2 py-2 md:py-3 text-center text-[11px] md:text-xs">{{ $schedules->sum('eng') }}</td>
                     <td class="px-2 py-2 md:py-3 text-center bg-blue-200 text-[11px] md:text-xs">{{ $schedules->sum('total') }}</td>
-                    @if($needsConfimation)<td class="px-2 py-2 md:py-3"></td>@endif
                     <td class="px-2 py-2 md:py-3 bg-blue-100 sticky right-0 z-10 border-l border-blue-300"></td>
                 </tr>
             </tfoot>

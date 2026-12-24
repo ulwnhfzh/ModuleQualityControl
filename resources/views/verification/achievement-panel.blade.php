@@ -1,10 +1,10 @@
 @php 
     $achievementType = $jenis ?? 'verifikasi';
     $achievementTypeLabel = match ($achievementType) {
-        'verifikasi_qc2' => 'Verification Internal QC2',
+        'verifikasi_qc2' => 'Verifikasi Stock QA',
         'kalibrasi' => 'Kalibrasi Internal',
         'kalibrasi_eksternal' => 'External Calibration',
-        default => 'Verification Internal',
+        default => 'Verifikasi Reguler',
     };
 @endphp
 
