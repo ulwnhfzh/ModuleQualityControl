@@ -88,15 +88,6 @@ class KpiController extends Controller
                 return $item;
             });
 
-        // Verification dengan aktivitas yang belum dicatat pemeriksanya.
-        $verifikasiBelumDikonfirmasiQuery = Verification::query()
-            ->where('tahun', $tahunIni)
-            ->whereNull('verified_at')
-            ->where('total', '>', 0);
-        $jumlahVerificationBelumDikonfirmasi = (clone $verifikasiBelumDikonfirmasiQuery)->count();
-        $verifikasiBelumDikonfirmasi = $verifikasiBelumDikonfirmasiQuery
-            ->orderBy('tool_name')->limit(5)->get();
-
         // ==========================================
         // KPI C: AKTIVITAS MINGGU INI
         // ==========================================
@@ -134,8 +125,6 @@ class KpiController extends Controller
             'jumlahTerlambat' => $jumlahTerlambat,
             'jumlahJatuhTempo7' => $jumlahJatuhTempo7,
             'jumlahJatuhTempo30' => $jumlahJatuhTempo30,
-            'verifikasiBelumDikonfirmasi' => $verifikasiBelumDikonfirmasi,
-            'jumlahVerificationBelumDikonfirmasi' => $jumlahVerificationBelumDikonfirmasi,
             'aktivitasMingguIni' => $aktivitasMingguIni,
             'aktivitasMingguLalu' => $aktivitasMingguLalu,
             'perubahanAktivitas' => $perubahanAktivitas,

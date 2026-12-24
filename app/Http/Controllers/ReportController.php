@@ -73,7 +73,7 @@ class ReportController extends Controller
         return response()->json([
             'labels' => [
                 'Daftar Induk', 'Verification', 'Kalibrasi Internal', 'Kalibrasi External',
-                'Kalibrasi Machine', 'Verification Periode', 'Kalibrasi List Up', 'Verification QC2',
+                'Kalibrasi Machine', 'Verification Periode', 'Kalibrasi List Up', 'Verifikasi Stock QA',
                 'Data NG', 'Data All Produksi', 'Log Aktivitas',
             ],
             'values' => [

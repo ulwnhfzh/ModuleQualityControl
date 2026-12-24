@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\ExternalMachine;
 use App\Models\NotificationStatus;
 use App\Models\Setting;
-use App\Models\Verification;
 use App\Services\ScheduleExpiryNotifier;
 use App\Services\ReminderService;
 use App\Traits\LogsActivity;
@@ -27,22 +26,6 @@ class NotificationController extends Controller
         $batasStandar = $hariIni->copy()->addDays($warningStandar)->startOfDay();
 
         $tahunIni = Carbon::now()->year;
-
-        $verifikasiBelumDikonfirmasi = Verification::where('tahun', $tahunIni)
-            ->whereNull('verified_at')
-            ->where('total', '>', 0)
-            ->orderByDesc('updated_at')
-            ->get();
-
-        // Nama alat yang sudah diverifikasi tahun ini
-        $alatSudahDiverifikasi = Verification::where('tahun', $tahunIni)
-            ->whereNotNull('verified_at')
-            ->pluck('tool_name')
-            ->map(function ($name) {
-                return strtoupper(trim($name));
-            })
-            ->unique()
-            ->toArray();
 
         // Ambil semua alat yang butuh perhatian. Mesin yang sudah diverifikasi
         // untuk periodenya dikeluarkan, sama seperti di email
@@ -97,7 +80,6 @@ class NotificationController extends Controller
             'alatTerlambat',
             'alatJatuhTempo7',
             'alatJatuhTempo30',
-            'verifikasiBelumDikonfirmasi',
             'jadwalExpiredH5',
             'hariIni',
             'warningCepat',
