@@ -96,7 +96,7 @@ class VerificationTahunanExport implements FromArray, WithTitle, WithEvents
 
         // Judul
         $sheet->mergeCells('C1:K4');
-        $sheet->setCellValue('C1', 'JADWAL VERIFIKASI INTERNAL');
+        $sheet->setCellValue('C1', 'JADWAL VERIFIKASI REGULER');
         $this->style($sheet, 'C1:K4', ['size' => 48, 'bold' => true, 'border' => 'thin']);
 
         // Informasi dokumen

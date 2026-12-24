@@ -256,7 +256,7 @@ class VerificationExport implements FromCollection, WithHeadings, WithMapping, W
                     }
                 }
 
-                DocumentExportLayout::apply($sheet, $lastCol, 'JADWAL VERIFIKASI INTERNAL', $this->tahun);
+                DocumentExportLayout::apply($sheet, $lastCol, 'JADWAL VERIFIKASI REGULER', $this->tahun);
             },
         ];
     }

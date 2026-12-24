@@ -36,7 +36,7 @@ class Qc2VerificationExport implements
 
     /**
      * @param Collection|null $rows       Data siap pakai (opsional). Jika null, data diambil dari database.
-     * @param string|null     $sheetTitle Nama sheet (opsional). Default: "Verification QC2".
+     * @param string|null     $sheetTitle Nama sheet (opsional). Default: "Verifikasi Stock QA".
      */
     public function __construct($tahun, $company = 'HAMATETSU', ?Collection $rows = null, ?string $sheetTitle = null)
     {
@@ -48,7 +48,7 @@ class Qc2VerificationExport implements
 
     public function title(): string
     {
-        return $this->sheetTitle ?? 'Verification QC2';
+        return $this->sheetTitle ?? 'Verifikasi Stock QA';
     }
 
     // Header mulai di A3; baris 1-2 adalah judul (diisi di AfterSheet)

@@ -125,7 +125,7 @@ class NissoVerificationAnnualExport implements FromArray, WithEvents, WithTitle,
                 'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
                 'borders' => ['outline' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => '000000']]],
             ]);
-            $sheet->setCellValue('C1', 'JADWAL VERIFIKASI INTERNAL');
+            $sheet->setCellValue('C1', 'JADWAL VERIFIKASI REGULER');
             $sheet->getStyle('M1:P4')->applyFromArray([
                 'font' => ['size' => 9],
                 'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],

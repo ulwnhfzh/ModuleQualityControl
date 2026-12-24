@@ -118,7 +118,7 @@ class VerificationBulananExport implements FromArray, WithTitle, WithEvents
 
         // Judul
         $sheet->mergeCells("C{$top}:N{$bottom}");
-        $sheet->setCellValue("C{$top}", 'JADWAL VERIFIKASI INTERNAL');
+        $sheet->setCellValue("C{$top}", 'JADWAL VERIFIKASI REGULER');
         $this->style($sheet, "C{$top}:N{$bottom}", ['size' => 48, 'bold' => true, 'border' => 'thin']);
 
         // Informasi dokumen
