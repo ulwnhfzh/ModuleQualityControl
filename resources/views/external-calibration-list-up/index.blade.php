@@ -56,46 +56,7 @@
                 </a>
 
                 <!-- Tombol Export Dropdown -->
-                <div class="relative inline-block" id="exportDropdownListUp">
-                    <button type="button" onclick="toggleExportListUp()" 
-                            class="bg-blue-600 text-white rounded-lg px-4 py-2 text-sm font-semibold hover:bg-blue-700 transition inline-flex items-center gap-2 shadow-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-                        </svg>
-                        Export
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                    
-                    {{-- ISI DROPDOWN EXPORT --}}
-                    <div id="exportMenuListUp" class="hidden absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-50 overflow-hidden">
-                        
-                        <!-- Pilihan Export Excel -->
-                        <a href="{{ route('external-list-up.export', ['tahun' => $year]) }}" 
-                           class="flex items-center gap-2.5 px-3 py-2.5 text-xs text-gray-700 hover:bg-blue-50 transition border-b border-gray-100">
-                            <!-- Ikon Excel -->
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5 shrink-0">
-                                <path fill="#1D6F42" d="M14.5 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7.5L14.5 2z"/>
-                                <path fill="#FFFFFF" d="M14 2v6h6L14 2z" opacity=".3"/>
-                                <text x="12" y="17" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="bold" font-size="9">X</text>
-                            </svg>
-                            <span class="font-medium">Export Excel</span>
-                        </a>
-
-                        <!-- Pilihan Export PDF -->
-                        <a href="{{ route('external-list-up.export.pdf', ['tahun' => $year]) }}" 
-                           class="flex items-center gap-2.5 px-3 py-2.5 text-xs text-gray-700 hover:bg-red-50 transition">
-                            <!-- Ikon PDF -->
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5 shrink-0">
-                                <path fill="#DC2626" d="M14.5 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7.5L14.5 2z"/>
-                                <path fill="#FFFFFF" d="M14 2v6h6L14 2z" opacity=".3"/>
-                                <text x="12" y="17" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="bold" font-size="7">PDF</text>
-                            </svg>
-                            <span class="font-medium">Export PDF</span>
-                        </a>
-                    </div>
-                </div>
+                <a href="{{ route('external-list-up.export', ['tahun' => $year]) }}" class="inline-flex items-center gap-1 whitespace-nowrap rounded bg-blue-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-blue-700 sm:px-3 sm:py-2 sm:text-sm">@include('components.icons.export') Excel</a>
 
                 <!-- Tombol Tambah -->
                 <a href="{{ route('external-list-up.create', ['tahun' => $year]) }}" 
@@ -186,15 +147,6 @@
 </div>
 
 <script>
-function toggleExportListUp() {
-    document.getElementById('exportMenuListUp').classList.toggle('hidden');
-}
-document.addEventListener('click', function(e) {
-    const dropdown = document.getElementById('exportDropdownListUp');
-    if (dropdown && !dropdown.contains(e.target)) {
-        document.getElementById('exportMenuListUp').classList.add('hidden');
-    }
-});
 </script>
 <dialog id="scan-dialog" style="width:min(95vw,1100px);height:90vh;max-width:none;padding:0;border:0;border-radius:12px;overflow:hidden;" class="shadow-2xl backdrop:bg-slate-900/40">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #e2e8f0;background:#fff;">

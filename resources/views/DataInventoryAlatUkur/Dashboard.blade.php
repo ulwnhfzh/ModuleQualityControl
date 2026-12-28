@@ -19,9 +19,30 @@
     @endif
 
     <div class="grid gap-3 sm:grid-cols-3">
-        @foreach([['Total alat ukur', $toolCount], ['SPP '.$year, $sppCount], ['Kedatangan '.$year, $arrivalCount]] as [$label, $value])
-            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><p class="text-sm text-slate-500">{{ $label }}</p><p class="mt-1 text-2xl font-bold text-slate-900">{{ number_format($value) }}</p></div>
-        @endforeach
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p class="text-sm text-slate-500">Data SPP</p>
+            <p class="mt-1 text-2xl font-bold text-slate-900">{{ number_format($totalCount) }}</p>
+            <p class="mt-1 text-xs text-slate-500">Total data SPP</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p class="text-sm text-slate-500">Total item alat ukur</p>
+            <p class="mt-1 text-2xl font-bold text-slate-900">{{ number_format($toolCount) }}</p>
+            <p class="mt-1 text-xs text-slate-500">Seluruh alat ukur</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p class="text-sm text-slate-500">Data status SPP</p>
+            <p class="mt-1 text-2xl font-bold text-slate-900">{{ number_format($sppCount) }}</p>
+            <div class="mt-1 grid grid-cols-3 gap-2 border-t border-slate-200 pt-3 text-center">
+                @foreach(['CANCEL' => 'Cancel', 'CLOSE' => 'Closed', 'OPEN' => 'Open'] as $prefix => $label)
+                    <div>
+                        <p class="text-xs text-slate-500">{{ $label }}</p>
+                        <p class="mt-0.5 text-base font-bold text-slate-900">{{ number_format($spp->filter(fn ($item) => str_starts_with(strtoupper(trim((string) $item->status_spp)), $prefix))->sum('total')) }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
     </div>
 
     <div class="grid gap-5 xl:grid-cols-2">

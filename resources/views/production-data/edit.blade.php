@@ -115,6 +115,38 @@
                 <p class="mt-2 text-xs text-slate-500">Isi <strong>OK</strong> atau <strong>NG</strong> untuk status. Nilai angka atau catatan tetap dapat disimpan sebagai teks.</p>
             </div>
 
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Marking Warna</label>
+                    <select name="marking" class="w-full rounded-lg border-slate-300 text-sm">
+                        <option value="">Tanpa warna</option>
+                        @foreach(\App\Models\ProductionData::MARKINGS as $key => [$label, $color])
+                            <option value="{{ $key }}" @selected(old('marking', $item->marking) === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Mutasi ke</label>
+                    <select name="mutation_to" class="w-full rounded-lg border-slate-300 text-sm">
+                        <option value="">Tidak ada perpindahan</option>
+                        @foreach($divisionList as $division)
+                            <option value="{{ $division }}">{{ $division }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Bulan Mutasi</label>
+                <select name="mutation_month" class="w-full rounded-lg border-slate-300 text-sm">
+                    <option value="">Pilih bulan</option>
+                    @foreach(['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'] as $i => $label)
+                        <option value="{{ $i + 1 }}" @selected((int) old('mutation_month', $item->mutation_month ?? null) === $i + 1)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                @error('mutation_month')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+            </div>
+
             <!-- BAGIAN 4: NOTE -->
             <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Note (Keterangan Tambahan)</label>

@@ -132,10 +132,6 @@
            class="flex items-center gap-2.5 rounded bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700">
             @include('components.icons.export') Excel
         </a>
-        <a href="{{ route('reports.export.log.pdf', request()->query()) }}"
-           class="flex items-center gap-2.5 rounded bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700">
-            @include('components.icons.export') PDF
-        </a>
     </div>
 </div>
 

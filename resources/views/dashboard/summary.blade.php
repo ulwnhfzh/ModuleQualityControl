@@ -671,8 +671,8 @@
                 </div>
 
                 <div class="legend">
-                    <span><i style="background:#7dd3fc"></i>Batang: jumlah</span>
-                    <span><i style="background:#f97316"></i>Garis: persentase kumulatif</span>
+                    <span><i style="background:#7dd3fc"></i>Jumlah</span>
+                    <span><i style="background:#f97316"></i>Persentase kumulatif</span>
                     <span style="margin-left:auto">Total: <b id="paretoTotal">0</b></span>
                 </div>
 

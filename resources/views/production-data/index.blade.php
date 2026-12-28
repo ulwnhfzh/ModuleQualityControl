@@ -116,14 +116,16 @@
             <tbody>
                 @forelse($data as $index => $item)
                     @php($hasNg = collect(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'])->contains(fn ($month) => $item->resultStatus($month) === 'NG'))
-                    <tr class="{{ $hasNg ? 'bg-rose-100 text-rose-900 hover:bg-rose-200' : ($index % 2 ? 'bg-slate-50' : 'bg-white') . ' hover:bg-blue-50/50' }} text-center">
-                        <td class="sticky-col border px-2 py-3 {{ $hasNg ? 'bg-rose-100' : ($index % 2 ? 'bg-slate-50' : 'bg-white') }}" style="left:0">{{ ($data->firstItem() ?? 1) + $index }}</td>
+                    @php($rowStyle = $item->rowColor() ? 'background-color: ' . $item->rowColor() . ';' : '')
+                    <tr class="{{ $hasNg ? 'bg-rose-100 text-rose-900 hover:bg-rose-200' : ($index % 2 ? 'bg-slate-50' : 'bg-white') . ' hover:bg-blue-50/50' }} text-center" style="{{ $rowStyle }}">
+                        <td class="sticky-col border px-2 py-3 {{ $hasNg ? 'bg-rose-100' : ($index % 2 ? 'bg-slate-50' : 'bg-white') }}" style="left:0; {{ $rowStyle }}">{{ ($data->firstItem() ?? 1) + $index }}</td>
 
                         @if($selectedDivision === 'ALL')
-                            <td class="sticky-col border px-2 py-3 {{ $hasNg ? 'bg-rose-100' : ($index % 2 ? 'bg-slate-50' : 'bg-white') }} font-semibold text-blue-700" style="left:40px">{{ $item->division }}</td>
+                            <td class="sticky-col border px-2 py-3 {{ $hasNg ? 'bg-rose-100' : ($index % 2 ? 'bg-slate-50' : 'bg-white') }} font-semibold text-blue-700" style="left:40px; {{ $rowStyle }}">{{ $item->division }}</td>
                         @endif
 
-                        <td class="border px-2 py-3 font-semibold text-slate-800"><span class="block truncate" title="{{ $item->tool_name }}">{{ $item->tool_name }}</span></td>
+                        <td class="border px-2 py-3 font-semibold text-slate-800"><span class="block truncate" title="{{ $item->tool_name }}">{{ $item->tool_name }}</span>@if($item->mutation_to)<span class="block text-[10px]">Mutasi ke {{ $item->mutation_to }}</span>@endif
+                            @if($item->mutation_from)<span class="block text-[10px]">Dari {{ $item->mutation_from }}</span>@endif</td>
                         <td class="border px-2 py-3">{{ $item->type }}</td>
                         <td class="border px-2 py-3">{{ $item->size }}</td>
                         <td class="border px-2 py-3">{{ $item->number_seri ?: '-' }}</td>
@@ -134,7 +136,7 @@
 
                         @foreach(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'] as $month)
                             @php($resultStatus = $item->resultStatus($month))
-                            <td class="border px-2 py-3">
+                            <td class="border px-2 py-3" style="{{ $item->colorsMonth($loop->iteration) ? '' : 'background-color: #ffffff;' }}">
                                 @if($resultStatus === 'NG')
                                     <span class="rounded bg-rose-100 px-2 py-1 font-bold text-rose-700">NG</span>
                                 @elseif($resultStatus === 'OK')
@@ -145,9 +147,9 @@
                             </td>
                         @endforeach
 
-                        <td class="border px-2 py-3 text-left"><span class="block truncate" title="{{ $item->note ?: '-' }}">{{ $item->note ?: '-' }}</span></td>
+                        <td class="border px-2 py-3 text-left" style="{{ $item->colorsMonth(13) ? '' : 'background-color: #ffffff;' }}"><span class="block truncate" title="{{ $item->note ?: '-' }}">{{ $item->note ?: '-' }}</span></td>
 
-                        <td class="border px-2 py-3 text-center">
+                        <td class="border px-2 py-3 text-center" style="{{ $item->colorsMonth(13) ? '' : 'background-color: #ffffff;' }}">
                             <div class="flex justify-center gap-1">
                                 <a href="{{ route('data-all-produksi.edit', $item->id) }}" class="rounded bg-blue-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-blue-700">EDIT</a>
                                 <form action="{{ route('data-all-produksi.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?')">

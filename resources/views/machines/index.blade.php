@@ -62,39 +62,7 @@
                     @include('components.icons.import') Import
                 </a>
 
-                <div class="relative inline-block" id="exportDropdownMachine">
-                    <button type="button" onclick="toggleExportMachine()"
-                            class="bg-blue-600 text-white rounded font-semibold hover:bg-blue-700 transition inline-flex items-center gap-1 whitespace-nowrap
-                                   px-2.5 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-sm">
-                        @include('components.icons.export') Export
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                    <div id="exportMenuMachine"
-                         class="hidden absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-50 overflow-hidden">
-
-                        <a href="{{ route('mesin.export.excel', ['tahun' => $tahun, 'company' => $company]) }}"
-                           class="flex items-center gap-2.5 px-3 py-2.5 text-xs text-gray-700 hover:bg-blue-50 transition border-b border-gray-100">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5 shrink-0">
-                                <path fill="#1D6F42" d="M14.5 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7.5L14.5 2z"/>
-                                <path fill="#FFFFFF" d="M14 2v6h6L14 2z" opacity=".3"/>
-                                <text x="12" y="17" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="bold" font-size="9">X</text>
-                            </svg>
-                            <span class="font-medium">Export Excel</span>
-                        </a>
-
-                        <a href="{{ route('mesin.export.pdf', ['tahun' => $tahun, 'company' => $company]) }}"
-                           class="flex items-center gap-2.5 px-3 py-2.5 text-xs text-gray-700 hover:bg-red-50 transition">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-5 h-5 shrink-0">
-                                <path fill="#DC2626" d="M14.5 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7.5L14.5 2z"/>
-                                <path fill="#FFFFFF" d="M14 2v6h6L14 2z" opacity=".3"/>
-                                <text x="12" y="17" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="bold" font-size="7">PDF</text>
-                            </svg>
-                            <span class="font-medium">Export PDF</span>
-                        </a>
-                    </div>
-                </div>
+                <a href="{{ route('mesin.export.excel', ['tahun' => $tahun, 'company' => $company]) }}" class="inline-flex items-center gap-1 whitespace-nowrap rounded bg-blue-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-blue-700 sm:px-3 sm:py-2 sm:text-sm">@include('components.icons.export') Excel</a>
             @endif
 
             <a href="{{ route('mesin.create', ['tahun' => $tahun, 'company' => $company]) }}"
@@ -226,15 +194,6 @@
     :labels="$chartMonths" :values="$chartValues" axis="Kalibrasi" />
 
 <script>
-function toggleExportMachine() {
-    document.getElementById('exportMenuMachine').classList.toggle('hidden');
-}
-document.addEventListener('click', function(e) {
-    const dropdown = document.getElementById('exportDropdownMachine');
-    if (dropdown && !dropdown.contains(e.target)) {
-        document.getElementById('exportMenuMachine').classList.add('hidden');
-    }
-});
 </script>
 
 @endsection
