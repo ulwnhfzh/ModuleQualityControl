@@ -7,7 +7,6 @@ use App\Imports\MasterCalibrator\MasterCalibratorImport;
 use App\Imports\Shared\SpreadsheetSheetSelector;
 use App\Models\MasterCalibrator;
 use App\Traits\LogsActivity;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -112,22 +111,6 @@ class MasterCalibratorController extends Controller
         $this->logExport('master_calibrator', 'Export Master Kalibrator tahun '.$tahun);
 
         return Excel::download(new MasterCalibratorExport($tahun), "master-kalibrator-{$tahun}.xlsx");
-    }
-
-    public function exportPdf(Request $request)
-    {
-        $tahun = (int) ($request->validate(['tahun' => 'nullable|integer|between:2000,2100'])['tahun'] ?? date('Y'));
-        $schedules = MasterCalibrator::where('tahun', $tahun)
-            ->orderByRaw('CASE WHEN sort_order IS NULL THEN 1 ELSE 0 END')
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->get();
-
-        $this->logExport('master_calibrator', 'Export PDF Master Kalibrator tahun '.$tahun);
-
-        return Pdf::loadView('master-calibrator.pdf', compact('tahun', 'schedules'))
-            ->setPaper('a3', 'landscape')
-            ->download("master-kalibrator-{$tahun}.pdf");
     }
 
     private function validated(Request $request): array

@@ -4,15 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Internal;
 use App\Models\Tool;
-use App\Models\DocumentCounter;
-use App\Support\DocumentPdfLayout;
 use App\Imports\Calibration\InternalImport;
 use App\Imports\Shared\SpreadsheetImportHeaders;
 use App\Imports\Shared\SpreadsheetSheetSelector;
 use App\Exports\Calibration\InternalExport;
 use App\Traits\LogsActivity;
 use Maatwebsite\Excel\Facades\Excel;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class InternalController extends Controller
@@ -186,34 +183,7 @@ class InternalController extends Controller
     }
 
     /**
-     * Export PDF dengan nomor dokumen otomatis
      */
-    public function exportPdf(Request $request)
-    {
-        $yearData = $request->validate(['tahun' => 'nullable|integer|between:2000,2100', 'company' => 'nullable|in:HAMATETSU,NISSO GIKEN']);
-        $tahun = $yearData['tahun'] ?? date('Y');
-        $company = $yearData['company'] ?? 'HAMATETSU';
-
-        $data = Internal::where('tahun', $tahun)
-            ->where('company', $company)
-            ->orderBy('tool_name', 'asc')
-            ->get();
-
-        // ===== GENERATE NOMOR DOKUMEN =====
-        $nomorDokumen = DocumentCounter::generateNomor('INT', $tahun, 'QC');
-
-        // ===== LOG ACTIVITY =====
-        $this->logExport('internal', 'Export PDF Kalibrasi Internal - Nomor: ' . $nomorDokumen);
-
-        // ===== GENERATE PDF =====
-        $pdf = Pdf::loadView('internal.pdf', compact('data', 'tahun', 'company', 'nomorDokumen'))
-            ->setPaper('a4', 'landscape');
-
-        DocumentPdfLayout::addPageNumbers($pdf);
-
-        return $pdf->download('kalibrasi-internal-' . $tahun . '.pdf');
-    }
-
     public function downloadTemplate()
     {
         $headers = [

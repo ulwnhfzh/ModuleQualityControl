@@ -4,10 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Tool;
 use App\Models\MasterCalibrator;
-use App\Models\DocumentCounter;
 use App\Models\User;
 use App\Notifications\ToolDueDateNotification;
-use App\Support\DocumentPdfLayout;
 use Illuminate\Http\Request;
 use App\Imports\Tools\ToolsImport;
 use App\Imports\Shared\SpreadsheetImportHeaders;
@@ -15,7 +13,6 @@ use App\Imports\Shared\SpreadsheetSheetSelector;
 use App\Exports\Tools\ToolsExport;
 use App\Traits\LogsActivity;
 use Maatwebsite\Excel\Facades\Excel;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Notification;
 use Carbon\Carbon;
@@ -287,32 +284,6 @@ class ToolController extends Controller
         $this->logExport('tools', 'Export Excel - ' . $kategori . ' tahun ' . $tahun);
 
         return Excel::download(new ToolsExport($tahun, $kategori), $filename);
-    }
-
-    public function exportPdf(Request $request)
-    {
-        $filters = $request->validate([
-            'tahun' => 'nullable|integer|between:2000,2100',
-            'kategori' => 'nullable|string|max:100',
-        ]);
-        $tahun = $filters['tahun'] ?? date('Y');
-        $kategori = $filters['kategori'] ?? 'Small Tool';
-
-        $tools = Tool::where('tahun', $tahun)
-            ->where('category', $kategori)
-            ->orderBy('tool_name', 'asc')
-            ->get();
-
-        $nomorDokumen = DocumentCounter::generateNomor('DIN', $tahun, 'QC');
-
-        $this->logExport('tools', 'Export PDF Daftar Induk - ' . $kategori . ' - Nomor: ' . $nomorDokumen);
-
-        $pdf = Pdf::loadView('tools.pdf', compact('tools', 'tahun', 'kategori', 'nomorDokumen'))
-            ->setPaper('a4', 'landscape');
-
-        DocumentPdfLayout::addPageNumbers($pdf);
-
-        return $pdf->download('daftar-induk-' . strtolower(str_replace(' ', '-', $kategori)) . '-' . $tahun . '.pdf');
     }
 
     public function downloadTemplate()

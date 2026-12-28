@@ -9,7 +9,6 @@ use App\Imports\DataNg\ToolDefectsImport;
 use App\Exports\DataNg\ToolDefectsExport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -273,33 +272,4 @@ class ToolDefectController extends Controller
         return Excel::download(new ToolDefectsExport((int) $tahun), 'Data-NG-' . $tahun . '.xlsx');
     }
 
-    public function exportPdf(Request $request)
-    {
-        $filters = $request->validate([
-            'tahun' => 'nullable|integer|between:2000,2100',
-            'bulan' => 'nullable|in:' . implode(',', ToolDefect::MONTHS),
-        ]);
-        $tahun = $filters['tahun'] ?? date('Y');
-        $bulan = $filters['bulan'] ?? strtoupper(date('M'));
-        
-        $jenisKerusakan = ToolDefect::COUNT_FIELDS;
-        $rawData = ToolDefect::where('tahun', $tahun)->where('bulan', $bulan)->get();
-        
-        $dataPerDivisi = [];
-        foreach ($rawData as $row) {
-            if (!isset($dataPerDivisi[$row->division])) {
-                $dataPerDivisi[$row->division] = array_fill_keys($jenisKerusakan, 0);
-                $dataPerDivisi[$row->division]['total'] = 0;
-            }
-            foreach ($jenisKerusakan as $jenis) {
-                $dataPerDivisi[$row->division][$jenis] += $row->$jenis;
-                $dataPerDivisi[$row->division]['total'] += $row->$jenis;
-            }
-        }
-
-        $pdf = Pdf::loadView('defects.pdf', compact('tahun', 'bulan', 'dataPerDivisi', 'jenisKerusakan'))
-            ->setPaper('a4', 'landscape');
-
-        return $pdf->download('Data-NG-' . $bulan . '-' . $tahun . '.pdf');
-    }
 }

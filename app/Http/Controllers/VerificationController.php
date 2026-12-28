@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Verification;
 use App\Models\Tool;
-use App\Models\DocumentCounter;
-use App\Support\DocumentPdfLayout;
 use App\Imports\Verification\VerificationImport;
 use App\Imports\Verification\VerificationNissoAnnualImport;
 use App\Imports\Verification\VerificationSixMonthImport;
@@ -18,7 +16,6 @@ use App\Exports\Verification\VerificationExport;
 use App\Exports\Verification\NissoVerificationAnnualExport;
 use App\Traits\LogsActivity;
 use Maatwebsite\Excel\Facades\Excel;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -544,44 +541,7 @@ class VerificationController extends Controller
     }
 
     /**
-     * Export PDF dengan nomor dokumen otomatis
      */
-    public function exportPdf(Request $request)
-    {
-        $filters = $request->validate([
-            'tahun' => 'nullable|integer|between:2000,2100',
-            'mode' => 'nullable|in:bulanan,harian',
-            'company' => 'nullable|in:HAMATETSU,NISSO GIKEN',
-        ]);
-        $tahun = $filters['tahun'] ?? date('Y');
-        $company = $filters['company'] ?? 'HAMATETSU';
-        $mode = $filters['mode'] ?? ($company === 'NISSO GIKEN' ? 'harian' : 'bulanan');
-        if ($company === 'NISSO GIKEN') {
-            $mode = 'bulanan';
-        }
-
-        $data = Verification::where('tahun', $tahun)
-            ->where('company', $company)
-            ->where('tipe', $mode)
-            ->orderBy('tool_name', 'asc')
-            ->get();
-
-        // ===== GENERATE NOMOR DOKUMEN =====
-        $nomorDokumen = DocumentCounter::generateNomor('VFR', $tahun, 'QC');
-
-        // ===== LOG ACTIVITY =====
-        $this->logExport('verifikasi', 'Export PDF Verification mode ' . strtoupper($mode) . ' - Nomor: ' . $nomorDokumen);
-
-        // ===== GENERATE PDF =====
-        $pdf = Pdf::loadView('verification.pdf', compact('data', 'tahun', 'mode', 'company', 'nomorDokumen'))
-            ->setPaper('a4', 'landscape');
-
-        DocumentPdfLayout::addPageNumbers($pdf);
-
-        $labelMode = $mode === 'bulanan' ? 'tahunan' : 'bulanan';
-        return $pdf->download('verifikasi-' . $labelMode . '-' . strtolower(str_replace(' ', '-', $company)) . '-' . $tahun . '.pdf');
-    }
-
     public function downloadTemplate(Request $request)
     {
         $filters = $request->validate(['mode' => 'nullable|in:bulanan,harian']);

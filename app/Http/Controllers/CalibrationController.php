@@ -6,8 +6,6 @@ use App\Models\External;
 use App\Models\Internal;
 use App\Models\ExternalMachine;
 use App\Models\Tool;
-use App\Models\DocumentCounter;
-use App\Support\DocumentPdfLayout;
 use App\Imports\Calibration\ExternalImport;
 use App\Imports\Shared\SpreadsheetImportHeaders;
 use App\Imports\Shared\SpreadsheetSheetSelector;
@@ -16,7 +14,6 @@ use App\Imports\Calibration\MachineImport;
 use App\Exports\Calibration\MachineExport;
 use App\Traits\LogsActivity;
 use Maatwebsite\Excel\Facades\Excel;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class CalibrationController extends Controller
@@ -209,34 +206,7 @@ class CalibrationController extends Controller
     }
 
     /**
-     * Export PDF External Small dengan nomor dokumen otomatis
      */
-    public function eksternalSmallExportPdf(Request $request)
-    {
-        $yearData = $request->validate(['tahun' => 'nullable|integer|between:2000,2100', 'company' => 'nullable|in:HAMATETSU,NISSO GIKEN']);
-        $tahun = $yearData['tahun'] ?? date('Y');
-        $company = $yearData['company'] ?? 'HAMATETSU';
-
-        // Kalibrasi eksternal tidak difilter per perusahaan (sesuai use case)
-        $data = External::where('tahun', $tahun)
-            ->orderBy('tool_name', 'asc')
-            ->get();
-
-        // ===== GENERATE NOMOR DOKUMEN =====
-        $nomorDokumen = DocumentCounter::generateNomor('EKS', $tahun, 'QC');
-
-        // ===== LOG ACTIVITY =====
-        $this->logExport('eksternal', 'Export PDF External Small Tool - Nomor: ' . $nomorDokumen);
-
-        // ===== GENERATE PDF =====
-        $pdf = Pdf::loadView('external.pdf', compact('data', 'tahun', 'company', 'nomorDokumen'))
-            ->setPaper('a4', 'landscape');
-
-        DocumentPdfLayout::addPageNumbers($pdf);
-
-        return $pdf->download('kalibrasi-small-tool-' . $tahun . '.pdf');
-    }
-
     public function eksternalSmallDownloadTemplate()
     {
         $headers = [
@@ -456,35 +426,7 @@ class CalibrationController extends Controller
     }
 
     /**
-     * Export PDF Machine dengan nomor dokumen otomatis
      */
-    public function mesinExportPdf(Request $request)
-    {
-        $yearData = $request->validate(['tahun' => 'nullable|integer|between:2000,2100', 'company' => 'nullable|in:HAMATETSU,NISSO GIKEN']);
-        $tahun = $yearData['tahun'] ?? date('Y');
-        $company = $yearData['company'] ?? 'HAMATETSU';
-
-        // UPDATE: Tambahkan filter ->where('company', $company)
-        $data = ExternalMachine::where('tahun', $tahun)
-            ->where('company', $company)
-            ->orderBy('tool_name', 'asc')
-            ->get();
-
-        // ===== GENERATE NOMOR DOKUMEN =====
-        $nomorDokumen = DocumentCounter::generateNomor('MSN', $tahun, 'QC');
-
-        // ===== LOG ACTIVITY =====
-        $this->logExport('mesin', 'Export PDF External Machine - Nomor: ' . $nomorDokumen);
-
-        // ===== GENERATE PDF =====
-        $pdf = Pdf::loadView('machines.pdf', compact('data', 'tahun', 'company', 'nomorDokumen'))
-            ->setPaper('a4', 'landscape');
-
-        DocumentPdfLayout::addPageNumbers($pdf);
-
-        return $pdf->download('kalibrasi-mesin-' . $tahun . '.pdf');
-    }
-
     public function mesinDownloadTemplate()
     {
         $headers = [

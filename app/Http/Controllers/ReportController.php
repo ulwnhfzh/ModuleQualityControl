@@ -405,18 +405,6 @@ class ReportController extends Controller
         );
     }
 
-    public function exportLogPdf(Request $request)
-    {
-        $logs = $this->filteredActivityLogs($request)->orderBy('id', 'desc')->limit(500)->get();
-
-        $this->logExport('log', 'Export Log Aktivitas ke PDF');
-
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('reports.activity-log-pdf', compact('logs'))
-            ->setPaper('a4', 'landscape');
-
-        return $pdf->download('log-aktivitas-' . date('Y-m-d-His') . '.pdf');
-    }
-
     public function exportAllExcel(Request $request)
     {
         $tahun = $this->validatedYear($request);
@@ -426,12 +414,6 @@ class ReportController extends Controller
             new QualityControlWorkbookExport($tahun),
             'quality-control-' . $tahun . '-' . date('Ymd-His') . '.xlsx'
         );
-    }
-
-    public function exportAllPdf(Request $request)
-    {
-        $tahun = $this->validatedYear($request);
-        return back()->with('info', 'Export All PDF tahun ' . $tahun . ' sedang dikembangkan.');
     }
 
     private function validatedYear(Request $request): int

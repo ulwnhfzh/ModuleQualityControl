@@ -6,6 +6,7 @@ use App\Models\ProductionData;
 use App\Models\InternalVerificationSchedule;
 use App\Services\ListUpNgStatusSynchronizer;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use App\Exports\Production\ProductionDataExport;
 use App\Imports\Production\ProductionDataImport;
 use Maatwebsite\Excel\Facades\Excel;
@@ -130,6 +131,9 @@ class ProductionDataController extends Controller
             'tool_name' => 'required|string', 'type' => 'required|string', 'size' => 'required|string',
             'number_seri' => 'nullable|string', 'number_reg' => 'nullable|string', 'part_name' => 'nullable|string', 'part_number' => 'nullable|string',
             'adjustment' => 'nullable|string|max:255', 'note' => 'nullable|string',
+            'marking' => ['nullable', Rule::in(array_keys(ProductionData::MARKINGS))],
+            'mutation_to' => ['nullable', Rule::in(self::DIVISIONS)],
+            'mutation_month' => 'nullable|required_with:mutation_to|integer|between:1,12',
         ]);
         $validated['category'] = $this->normalizeProductionCategory($validated['category']);
         $validated['is_year_template'] = false;
@@ -170,6 +174,9 @@ class ProductionDataController extends Controller
             'tool_name' => 'required|string', 'type' => 'required|string', 'size' => 'required|string',
             'number_seri' => 'nullable|string', 'number_reg' => 'nullable|string', 'part_name' => 'nullable|string', 'part_number' => 'nullable|string',
             'adjustment' => 'nullable|string|max:255', 'note' => 'nullable|string',
+            'marking' => ['nullable', Rule::in(array_keys(ProductionData::MARKINGS))],
+            'mutation_to' => ['nullable', Rule::in(self::DIVISIONS)],
+            'mutation_month' => 'nullable|required_with:mutation_to|integer|between:1,12',
         ]);
         $validated['category'] = $this->normalizeProductionCategory($validated['category']);
         $validated['is_year_template'] = false;
@@ -179,9 +186,17 @@ class ProductionDataController extends Controller
             $validated[$month] = $request->input($month);
         }
 
+        $destination = $validated['mutation_to'] ?? null;
+        unset($validated['mutation_to']);
+        $month = (int) ($validated['mutation_month'] ?? 0);
+        if ($destination) {
+            unset($validated['mutation_month']);
+        }
+
         $dataAllProduksi->update($validated);
-        InternalVerificationSchedule::syncForProductionRow($dataAllProduksi->fresh());
-        app(ListUpNgStatusSynchronizer::class)->syncTarget('production', $dataAllProduksi->id);
+        $activeRow = $destination ? $dataAllProduksi->mutateTo($destination, $month) : $dataAllProduksi;
+        InternalVerificationSchedule::syncForProductionRow($activeRow->fresh());
+        app(ListUpNgStatusSynchronizer::class)->syncTarget('production', $activeRow->id);
         return redirect()->route('data-all-produksi.index', [
             'division' => $request->division,
             'year' => $validated['year'],
@@ -192,6 +207,9 @@ class ProductionDataController extends Controller
     {
         $division = $dataAllProduksi->division;
         $year = $dataAllProduksi->year;
+        if ($dataAllProduksi->mutation_source_id) {
+            ProductionData::whereKey($dataAllProduksi->mutation_source_id)->update(['mutation_to' => null]);
+        }
         $dataAllProduksi->delete();
         app(ListUpNgStatusSynchronizer::class)->syncTarget('production', $dataAllProduksi->id);
         return redirect()->route('data-all-produksi.index', ['division' => $division, 'year' => $year])->with('success', 'Data berhasil dihapus.');

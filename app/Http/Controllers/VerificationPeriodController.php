@@ -22,7 +22,6 @@ use App\Imports\Shared\SpreadsheetInput;
 use App\Imports\Shared\SpreadsheetSheetSelector;
 use App\Services\ListUpNgStatusSynchronizer;
 use App\Services\AchievementCalculator;
-use Barryvdh\DomPDF\Facade\Pdf;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -371,28 +370,6 @@ class VerificationPeriodController extends Controller
 
         return $title;
     }
-
-    public function internalCalibrationExportPdf(Request $request)
-    {
-        return $this->downloadPeriodPdf($request, InternalCalibrationListUp::class, 'Jadwal Kalibrasi Internal', [
-            ['label' => 'Tool Name', 'key' => 'tool_name'],
-            ['label' => 'Type', 'key' => 'tool_type'],
-            ['label' => 'Specification', 'key' => 'specification'],
-            ['label' => 'Serial No.', 'key' => 'serial_number'],
-            ['label' => 'Registration No.', 'key' => 'registration_number'],
-            ['label' => 'Shop', 'key' => 'shop'],
-            ['label' => 'Calibration Date', 'key' => 'calibration_date'],
-            ['label' => 'Next Calibration Date', 'key' => 'next_calibration_date'],
-            ['label' => 'JGM', 'key' => 'jgm'],
-            ['label' => 'Period 2 Calibration Date', 'key' => 'period2_calibration_date'],
-            ['label' => 'Period 2 Next Calibration Date', 'key' => 'period2_next_calibration_date'],
-            ['label' => 'Period 2 JGM', 'key' => 'period2_jgm'],
-        ], 'list-up-kalibrasi-internal');
-    }
-
-    // ==========================================
-    // METHOD VERIFIKASI INTERNAL
-    // ==========================================
 
     public function achievement(Request $request)
     {
@@ -788,45 +765,6 @@ class VerificationPeriodController extends Controller
         );
     }
 
-    public function exportPdf(Request $request)
-    {
-        $company = $this->validatedCompany($request);
-        $jenis = $request->validate(['jenis' => 'nullable|in:verifikasi,verifikasi_qc2'])['jenis'] ?? 'verifikasi';
-
-        if ($company === 'HAMATETSU' && $jenis === 'verifikasi_qc2') {
-            return $this->downloadPeriodPdf($request, Qc2Verification::class, 'Jadwal Verifikasi Stock QA', [
-                ['label' => 'Tool Name', 'key' => 'tool_name'],
-                ['label' => 'Type', 'key' => 'tool_type'],
-                ['label' => 'Specification', 'key' => 'specification'],
-                ['label' => 'Serial No.', 'key' => 'serial_number'],
-                ['label' => 'Registration No.', 'key' => 'registration_number'],
-                ['label' => 'Shop', 'key' => 'shop'],
-                ['label' => 'Verification Date', 'key' => 'verification_date'],
-                ['label' => 'Next Verification Date', 'key' => 'next_verification_date'],
-                ['label' => 'JGM', 'key' => 'jgm'],
-            ], 'list-up-qc2');
-        }
-
-        return $this->downloadPeriodPdf($request, InternalVerificationSchedule::class, 'Jadwal Verifikasi Reguler', [
-            ['label' => 'Tool Name', 'key' => 'tool_name'],
-            ['label' => 'Type', 'key' => 'tool_type'],
-            ['label' => 'Specification', 'key' => 'specification'],
-            ['label' => 'Serial No.', 'key' => 'serial_number'],
-            ['label' => 'Registration No.', 'key' => 'registration_number'],
-            ['label' => 'Shop', 'key' => 'shop'],
-            ['label' => 'Period 1 Verification Date', 'key' => 'period1_verification_date'],
-            ['label' => 'Period 1 Next Verification Date', 'key' => 'period1_next_verification_date'],
-            ['label' => 'Period 1 JGM', 'key' => 'period1_jgm'],
-            ['label' => 'Period 2 Verification Date', 'key' => 'period2_verification_date'],
-            ['label' => 'Period 2 Next Verification Date', 'key' => 'period2_next_verification_date'],
-            ['label' => 'Period 2 JGM', 'key' => 'period2_jgm'],
-        ], 'list-up-verifikasi');
-    }
-
-    // ==========================================
-    // METHOD VERIFIKASI QC2
-    // ==========================================
-
     public function qc2Create(Request $request)
     {
         $tahun = $this->validatedYear($request);
@@ -941,43 +879,6 @@ class VerificationPeriodController extends Controller
         );
     }
 
-    public function qc2ExportPdf(Request $request)
-    {
-        $request->merge(['company' => 'HAMATETSU']);
-        return $this->downloadPeriodPdf($request, Qc2Verification::class, 'Jadwal Verifikasi Stock QA', [
-            ['label' => 'Tool Name', 'key' => 'tool_name'],
-            ['label' => 'Type', 'key' => 'tool_type'],
-            ['label' => 'Specification', 'key' => 'specification'],
-            ['label' => 'Serial No.', 'key' => 'serial_number'],
-            ['label' => 'Registration No.', 'key' => 'registration_number'],
-            ['label' => 'Shop', 'key' => 'shop'],
-            ['label' => 'Verification Date', 'key' => 'verification_date'],
-            ['label' => 'Next Verification Date', 'key' => 'next_verification_date'],
-            ['label' => 'JGM', 'key' => 'jgm'],
-        ], 'list-up-qc2');
-    }
-
-    private function downloadPeriodPdf(Request $request, string $model, string $title, array $columns, string $filename)
-    {
-        $tahun = $this->validatedYear($request);
-        $isCalibration = $model === InternalCalibrationListUp::class;
-        $company = $isCalibration ? '' : $this->validatedCompany($request);
-        $query = $model::query()->where('tahun', $tahun);
-        if (!$isCalibration) {
-            $query->where('company', $company);
-        }
-        $schedules = $query->orderBy('tool_name')->get();
-
-        return Pdf::loadView('verification.period.pdf', compact('schedules', 'tahun', 'title', 'columns', 'company'))
-            ->setPaper('a4', 'landscape')
-            ->download("{$filename}-{$tahun}.pdf");
-    }
-
-    // ==========================================
-    // IMPORT FORMAT DUA PERIODE (LIST UP VERIFIKASI)
-    // ==========================================
-
-    /** Import format dua periode bertingkat. Mengembalikan jumlah alat, atau null jika bukan format ini. */
     private function importStackedListUp(string $path, int $tahun, string $company): ?int
     {
         if (! is_file($path)) {

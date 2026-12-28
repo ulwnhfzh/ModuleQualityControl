@@ -14,7 +14,6 @@ use App\Services\EquipmentIdentityMatcher;
 use App\Services\ListUpNgRecapSynchronizer;
 use App\Services\ListUpNgStatusSynchronizer;
 use Maatwebsite\Excel\Facades\Excel;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Illuminate\Validation\ValidationException;
@@ -267,35 +266,6 @@ class ListUpNgController extends Controller
         ]);
     }
 
-    public function exportPdf(Request $request)
-    {
-        $tahun = $request->input('tahun', date('Y'));
-        $bulan = $request->input('bulan');
-        $division = $request->input('division');
-        $categoryNg = $request->input('category_ng');
-
-        $query = ListUpNg::where('tahun', $tahun);
-        if ($bulan) {
-            $query->whereMonth('ng_date', $bulan);
-        }
-        if ($division) {
-            $query->where('division', $division);
-        }
-        if ($categoryNg) {
-            $query->where('category_ng', $categoryNg);
-        }
-        $ngs = $query->orderBy('ng_date', 'asc')->get();
-
-        $pdf = Pdf::loadView('list-up-ng.pdf', compact('ngs', 'tahun', 'bulan', 'division', 'categoryNg'));
-        $pdf->setPaper('a4', 'landscape');
-
-        return $pdf->download("List_Up_NG_{$tahun}.pdf");
-    }
-
-    /**
-     * Daftar divisi untuk dropdown form: divisi standar digabung
-     * dengan divisi yang sudah ada di List Up NG, tanpa duplikat.
-     */
     private function departmentOptions(): array
     {
         return collect(self::STANDARD_DIVISIONS)
