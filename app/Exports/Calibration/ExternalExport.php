@@ -59,7 +59,7 @@ class ExternalExport implements FromCollection, WithHeadings, WithMapping, WithE
 
     public function collection()
     {
-        // Samakan dengan halaman web dan PDF: kalibrasi eksternal tidak difilter per perusahaan.
+        // Samakan dengan halaman web: kalibrasi eksternal tidak difilter per perusahaan.
         $this->data = External::where('tahun', $this->tahun)
             ->orderBy('tool_name', 'asc')
             ->get();

@@ -71,7 +71,7 @@ class InventorySheetExport implements FromArray, WithHeadings, WithTitle, WithSt
             $lastRow = $sheet->getHighestDataRow();
             $range = 'A1:' . $lastColumn . $lastRow;
 
-            $sheet->freezePane(($isSpp ? 'D' : 'A') . ($headerRows + 1));
+            $sheet->freezePane(($isSpp ? 'E' : 'A') . ($headerRows + 1));
             $sheet->setAutoFilter('A' . $headerRows . ':' . $lastColumn . $lastRow);
             $sheet->getRowDimension(1)->setRowHeight($isSpp ? 25 : 30);
             if ($isSpp) {

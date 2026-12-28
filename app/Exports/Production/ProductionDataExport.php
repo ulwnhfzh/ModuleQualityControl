@@ -35,6 +35,7 @@ class ProductionDataExport implements FromQuery, WithHeadings, WithMapping, With
     private ?string $category;
     private ?int $year;
     private int $rowNumber = 0;
+    private array $rowColors = [];
 
     public function __construct(string $division, ?string $category = null, ?int $year = null)
     {
@@ -95,6 +96,12 @@ class ProductionDataExport implements FromQuery, WithHeadings, WithMapping, With
     public function map($row): array
     {
         $no = ++$this->rowNumber;
+        if ($color = $row->rowColor()) {
+            $this->rowColors[self::FIRST_DATA_ROW + $no - 1] = [
+                'FF' . ltrim($color, '#'),
+                $row->colorsMonth(13) ? null : (int) $row->mutation_month,
+            ];
+        }
 
         $data = [$no];
         if ($this->division === 'ALL') {
@@ -180,6 +187,12 @@ class ProductionDataExport implements FromQuery, WithHeadings, WithMapping, With
                     'borders' => ['allBorders' => ['borderStyle' => 'thin', 'color' => ['argb' => 'FF000000']]],
                 ]);
 
+                foreach ($this->rowColors as $rowIndex => [$argb, $stopMonth]) {
+                    $monthStartIndex = Coordinate::columnIndexFromString($this->division === 'ALL' ? 'L' : 'K');
+                    $endColumn = $stopMonth ? Coordinate::stringFromColumnIndex($monthStartIndex + $stopMonth - 1) : $lastColumn;
+                    $sheet->getStyle("A{$rowIndex}:{$endColumn}{$rowIndex}")->getFill()
+                        ->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB($argb);
+                }
                 $this->applyStatusColors($sheet, $lastColumn, $lastRow);
                 // Tinggi baris seragam untuk semuda data (tidak mengikuti isi teks yang membungkus)
                 for ($row = self::FIRST_DATA_ROW; $row <= $lastRow; $row++) {
@@ -275,13 +288,20 @@ class ProductionDataExport implements FromQuery, WithHeadings, WithMapping, With
 
         $red = $this->conditional('FFFF0000', $lastStatus . '="NG"');
         $yellow = $this->conditional('FFFFFF00', 'OR(' . implode(',', $pendingChecks) . ')');
-        $orange = $this->conditional('FFFF9900', 'COUNTA(' . $range . ')=0');
+
 
         $columnBeforeAdjustment = Coordinate::stringFromColumnIndex(Coordinate::columnIndexFromString($adjustmentColumn) - 1);
         $columnAfterAdjustment = Coordinate::stringFromColumnIndex(Coordinate::columnIndexFromString($adjustmentColumn) + 1);
         $sheet->getStyle("A{$first}:{$columnBeforeAdjustment}{$lastRow}")->setConditionalStyles([$red, $yellow]);
         $sheet->getStyle("{$columnAfterAdjustment}{$first}:{$lastColumn}{$lastRow}")->setConditionalStyles([$red, $yellow]);
-        $sheet->getStyle("{$monthStart}{$first}:{$monthEnd}{$lastRow}")->setConditionalStyles([$orange]);
+        for ($r = $first; $r <= $lastRow; $r++) {
+            if (isset($this->rowColors[$r])) {
+                continue;
+            }
+            $sheet->getStyle("{$monthStart}{$r}:{$monthEnd}{$r}")->setConditionalStyles([
+                $this->conditional('FFFF9900', "COUNTA(\${$monthStart}{$r}:\${$monthEnd}{$r})=0"),
+            ]);
+        }
 
         $adjustmentCell = '$' . $adjustmentColumn . $first;
         $progress = $this->conditional('FFFFF2CC', 'ISNUMBER(SEARCH("PROGRESS",' . $adjustmentCell . '))');
