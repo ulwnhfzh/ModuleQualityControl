@@ -44,12 +44,7 @@ class MasterCalibratorTest extends TestCase
             ->assertOk()
             ->assertDownload('master-kalibrator-2026.xlsx');
 
-        $pdf = $this->get(route('master-calibrator.export.pdf', ['tahun' => 2026]));
-        $pdf->assertOk()
-            ->assertHeader('content-type', 'application/pdf')
-            ->assertDownload('master-kalibrator-2026.pdf');
-        $this->assertStringStartsWith('%PDF-', $pdf->getContent());
-    }
+}
 
     public function test_machine_and_master_categories_keep_the_external_type_selector_visible(): void
     {

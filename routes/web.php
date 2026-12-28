@@ -124,7 +124,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/tools/import/form', [ToolController::class, 'importForm'])->name('tools.import.form');
     Route::post('/tools/import', [ToolController::class, 'importStore'])->name('tools.import.store');
     Route::get('/tools/export/csv', [ToolController::class, 'exportCsv'])->name('tools.export.csv');
-    Route::get('/tools/export/pdf', [ToolController::class, 'exportPdf'])->name('tools.export.pdf');
     Route::get('/tools/download-template', [ToolController::class, 'downloadTemplate'])->name('tools.template');
 
     // ===== DATA NG (KERUSAKAN) =====
@@ -135,7 +134,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/defects/import', [ToolDefectController::class, 'importStore'])->name('defects.import.store');
     Route::post('/defect/chart-title', [ToolDefectController::class, 'updateChartTitle'])->name('defects.chart-title.update');
     Route::get('/defects/export/excel', [ToolDefectController::class, 'exportExcel'])->name('defects.export.excel');
-    Route::get('/defects/export/pdf', [ToolDefectController::class, 'exportPdf'])->name('defects.export.pdf');
 
     Route::get('/defects/{defect}/edit', [ToolDefectController::class, 'edit'])->name('defects.edit');
     Route::put('/defects/{defect}', [ToolDefectController::class, 'update'])->name('defects.update');
@@ -145,7 +143,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/list-up-ng/import', [ListUpNgController::class, 'importForm'])->name('list-up-ng.import.form');
     Route::post('/list-up-ng/import', [ListUpNgController::class, 'importStore'])->name('list-up-ng.import.store');
     Route::get('/list-up-ng/export/excel', [ListUpNgController::class, 'exportExcel'])->name('list-up-ng.export.excel');
-    Route::get('/list-up-ng/export/pdf', [ListUpNgController::class, 'exportPdf'])->name('list-up-ng.export.pdf');
     
     Route::get('/list-up-ng/create', [ListUpNgController::class, 'create'])->name('list-up-ng.create');
     Route::post('/list-up-ng', [ListUpNgController::class, 'store'])->name('list-up-ng.store');
@@ -164,7 +161,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/verifikasi/import/form', [VerificationController::class, 'importForm'])->name('verifikasi.import.form');
     Route::post('/verifikasi/import', [VerificationController::class, 'importStore'])->name('verifikasi.import.store');
     Route::get('/verifikasi/export/excel', [VerificationController::class, 'exportExcel'])->name('verifikasi.export.excel');
-    Route::get('/verifikasi/export/pdf', [VerificationController::class, 'exportPdf'])->name('verifikasi.export.pdf');
     Route::get('/verifikasi/download-template', [VerificationController::class, 'downloadTemplate'])->name('verifikasi.template');
 
     // ===== LIST UP PERIODE =====
@@ -173,7 +169,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/verifikasi/periode/import/form', [VerificationPeriodController::class, 'importForm'])->name('verifikasi.periode.import.form');
     Route::post('/verifikasi/periode/import', [VerificationPeriodController::class, 'import'])->name('verifikasi.periode.import');
     Route::get('/verifikasi/periode/export', [VerificationPeriodController::class, 'export'])->name('verifikasi.periode.export');
-    Route::get('/verifikasi/periode/export/pdf', [VerificationPeriodController::class, 'exportPdf'])->name('verifikasi.periode.export.pdf');
     Route::post('/verifikasi/periode', [VerificationPeriodController::class, 'store'])->name('verifikasi.periode.store');
     Route::get('/verifikasi/periode/{schedule}/edit', [VerificationPeriodController::class, 'edit'])->name('verifikasi.periode.edit');
     Route::put('/verifikasi/periode/{schedule}', [VerificationPeriodController::class, 'update'])->name('verifikasi.periode.update');
@@ -188,7 +183,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/verifikasi/periode/kalibrasi/import/form', [VerificationPeriodController::class, 'internalCalibrationImportForm'])->name('verifikasi.periode.kalibrasi.import.form');
     Route::post('/verifikasi/periode/kalibrasi/import', [VerificationPeriodController::class, 'internalCalibrationImport'])->name('verifikasi.periode.kalibrasi.import');
     Route::get('/verifikasi/periode/kalibrasi/export', [VerificationPeriodController::class, 'internalCalibrationExport'])->name('verifikasi.periode.kalibrasi.export');
-    Route::get('/verifikasi/periode/kalibrasi/export/pdf', [VerificationPeriodController::class, 'internalCalibrationExportPdf'])->name('verifikasi.periode.kalibrasi.export.pdf');
 
     // ===== VERIFIKASI QC2 =====
     Route::get('/verifikasi/qc2/create', [VerificationPeriodController::class, 'qc2Create'])->name('verifikasi.qc2.create');
@@ -199,7 +193,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/verifikasi/qc2/import/form', [VerificationPeriodController::class, 'qc2ImportForm'])->name('verifikasi.qc2.import.form');
     Route::post('/verifikasi/qc2/import', [VerificationPeriodController::class, 'qc2Import'])->name('verifikasi.qc2.import');
     Route::get('/verifikasi/qc2/export/excel', [VerificationPeriodController::class, 'qc2ExportExcel'])->name('verifikasi.qc2.export.excel');
-    Route::get('/verifikasi/qc2/export/pdf', [VerificationPeriodController::class, 'qc2ExportPdf'])->name('verifikasi.qc2.export.pdf');
 
     // ===== KALIBRASI INTERNAL (Jadwal Tahunan) =====
     Route::get('/internal/create', [InternalController::class, 'create'])->name('internal.create');
@@ -210,7 +203,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/internal/import/form', [InternalController::class, 'importForm'])->name('internal.import.form');
     Route::post('/internal/import', [InternalController::class, 'importStore'])->name('internal.import.store');
     Route::get('/internal/export/excel', [InternalController::class, 'exportExcel'])->name('internal.export.excel');
-    Route::get('/internal/export/pdf', [InternalController::class, 'exportPdf'])->name('internal.export.pdf');
     Route::get('/internal/download-template', [InternalController::class, 'downloadTemplate'])->name('internal.template');
 
     // ===== KALIBRASI EKSTERNAL SMALL =====
@@ -222,7 +214,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/eksternal-small/import/form', [CalibrationController::class, 'eksternalSmallImportForm'])->name('eksternal.small.import.form');
     Route::post('/eksternal-small/import', [CalibrationController::class, 'eksternalSmallImportStore'])->name('eksternal.small.import.store');
     Route::get('/eksternal-small/export/excel', [CalibrationController::class, 'eksternalSmallExportExcel'])->name('eksternal.small.export.excel');
-    Route::get('/eksternal-small/export/pdf', [CalibrationController::class, 'eksternalSmallExportPdf'])->name('eksternal.small.export.pdf');
     Route::get('/eksternal-small/download-template', [CalibrationController::class, 'eksternalSmallDownloadTemplate'])->name('eksternal.small.template');
 
     // ===== KALIBRASI EKSTERNAL LIST UP =====
@@ -241,7 +232,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/external-calibration-list-up/import', [ExternalCalibrationListUpController::class, 'import'])->name('external-list-up.import');
     Route::get('/external-calibration-list-up/export', [ExternalCalibrationListUpController::class, 'export'])->name('external-list-up.export');
     Route::get('/external-calibration-list-up/{item}/scan', [ExternalCalibrationListUpController::class, 'scan'])->name('external-list-up.scan');
-    Route::get('/external-calibration-list-up/export/pdf', [ExternalCalibrationListUpController::class, 'exportPdf'])->name('external-list-up.export.pdf');
     
     Route::get('/external-calibration-list-up/create', [ExternalCalibrationListUpController::class, 'create'])->name('external-list-up.create');
     Route::post('/external-calibration-list-up', [ExternalCalibrationListUpController::class, 'store'])->name('external-list-up.store');
@@ -253,7 +243,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/master-kalibrator/import/form', [MasterCalibratorController::class, 'importForm'])->name('master-calibrator.import.form');
     Route::post('/master-kalibrator/import', [MasterCalibratorController::class, 'import'])->name('master-calibrator.import');
     Route::get('/master-kalibrator/export', [MasterCalibratorController::class, 'export'])->name('master-calibrator.export');
-    Route::get('/master-kalibrator/export/pdf', [MasterCalibratorController::class, 'exportPdf'])->name('master-calibrator.export.pdf');
     Route::get('/master-kalibrator/create', [MasterCalibratorController::class, 'create'])->name('master-calibrator.create');
     Route::post('/master-kalibrator', [MasterCalibratorController::class, 'store'])->name('master-calibrator.store');
     Route::get('/master-kalibrator/{masterCalibrator}/edit', [MasterCalibratorController::class, 'edit'])->name('master-calibrator.edit');
@@ -269,7 +258,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/mesin/import/form', [CalibrationController::class, 'mesinImportForm'])->name('mesin.import.form');
     Route::post('/mesin/import', [CalibrationController::class, 'mesinImportStore'])->name('mesin.import.store');
     Route::get('/mesin/export/excel', [CalibrationController::class, 'mesinExportExcel'])->name('mesin.export.excel');
-    Route::get('/mesin/export/pdf', [CalibrationController::class, 'mesinExportPdf'])->name('mesin.export.pdf');
     Route::get('/mesin/download-template', [CalibrationController::class, 'mesinDownloadTemplate'])->name('mesin.template');
 
     // ===== REPORTS =====
@@ -280,9 +268,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/reports/api/pareto-departemen', [ReportController::class, 'apiParetoDepartemen'])->name('reports.api.pareto.departemen');
     Route::get('/reports/api/chart/{chart}', [ReportController::class, 'apiChart'])->name('reports.api.chart');
     Route::post('/reports/export-all/excel', [ReportController::class, 'exportAllExcel'])->name('reports.export.all.excel');
-    Route::post('/reports/export-all/pdf', [ReportController::class, 'exportAllPdf'])->name('reports.export.all.pdf');
     Route::get('/reports/export-log/excel', [ReportController::class, 'exportLogExcel'])->name('reports.export.log.excel');
-    Route::get('/reports/export-log/pdf', [ReportController::class, 'exportLogPdf'])->name('reports.export.log.pdf');
 
     // ===== SETTINGS =====
     Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');

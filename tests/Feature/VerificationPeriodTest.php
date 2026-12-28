@@ -17,45 +17,6 @@ class VerificationPeriodTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_period_pdf_exports_download_pdf_content_for_each_schedule_type(): void
-    {
-        $admin = $this->createAdmin();
-        InternalVerificationSchedule::create([
-            'tahun' => 2026,
-            'tool_name' => 'VERIFICATION TOOL',
-            'tool_type' => 'MEASURING',
-            'period1_verification_date' => '2026-01-15',
-        ]);
-        InternalCalibrationListUp::create([
-            'tahun' => 2026,
-            'tool_name' => 'CALIBRATION TOOL',
-            'tool_type' => 'MEASURING',
-            'calibration_date' => '2026-02-15',
-        ]);
-        Qc2Verification::create([
-            'tahun' => 2026,
-            'tool_name' => 'QC2 TOOL',
-            'tool_type' => 'MEASURING',
-            'verification_date' => '2026-03-15',
-        ]);
-
-        $exports = [
-            ['verifikasi.periode.export.pdf', 'list-up-verifikasi-2026.pdf'],
-            ['verifikasi.periode.kalibrasi.export.pdf', 'list-up-kalibrasi-internal-2026.pdf'],
-            ['verifikasi.qc2.export.pdf', 'list-up-qc2-2026.pdf'],
-        ];
-
-        foreach ($exports as [$route, $filename]) {
-            $response = $this->actingAs($admin)->get(route($route, ['tahun' => 2026]));
-
-            $response
-                ->assertOk()
-                ->assertHeader('content-type', 'application/pdf')
-                ->assertDownload($filename);
-            $this->assertStringStartsWith('%PDF-', $response->getContent());
-        }
-    }
-
     public function test_nisso_list_up_has_only_internal_verification_type(): void
     {
         $admin = $this->createAdmin();

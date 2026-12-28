@@ -200,7 +200,7 @@ class ToolDefectTest extends TestCase
         $this->assertSame(0, (int) $recap->min_std);
     }
 
-    public function test_admin_can_view_data_ng_and_download_excel_and_pdf(): void
+    public function test_admin_can_view_data_ng_and_download_excel(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         ToolDefect::create([
@@ -224,9 +224,6 @@ class ToolDefectTest extends TestCase
             ->assertOk()
             ->assertDownload('Data-NG-2026.xlsx');
 
-        $this->get(route('defects.export.pdf', ['tahun' => 2026, 'bulan' => 'JAN']))
-            ->assertOk()
-            ->assertDownload('Data-NG-JAN-2026.pdf');
     }
 
     public function test_recap_for_a_year_without_data_shows_an_empty_table_instead_of_zero_divisions(): void
