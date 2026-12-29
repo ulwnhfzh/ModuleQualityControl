@@ -10,7 +10,7 @@ return new class extends Migration {
         Schema::create('external_machine_list_ups', function (Blueprint $table) {
             $table->id();
             $table->unsignedSmallInteger('tahun')->index();
-            foreach (['tool_name', 'machine_model', 'code_number', 'serial_number', 'machine_number', 'shop', 'jgm', 'certificate_number'] as $column) {
+            foreach (['tool_name', 'machine_model', 'code_number', 'serial_number', 'machine_number', 'shop', 'jgm', 'certificate_number', 'scan_path'] as $column) {
                 $table->string($column)->nullable();
             }
             $table->date('calibration_date')->nullable();

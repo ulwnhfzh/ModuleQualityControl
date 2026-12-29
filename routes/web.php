@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Mail; // <-- TAMBAHAN UNTUK TES EMAIL
 use App\Http\Controllers\ToolController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\VerificationPeriodController;
@@ -99,12 +98,16 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         }
         Route::get('/rekap-alat-ukur/lookup/{kode}', [InventoryRekapAlatUkurController::class, 'lookup'])
             ->name('rekap-alat-ukur.lookup');
+        Route::get('/charts/{jenis}', [\App\Http\Controllers\DataInventoryAlatUkur\InventoryChartController::class, 'show'])->name('chart');
         Route::resource('spp', InventorySppController::class)->except(['show']);
+        Route::get('spp/{id}/scan', [\App\Http\Controllers\DataInventoryAlatUkur\SppController::class, 'scan'])->name('spp.scan');
         Route::resource('kedatangan', InventoryKedatanganController::class)->except(['show']);
+        Route::get('kedatangan/{id}/scan', [InventoryKedatanganController::class, 'scan'])->name('kedatangan.scan');
         Route::resource('return-please-update', InventoryReturnPleaseUpdateController::class)->except(['show']);
         Route::resource('rekap-alat-ukur', InventoryRekapAlatUkurController::class)->except(['show']);
         Route::resource('masuk', InventoryMasukController::class)->except(['show']);
         Route::resource('keluar', InventoryKeluarController::class)->except(['show']);
+        Route::get('keluar/{id}/scan', [InventoryKeluarController::class, 'scan'])->name('keluar.scan');
     });
 
     // ===== DATA ALL PRODUKSI (FITUR BARU) =====
@@ -220,13 +223,21 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/external-calibration-list-up/machine/import', [ExternalMachineListUpController::class, 'importForm'])->name('external-list-up.machine.import.form');
     Route::post('/external-calibration-list-up/machine-import', [ExternalMachineListUpController::class, 'import'])->name('external-list-up.machine.import');
     Route::get('/external-calibration-list-up/machine/export', [ExternalMachineListUpController::class, 'export'])->name('external-list-up.machine.export');
+    Route::get('/external-calibration-list-up/machine/{item}/edit', [ExternalMachineListUpController::class, 'edit'])->name('external-list-up.machine.edit');
+    Route::put('/external-calibration-list-up/machine/{item}', [ExternalMachineListUpController::class, 'update'])->name('external-list-up.machine.update');
     Route::delete('/external-calibration-list-up/machine/{item}', [ExternalMachineListUpController::class, 'destroy'])->name('external-list-up.machine.destroy');
+    Route::post('/external-calibration-list-up/machine/{item}/scan', [ExternalMachineListUpController::class, 'uploadScan'])->name('external-list-up.machine.scan.upload');
+    Route::get('/external-calibration-list-up/machine/{item}/scan', [ExternalMachineListUpController::class, 'scan'])->name('external-list-up.machine.scan');
 
     // ----- LIST UP MASTER KALIBRATOR (BARU) -----
     Route::get('/external-calibration-list-up/master/import', [ExternalMasterCalibratorListUpController::class, 'importForm'])->name('external-list-up.master.import.form');
     Route::post('/external-calibration-list-up/master-import', [ExternalMasterCalibratorListUpController::class, 'import'])->name('external-list-up.master.import');
     Route::get('/external-calibration-list-up/master-export', [ExternalMasterCalibratorListUpController::class, 'export'])->name('external-list-up.master.export');
+    Route::get('/external-calibration-list-up/master/{item}/edit', [ExternalMasterCalibratorListUpController::class, 'edit'])->name('external-list-up.master.edit');
+    Route::put('/external-calibration-list-up/master/{item}', [ExternalMasterCalibratorListUpController::class, 'update'])->name('external-list-up.master.update');
     Route::delete('/external-calibration-list-up/master/{item}', [ExternalMasterCalibratorListUpController::class, 'destroy'])->name('external-list-up.master.destroy');
+    Route::post('/external-calibration-list-up/master/{item}/scan', [ExternalMasterCalibratorListUpController::class, 'uploadScan'])->name('external-list-up.master.scan.upload');
+    Route::get('/external-calibration-list-up/master/{item}/scan', [ExternalMasterCalibratorListUpController::class, 'scan'])->name('external-list-up.master.scan');
 
     Route::get('/external-calibration-list-up/import/form', [ExternalCalibrationListUpController::class, 'importForm'])->name('external-list-up.import.form');
     Route::post('/external-calibration-list-up/import', [ExternalCalibrationListUpController::class, 'import'])->name('external-list-up.import');
@@ -277,23 +288,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/settings/user/{user}/edit', [SettingController::class, 'editUser'])->name('settings.user.edit');
     Route::put('/settings/user/{user}', [SettingController::class, 'updateUser'])->name('settings.user.update');
     Route::delete('/settings/user/{user}', [SettingController::class, 'destroyUser'])->name('settings.user.destroy');
+    Route::post('/settings/user/{user}/verify-email', [SettingController::class, 'sendVerification'])->name('settings.user.verify-email');
+    Route::post('/settings/user/{user}/password-reset', [SettingController::class, 'sendPasswordReset'])->name('settings.user.password-reset');
 
     // ===== PENGATURAN NOTIFIKASI =====
     Route::get('/settings/notifikasi', [NotificationSettingsController::class, 'notifikasi'])->name('settings.notifikasi');
     Route::post('/settings/notifikasi', [NotificationSettingsController::class, 'updateNotification'])->name('settings.notifikasi.update');
 });
 
-// =========================================================================
-// ROUTE TESTING EMAIL (TAMBAHAN)
-// =========================================================================
-Route::get('/test-email', function () {
-    Mail::raw('Halo! Ini adalah email percobaan dari Laravel XAMPP.', function ($message) {
-        // GANTI EMAIL DI BAWAH INI DENGAN EMAIL TUJUAN YANG INGIN ANDA TES
-        $message->to('ulwnhafizh@gmail.com') 
-                ->subject('Tes Notifikasi Email Laravel');
-    });
-    
-    return 'Perintah kirim email sudah dijalankan! Silakan cek kotak masuk (atau Mailtrap).';
-});
-
 require __DIR__.'/auth.php';
+

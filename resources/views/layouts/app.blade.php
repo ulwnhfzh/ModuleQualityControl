@@ -377,12 +377,10 @@
 
                 @auth
                     <details class="user-menu relative">
-                        <summary class="flex items-center gap-2 pl-2 sm:pl-3 border-l border-slate-200 hover:bg-slate-50 rounded-lg p-1 pr-2 transition">
-                            <div class="hidden sm:block text-right">
-                                <p class="text-xs font-semibold text-slate-800 leading-tight">{{ Auth::user()->name }}</p>
-                                <p class="text-[10px] text-slate-500 leading-tight">{{ Auth::user()->role === 'admin' ? 'Administrator' : 'User' }}</p>
+                        <summary class="flex items-center gap-2 border-l border-slate-200 py-1 pl-3 pr-1.5 transition hover:bg-slate-50">
+                            <div class="text-right">
+                                <p class="text-xs font-medium text-slate-800 leading-tight">{{ Auth::user()->name }}</p>
                             </div>
-                            <div class="bg-gradient-to-br from-blue-500 to-blue-700 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold text-[10px] shadow-sm ring-2 ring-white">{{ strtoupper(substr(Auth::user()->name, 0, 2)) }}</div>
                             <svg class="chevron-down w-4 h-4 text-slate-400 hidden sm:block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
                         </summary>
 
