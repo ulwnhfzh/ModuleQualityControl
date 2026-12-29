@@ -69,11 +69,12 @@ class ProductionDataTest extends TestCase
             ->get(route('data-all-produksi.index', ['year' => 2026]))
             ->assertOk()
             ->assertSee('RED MARK TOOL')
-            ->assertSee('<tr class="bg-rose-100 text-rose-900 hover:bg-rose-200 text-center">', false);
+            ->assertSee('<tr class="bg-rose-100 text-rose-900 hover:bg-rose-200 text-center" style="background-color: #FF0000;">', false);
     }
 
     public function test_index_does_not_show_template_inventory_as_data_for_an_unimported_year(): void
     {
+        /** @var User $admin */
         $admin = User::factory()->create(['role' => 'admin']);
         ProductionData::create([
             'division' => 'QA 1',
