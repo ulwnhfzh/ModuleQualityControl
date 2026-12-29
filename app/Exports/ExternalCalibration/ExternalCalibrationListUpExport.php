@@ -146,7 +146,7 @@ class ExternalCalibrationToolSheet implements FromArray, WithEvents, WithTitle
                 self::formatDate($item->calibration_date),
                 self::formatDate($item->next_calibration_date),
                 (string) ($item->jgm ?? ''),
-                (int) ($item->calibration_count ?? 0),
+                self::calibrationNumber($item),
                 (string) ($item->note ?? ''),
             ];
         }
@@ -272,10 +272,19 @@ class ExternalCalibrationToolSheet implements FromArray, WithEvents, WithTitle
         // Catatan dibuat sedikit lebih kecil agar lebih banyak teks muat
         $sheet->getStyle("K" . self::FIRST_DATA_ROW . ":K{$lastData}")->getFont()->setSize(self::NOTE_FONT_SIZE);
 
-        // NUMBER KALIBRASI tampil biru bergaris bawah seperti file acuan
-        $sheet->getStyle("J" . self::FIRST_DATA_ROW . ":J{$lastData}")->applyFromArray([
-            'font' => ['color' => ['rgb' => self::BLUE_LINK], 'underline' => true],
-        ]);
+        // Hanya nomor yang memiliki scan dan nilai sertifikat yang tampil seperti tautan.
+        foreach ($this->items as $index => $item) {
+            if (self::calibrationNumber($item) === '') {
+                continue;
+            }
+            $linkRow = self::FIRST_DATA_ROW + $index;
+            $sheet->getCell("J{$linkRow}")->getHyperlink()
+                ->setUrl($item->scan_url)
+                ->setTooltip('Buka scan sertifikat kalibrasi');
+            $sheet->getStyle("J{$linkRow}")->applyFromArray([
+                'font' => ['color' => ['rgb' => self::BLUE_LINK], 'underline' => true],
+            ]);
+        }
     }
 
     /* ---------- 5. TAMPILAN DAN CETAK ---------- */
@@ -344,6 +353,17 @@ class ExternalCalibrationToolSheet implements FromArray, WithEvents, WithTitle
         } catch (\Throwable $e) {
             return (string) $value;
         }
+    }
+
+    private static function calibrationNumber(ExternalCalibrationListUp $item): string
+    {
+        $number = trim((string) ($item->calibration_number ?? ''));
+
+        if (!$item->scan_path || $number === '' || $number === '0') {
+            return '';
+        }
+
+        return $number;
     }
 
     private static function thinBorders(): array

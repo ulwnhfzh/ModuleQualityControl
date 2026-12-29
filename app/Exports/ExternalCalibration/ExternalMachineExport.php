@@ -3,54 +3,89 @@
 namespace App\Exports\ExternalCalibration;
 
 use App\Models\ExternalMachineListUp;
+use App\Services\AchievementCalculator;
 use Maatwebsite\Excel\Concerns\FromArray;
+use Maatwebsite\Excel\Concerns\WithCharts;
 use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Events\AfterSheet;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Chart\Chart;
+use PhpOffice\PhpSpreadsheet\Chart\DataSeries;
+use PhpOffice\PhpSpreadsheet\Chart\DataSeriesValues;
+use PhpOffice\PhpSpreadsheet\Chart\Legend;
+use PhpOffice\PhpSpreadsheet\Chart\PlotArea;
+use PhpOffice\PhpSpreadsheet\Chart\Title;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class ExternalMachineExport implements FromArray, WithEvents, WithTitle
+class ExternalMachineExport implements WithMultipleSheets
 {
-    private const COLUMN_WIDTHS = [
-        'A' => 6, 'B' => 30, 'C' => 28, 'D' => 18, 'E' => 24, 'F' => 12,
-        'G' => 20, 'H' => 20, 'I' => 10, 'J' => 22, 'K' => 26,
-    ];
+    public function __construct(
+        private readonly int $year,
+        private readonly ?string $shop = null,
+        private readonly ?string $toolName = null,
+    ) {
+    }
 
-    public function __construct(private int $year) {}
+    public function sheets(): array
+    {
+        $items = ExternalMachineListUp::query()
+            ->where('tahun', $this->year)
+            ->when($this->shop, fn ($query) => $query->where('shop', $this->shop))
+            ->when($this->toolName, fn ($query) => $query->where('tool_name', $this->toolName))
+            ->orderBy('id')
+            ->get();
+
+        return [
+            ExternalListUpSheet::machine($this->year, $items),
+            new ExternalMachineAchievementDataSheet($this->year),
+            new ExternalMachineAchievementChartSheet($this->year),
+        ];
+    }
+}
+
+/** Data sumber grafik aplikasi, disimpan di tab terpisah agar dapat diperiksa. */
+class ExternalMachineAchievementDataSheet implements FromArray, WithTitle, WithEvents
+{
+    private const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+    public function __construct(private readonly int $year)
+    {
+    }
 
     public function title(): string
     {
-        return 'Machine Alat Ukur';
+        return 'TARGET PENCAPAIAN';
     }
 
     public function array(): array
     {
-        $items = ExternalMachineListUp::where('tahun', $this->year)->orderBy('id')->get();
-
+        $calculator = new AchievementCalculator('HAMATETSU', 'kalibrasi_eksternal');
+        $monthly = $calculator->monthlyBreakdown($this->year);
+        $tools = array_values(array_unique(array_merge($calculator->toolNames($this->year), ['SEMUA'])));
         $rows = [
-            ['LIST UP MACHINE ALAT UKUR', '', '', '', '', '', '', '', '', '', ''],
-            ['PT HAMATETSU INDONESIA', '', '', '', '', '', '', '', '', '', ''],
-            ['NO', 'TOOL NAME', 'SPECIFICATION', 'NUMBER SERI', 'NUMBER REGISTRATION', 'SHOP',
-                'YEAR ' . $this->year, '', '', '', 'NOTE'],
-            ['', '', '', '', '', '', 'CALIBRATION DATE', 'NEXT CALIBRATION', 'JGM', 'NUMBER KALIBRASI', ''],
+            ['TARGET PENCAPAIAN KALIBRASI EKSTERNAL ' . $this->year],
+            ['Data target dan aktual bulanan mengikuti grafik pencapaian aplikasi.'],
+            [],
+            array_merge(['TOOL NAME', 'SERIES'], self::MONTHS),
         ];
 
-        foreach ($items as $index => $item) {
-            $rows[] = [
-                $index + 1,
-                $item->tool_name ?: '-',
-                $item->machine_model ?: '-',
-                $item->serial_number ?: '-',
-                $item->machine_number ?: '-',
-                $item->shop ?: '-',
-                $item->calibration_date?->locale('id')->translatedFormat('d F Y') ?? '-',
-                $item->next_calibration_date?->locale('id')->translatedFormat('d F Y') ?? '-',
-                $item->jgm ?: '-',
-                $item->certificate_number ?: '-',
-                $item->note ?: '-',
-            ];
+        foreach ($tools as $tool) {
+            foreach (['plan' => 'PLAN', 'actual' => 'ACTUAL', 'before' => 'BEFORE', 'percentage' => 'PERCENTAGE'] as $key => $label) {
+                $values = [];
+                for ($month = 1; $month <= 12; $month++) {
+                    $figures = $monthly[$tool][$month] ?? ['plan' => 0, 'actual' => 0, 'before' => 0];
+                    $values[] = $key === 'percentage'
+                        ? ((int) $figures['plan'] > 0 ? (float) $figures['actual'] / (int) $figures['plan'] : null)
+                        : (int) ($figures[$key] ?? 0);
+                }
+                $rows[] = array_merge([$tool, $label], $values);
+            }
         }
 
         return $rows;
@@ -58,78 +93,133 @@ class ExternalMachineExport implements FromArray, WithEvents, WithTitle
 
     public function registerEvents(): array
     {
-        return [
-            AfterSheet::class => function (AfterSheet $event) {
-                $sheet = $event->sheet->getDelegate();
-                $lastRow = max(4, $sheet->getHighestRow());
-
-                // Lebar kolom
-                foreach (self::COLUMN_WIDTHS as $col => $width) {
-                    $sheet->getColumnDimension($col)->setWidth($width);
-                }
-
-                // Tinggi baris
-                $sheet->getRowDimension(1)->setRowHeight(34);
-                $sheet->getRowDimension(2)->setRowHeight(34);
-                $sheet->getRowDimension(3)->setRowHeight(30);
-                $sheet->getRowDimension(4)->setRowHeight(30);
-
-                // Merge judul
-                $sheet->mergeCells('A1:K1');
-                $sheet->mergeCells('A2:K2');
-
-                // Merge header
-                $sheet->mergeCells('G3:J3');
-                foreach (['A', 'B', 'C', 'D', 'E', 'F', 'K'] as $col) {
-                    $sheet->mergeCells("{$col}3:{$col}4");
-                }
-
-                // Judul: tebal, besar, di tengah
-                $sheet->getStyle('A1:K2')->applyFromArray([
-                    'font' => ['bold' => true, 'size' => 18],
-                    'alignment' => [
-                        'horizontal' => Alignment::HORIZONTAL_CENTER,
-                        'vertical' => Alignment::VERTICAL_CENTER,
-                    ],
+        return [AfterSheet::class => function (AfterSheet $event): void {
+            $sheet = $event->sheet->getDelegate();
+            $lastRow = max(4, $sheet->getHighestRow());
+            $sheet->mergeCells('A1:N1');
+            $sheet->mergeCells('A2:N2');
+            $sheet->getColumnDimension('A')->setWidth(32);
+            $sheet->getColumnDimension('B')->setWidth(16);
+            foreach (range('C', 'N') as $column) {
+                $sheet->getColumnDimension($column)->setWidth(13);
+            }
+            $sheet->getStyle('A1:N1')->applyFromArray([
+                'font' => ['bold' => true, 'size' => 16, 'color' => ['rgb' => 'FFFFFF']],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '0070C0']],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $sheet->getStyle('A2:N2')->applyFromArray([
+                'font' => ['italic' => true, 'color' => ['rgb' => '475569']],
+                'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $sheet->getStyle('A4:N4')->applyFromArray([
+                'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '4472C4']],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => 'FFFFFF']]],
+            ]);
+            if ($lastRow >= 5) {
+                $sheet->getStyle("A5:N{$lastRow}")->applyFromArray([
+                    'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+                    'borders' => ['bottom' => ['borderStyle' => Border::BORDER_HAIR, 'color' => ['rgb' => 'CBD5E1']]],
                 ]);
-
-                // Header tabel: tebal, di tengah, wrap
-                $sheet->getStyle('A3:K4')->applyFromArray([
-                    'font' => ['bold' => true, 'size' => 11],
-                    'alignment' => [
-                        'horizontal' => Alignment::HORIZONTAL_CENTER,
-                        'vertical' => Alignment::VERTICAL_CENTER,
-                        'wrapText' => true,
-                    ],
-                ]);
-
-                // Border seluruh tabel (judul sampai data terakhir)
-                $sheet->getStyle("A1:K{$lastRow}")->applyFromArray([
-                    'borders' => [
-                        'allBorders' => ['borderStyle' => Border::BORDER_THIN],
-                    ],
-                ]);
-
-                // Isi data: di tengah, wrap
-                if ($lastRow >= 5) {
-                    $sheet->getStyle("A5:K{$lastRow}")->applyFromArray([
-                        'alignment' => [
-                            'horizontal' => Alignment::HORIZONTAL_CENTER,
-                            'vertical' => Alignment::VERTICAL_CENTER,
-                            'wrapText' => true,
-                        ],
-                    ]);
+                for ($row = 5; $row <= $lastRow; $row += 4) {
+                    $sheet->getStyle("A{$row}:N{$row}")->getFont()->setBold(true);
                 }
+                $sheet->getStyle("C5:N{$lastRow}")->getNumberFormat()->setFormatCode('0.0%');
+                for ($row = 5; $row <= $lastRow; $row++) {
+                    if ($sheet->getCell("B{$row}")->getValue() !== 'PERCENTAGE') {
+                        $sheet->getStyle("C{$row}:N{$row}")->getNumberFormat()->setFormatCode('0');
+                    }
+                }
+            }
+            $sheet->freezePane('C5');
+            $sheet->setAutoFilter("A4:N{$lastRow}");
+            $sheet->getPageSetup()->setOrientation(PageSetup::ORIENTATION_LANDSCAPE)->setFitToWidth(1)->setFitToHeight(0);
+            $sheet->getPageSetup()->setFitToPage(true);
+        }];
+    }
+}
 
-                // Cetak: landscape, muat satu lebar halaman
-                $sheet->getPageSetup()
-                    ->setOrientation(PageSetup::ORIENTATION_LANDSCAPE)
-                    ->setFitToWidth(1)
-                    ->setFitToHeight(0);
-                $sheet->getPageSetup()->setFitToPage(true);
+/** Satu grafik per tool pada satu tab seperti tab GRAFIK di workbook acuan. */
+class ExternalMachineAchievementChartSheet implements FromArray, WithTitle, WithCharts, WithEvents
+{
+    private const MONTH_COUNT = 12;
+    private const ROWS_PER_TOOL = 4;
 
-                $sheet->freezePane('A5');
-            },
-        ];
+    public function __construct(private readonly int $year)
+    {
+    }
+
+    public function title(): string
+    {
+        return 'GRAFIK';
+    }
+
+    public function array(): array
+    {
+        return [['GRAFIK TARGET PENCAPAIAN KALIBRASI EKSTERNAL ' . $this->year]];
+    }
+
+    public function charts(): array
+    {
+        $calculator = new AchievementCalculator('HAMATETSU', 'kalibrasi_eksternal');
+        $tools = array_values(array_unique(array_merge($calculator->toolNames($this->year), ['SEMUA'])));
+        $charts = [];
+        $sheetRef = "'TARGET PENCAPAIAN'";
+        $seriesColors = ['00B050', '0070C0', 'F4B183'];
+
+        foreach ($tools as $index => $tool) {
+            $firstDataRow = 5 + ($index * self::ROWS_PER_TOOL);
+            $lastDataRow = $firstDataRow + 2;
+            $seriesValues = [];
+            $seriesLabels = [];
+            $categories = [];
+            foreach (range($firstDataRow, $lastDataRow) as $row) {
+                $value = new DataSeriesValues('Number', $sheetRef . '!$C$' . $row . ':$N$' . $row, null, self::MONTH_COUNT);
+                $value->setFillColor($seriesColors[$row - $firstDataRow]);
+                $seriesValues[] = $value;
+                $seriesLabels[] = new DataSeriesValues('String', $sheetRef . '!$B$' . $row, null, 1);
+                $categories[] = new DataSeriesValues('String', $sheetRef . '!$C$4:$N$4', null, self::MONTH_COUNT);
+            }
+            $series = new DataSeries(
+                DataSeries::TYPE_BARCHART,
+                DataSeries::GROUPING_CLUSTERED,
+                [0, 1, 2],
+                $seriesLabels,
+                $categories,
+                $seriesValues,
+                DataSeries::DIRECTION_COL,
+            );
+            $chart = new Chart(
+                'machine_achievement_' . $index,
+                new Title((string) $tool),
+                new Legend(Legend::POSITION_BOTTOM),
+                new PlotArea(null, [$series]),
+                true,
+            );
+            $chart->setTopLeftPosition(Coordinate::stringFromColumnIndex(1 + (($index % 4) * 6)) . (3 + (intdiv($index, 4) * 34)));
+            $chart->setBottomRightPosition(Coordinate::stringFromColumnIndex(6 + (($index % 4) * 6)) . (32 + (intdiv($index, 4) * 34)));
+            $charts[] = $chart;
+        }
+
+        return $charts;
+    }
+
+    public function registerEvents(): array
+    {
+        return [AfterSheet::class => function (AfterSheet $event): void {
+            $sheet = $event->sheet->getDelegate();
+            $sheet->mergeCells('A1:X1');
+            $sheet->getStyle('A1:X1')->applyFromArray([
+                'font' => ['bold' => true, 'size' => 16, 'color' => ['rgb' => 'FFFFFF']],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '0070C0']],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $sheet->getRowDimension(1)->setRowHeight(28);
+            $sheet->setShowGridlines(false);
+            $sheet->getPageSetup()->setOrientation(PageSetup::ORIENTATION_LANDSCAPE)->setFitToWidth(1)->setFitToHeight(0);
+            $sheet->getPageSetup()->setFitToPage(true);
+        }];
     }
 }

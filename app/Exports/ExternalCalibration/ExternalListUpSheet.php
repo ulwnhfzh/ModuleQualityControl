@@ -70,7 +70,7 @@ class ExternalListUpSheet implements FromArray, WithEvents, WithTitle
     /** Machine Alat Ukur. Nama sheet "MESIN ALAT UKUR" agar file hasil export bisa di-import ulang. */
     public static function machine(int $year, Collection $items): self
     {
-        return new self('MESIN ALAT UKUR', 'LIST UP KALIBRASI EKSTERNAL', [
+        return new self('MESIN ALAT UKUR', 'PT HAMATETSU INDONESIA', [
             ['field' => 'tool_name', 'label' => 'TOOL NAME', 'width' => 24, 'wrap' => true],
             ['field' => 'machine_model', 'label' => 'MACHINE MODEL', 'width' => 30, 'wrap' => true],
             ['field' => 'code_number', 'label' => 'CODE NUMBER', 'width' => 18],
@@ -153,6 +153,12 @@ class ExternalListUpSheet implements FromArray, WithEvents, WithTitle
                     continue;
                 }
                 $value = $item->{$col['field']} ?? null;
+                if (!empty($col['link'])) {
+                    $value = trim((string) ($value ?? ''));
+                    if (!$item->scan_path || $value === '' || $value === '0') {
+                        $value = '';
+                    }
+                }
                 $row[] = !empty($col['date']) ? self::formatDate($value) : (string) ($value ?? '');
             }
             $rows[] = $row;
@@ -296,9 +302,18 @@ class ExternalListUpSheet implements FromArray, WithEvents, WithTitle
                 $sheet->getStyle($range)->getFont()->setSize(self::NOTE_FONT_SIZE);
             }
             if (!empty($col['link'])) {
-                $sheet->getStyle($range)->applyFromArray([
-                    'font' => ['color' => ['rgb' => self::BLUE_LINK], 'underline' => true],
-                ]);
+                foreach ($this->items as $index => $item) {
+                    $value = trim((string) ($item->{$col['field']} ?? ''));
+                    if (!$item->scan_path || $value === '' || $value === '0') {
+                        continue;
+                    }
+                    $linkRow = $first + $index;
+                    $cell = $sheet->getCell("{$letter}{$linkRow}");
+                    $cell->getHyperlink()->setUrl($item->scan_url)->setTooltip('Buka scan sertifikat');
+                    $sheet->getStyle("{$letter}{$linkRow}")->applyFromArray([
+                        'font' => ['color' => ['rgb' => self::BLUE_LINK], 'underline' => true],
+                    ]);
+                }
             }
         }
 
