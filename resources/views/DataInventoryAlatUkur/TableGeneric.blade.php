@@ -120,7 +120,17 @@
                 <tr class="hover:bg-slate-50 {{ $rowStatusColor !== null ? 'inventory-status-row' : '' }} {{ $isNgArrival ? 'inventory-ng-row' : '' }}" style="{{ $rowStatusColor !== null ? '--inventory-status-color: ' . $rowStatusColor . ';' : '' }}">
                     @foreach($headers as $i => $header)
                         <td class="whitespace-nowrap border border-slate-200 px-2 py-1"
-                            style="{{ $i < $stickyLeft ? 'position: sticky; left: ' . $leftOffsets[$i] . 'px; z-index: 10; background-color: ' . ($rowStatusColor ?? '#FFFFFF') . ';' : '' }}">{{ $row[$header] ?? '' }}</td>
+                            style="{{ $i < $stickyLeft ? 'position: sticky; left: ' . $leftOffsets[$i] . 'px; z-index: 10; background-color: ' . ($rowStatusColor ?? '#FFFFFF') . ';' : '' }}">
+                            @if($sheet['route'] === 'spp' && $header === 'SPP NUMBER' && !empty($row['_scan_url']))
+                                <button type="button" onclick="showSppScan(@js($row['_scan_url']), @js($row[$header] ?? ''))" class="font-semibold text-blue-700 underline hover:text-blue-900">{{ $row[$header] ?? '' }}</button>
+                            @elseif($sheet['route'] === 'kedatangan' && $header === 'RECEIVED DATE' && !empty($row['_distribution_scan_url']))
+                                <button type="button" onclick="showSppScan(@js($row['_distribution_scan_url']), @js($row[$header] ?? 'Bukti penerimaan'))" class="font-semibold text-blue-700 underline hover:text-blue-900">{{ $row[$header] ?: 'Lihat scan' }}</button>
+                            @elseif($sheet['route'] === 'keluar' && $header === 'TANGGAL' && !empty($row['_keluar_scan_url']))
+                                <button type="button" onclick="showSppScan(@js($row['_keluar_scan_url']), @js($row[$header] ?? 'Bukti keluar'))" class="font-semibold text-blue-700 underline hover:text-blue-900">{{ $row[$header] ?: 'Lihat scan' }}</button>
+                            @else
+                                {{ $row[$header] ?? '' }}
+                            @endif
+                        </td>
                     @endforeach
                     @if($canEdit)
                         <td class="whitespace-nowrap border border-slate-200 px-2 py-1.5">
@@ -151,3 +161,30 @@
 </div>
 
 <div class="mt-3">{{ $paginator->links() }}</div>
+
+@if(in_array($sheet['route'], ['spp', 'kedatangan', 'keluar'], true))
+    <div id="spp-scan-overlay" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:3vh 2vw;background:rgba(15,23,42,.42);box-sizing:border-box;">
+      <section role="dialog" aria-modal="true" aria-labelledby="spp-scan-title" style="display:flex;flex-direction:column;width:min(94vw,1100px);height:90vh;margin:auto;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 24px 64px rgba(15,23,42,.32);">
+        <div style="display:flex;flex:0 0 46px;align-items:center;justify-content:space-between;gap:16px;padding:8px 16px;border-bottom:1px solid #e2e8f0;background:#fff;box-sizing:border-box;">
+            <h3 id="spp-scan-title" class="text-sm font-semibold text-slate-800">Pratinjau Dokumen</h3>
+            <div style="display:flex;align-items:center;gap:14px;">
+                <a id="spp-scan-open" href="about:blank" target="_blank" rel="noopener" style="color:#2563eb;font-size:13px;text-decoration:underline;">Buka di tab baru</a>
+                <button type="button" onclick="closeSppScan()" style="font-size:20px;line-height:1;padding:2px 6px;border:0;background:transparent;cursor:pointer;color:#475569;" aria-label="Tutup pratinjau">&times;</button>
+            </div>
+        </div>
+        <iframe id="spp-scan-frame" src="about:blank" title="Pratinjau dokumen" style="display:block;flex:1;width:100%;min-height:0;border:0;background:#f1f5f9;"></iframe>
+      </section>
+    </div>
+    <script>
+        function showSppScan(url, sppNumber) {
+            document.getElementById('spp-scan-title').textContent = 'Scan - ' + sppNumber;
+            document.getElementById('spp-scan-frame').src = url;
+            document.getElementById('spp-scan-open').href = url;
+            document.getElementById('spp-scan-overlay').style.display = 'flex';
+        }
+        function closeSppScan() {
+            document.getElementById('spp-scan-overlay').style.display = 'none';
+            document.getElementById('spp-scan-frame').src = 'about:blank';
+        }
+    </script>
+@endif

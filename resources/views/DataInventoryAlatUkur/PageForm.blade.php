@@ -6,7 +6,7 @@
     <h1 class="mt-1 text-lg font-bold text-slate-900">{{ $isEdit ? 'Ubah' : 'Tambah' }} {{ $sheet['menu'] }}</h1>
 </div>
 
-<form method="POST" action="{{ $action }}" class="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2">
+<form method="POST" enctype="multipart/form-data" action="{{ $action }}" class="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2">
     @csrf
     @if($method !== 'POST')
         @method($method)
@@ -44,6 +44,45 @@
             @enderror
         </label>
     @endforeach
+
+    @if($sheet['route'] === 'spp' && $isEdit)
+        <div class="rounded-lg border border-slate-200 p-4 sm:col-span-2">
+            <label class="flex flex-col gap-1 text-xs font-semibold text-slate-600">Scan Dokumen SPP (PDF/JPG/PNG, maks 10 MB)
+                <input type="file" name="scan" accept=".pdf,.jpg,.jpeg,.png" class="mt-1 w-full text-sm">
+            </label>
+            @if(!empty($extra['scanUrl']))
+                <p class="mt-2 text-sm">File saat ini: <a href="{{ $extra['scanUrl'] }}" target="_blank" class="font-semibold text-blue-700 underline">Lihat scan</a>
+                    <label class="ml-3 inline-flex items-center gap-1 font-normal"><input type="checkbox" name="remove_scan" value="1"> Hapus scan</label>
+                </p>
+            @endif
+        </div>
+    @endif
+
+    @if($sheet['route'] === 'kedatangan' && $isEdit)
+        <div class="rounded-lg border border-slate-200 p-4 sm:col-span-2">
+            <label class="flex flex-col gap-1 text-xs font-semibold text-slate-600">Scan Bukti Penerimaan (PDF/JPG/PNG, maks 10 MB)
+                <input type="file" name="scan" accept=".pdf,.jpg,.jpeg,.png" class="mt-1 w-full text-sm">
+            </label>
+            @if(!empty($extra['scanUrl']))
+                <p class="mt-2 text-sm">File saat ini: <a href="{{ $extra['scanUrl'] }}" target="_blank" class="font-semibold text-blue-700 underline">Lihat scan</a>
+                    <label class="ml-3 inline-flex items-center gap-1 font-normal"><input type="checkbox" name="remove_scan" value="1"> Hapus scan</label>
+                </p>
+            @endif
+        </div>
+    @endif
+
+    @if($sheet['route'] === 'keluar' && $isEdit)
+        <div class="rounded-lg border border-slate-200 p-4 sm:col-span-2">
+            <label class="flex flex-col gap-1 text-xs font-semibold text-slate-600">Scan Bukti Pengeluaran (PDF/JPG/PNG, maks 10 MB)
+                <input type="file" name="scan" accept=".pdf,.jpg,.jpeg,.png" class="mt-1 w-full text-sm">
+            </label>
+            @if(!empty($extra['scanUrl']))
+                <p class="mt-2 text-sm">File saat ini: <a href="{{ $extra['scanUrl'] }}" target="_blank" class="font-semibold text-blue-700 underline">Lihat scan</a>
+                    <label class="ml-3 inline-flex items-center gap-1 font-normal"><input type="checkbox" name="remove_scan" value="1"> Hapus scan</label>
+                </p>
+            @endif
+        </div>
+    @endif
 
     @if(!empty($extra['kodeList']))
         <datalist id="kode-list">

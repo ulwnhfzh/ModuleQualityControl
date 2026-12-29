@@ -48,12 +48,20 @@
                 <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-4 w-4"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
                 Import
             </a>
-            <a href="{{ route('external-list-up.machine.export', ['tahun' => $year]) }}" class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+            <a href="{{ route('external-list-up.machine.export', array_filter(['tahun' => $year, 'shop' => $shop, 'tool_name' => $toolName], fn ($value) => $value !== null && $value !== '')) }}" class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
                 <svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-4 w-4"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                 Export
             </a>
         </div>
     @endif
+</div>
+
+<div class="mb-4">
+    @include('verification.achievement-panel', [
+        'jenis' => 'kalibrasi_eksternal',
+        'tahun' => $year,
+        'company' => 'HAMATETSU',
+    ])
 </div>
 
 <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -70,7 +78,7 @@
                     @endforeach
                     <th colspan="4" class="border border-blue-700 px-3 py-2">Year {{ $year }}</th>
                     <th rowspan="2" class="border border-blue-700 px-3 py-3">Note</th>
-                    @if($isAdmin)<th rowspan="2" class="border border-blue-700 px-3 py-3">Aksi</th>@endif
+                    <th rowspan="2" class="border border-blue-700 px-3 py-3 text-center">Aksi</th>
                 </tr>
                 <tr class="bg-blue-100 text-slate-700">
                     @foreach(['Calibration Date','Next Calibration Date','JGM','Number Sertifikat'] as $heading)
@@ -87,20 +95,13 @@
                         @endforeach
                         <td class="border border-slate-200 px-3 py-2">{{ $item->calibration_date?->format('d F Y') ?? '-' }}</td>
                         <td class="border border-slate-200 px-3 py-2">{{ $item->next_calibration_date?->format('d F Y') ?? '-' }}</td>
-                        @foreach(['jgm','certificate_number','note'] as $field)
-                            <td class="border border-slate-200 px-3 py-2">{{ $item->$field ?? '-' }}</td>
-                        @endforeach
-                        @if($isAdmin)
-                            <td class="border border-slate-200 px-3 py-2">
-                                <form method="POST" action="{{ route('external-list-up.machine.destroy', $item) }}" onsubmit="return confirm('Hapus data ini?')">
-                                    @csrf @method('DELETE')
-                                    <button class="rounded bg-rose-600 px-2 py-1 text-white">Hapus</button>
-                                </form>
-                            </td>
-                        @endif
+                        <td class="border border-slate-200 px-3 py-2">{{ $item->jgm ?? '-' }}</td>
+                        <td class="border border-slate-200 px-3 py-2">@if($item->scan_path)<a href="{{ $item->scan_url }}" target="_blank" class="font-semibold text-blue-700 underline">{{ $item->certificate_number ?: 'Lihat scan' }}</a>@else{{ $item->certificate_number ?: '-' }}@endif</td>
+                        <td class="border border-slate-200 px-3 py-2">{{ $item->note ?? '-' }}</td>
+                        <td class="border border-slate-200 px-3 py-2 text-center"><div class="flex justify-center gap-1"><a href="{{ route('external-list-up.machine.edit', $item) }}" class="rounded bg-blue-600 px-2 py-1 text-white">Edit</a>@if($isAdmin)<form method="POST" action="{{ route('external-list-up.machine.destroy', $item) }}" onsubmit="return confirm('Hapus data ini?')">@csrf @method('DELETE')<button class="rounded bg-rose-600 px-2 py-1 text-white">Hapus</button></form>@endif</div></td>
                     </tr>
                 @empty
-                    <tr><td colspan="{{ $isAdmin ? 13 : 12 }}" class="px-4 py-10 text-center text-slate-500">Belum ada data untuk filter atau tahun ini.</td></tr>
+                    <tr><td colspan="12" class="px-4 py-10 text-center text-slate-500">Belum ada data untuk filter atau tahun ini.</td></tr>
                 @endforelse
             </tbody>
         </table>

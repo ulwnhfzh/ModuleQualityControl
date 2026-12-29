@@ -19,26 +19,28 @@
     @endif
 
     <div class="grid gap-3 sm:grid-cols-3">
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="min-h-32 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <p class="text-sm text-slate-500">Data SPP</p>
             <p class="mt-1 text-2xl font-bold text-slate-900">{{ number_format($totalCount) }}</p>
             <p class="mt-1 text-xs text-slate-500">Total data SPP</p>
         </div>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="min-h-32 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <p class="text-sm text-slate-500">Total item alat ukur</p>
             <p class="mt-1 text-2xl font-bold text-slate-900">{{ number_format($toolCount) }}</p>
             <p class="mt-1 text-xs text-slate-500">Seluruh alat ukur</p>
         </div>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p class="text-sm text-slate-500">Data status SPP</p>
-            <p class="mt-1 text-2xl font-bold text-slate-900">{{ number_format($sppCount) }}</p>
-            <div class="mt-1 grid grid-cols-3 gap-2 border-t border-slate-200 pt-3 text-center">
+        <div class="min-h-32 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="flex items-baseline justify-between gap-3">
+                <p class="text-sm text-slate-500">Data status SPP</p>
+                <p class="text-2xl font-bold text-slate-900">{{ number_format($sppCount) }}</p>
+            </div>
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-slate-200 pt-3">
                 @foreach(['CANCEL' => 'Cancel', 'CLOSE' => 'Closed', 'OPEN' => 'Open'] as $prefix => $label)
-                    <div>
-                        <p class="text-xs text-slate-500">{{ $label }}</p>
-                        <p class="mt-0.5 text-base font-bold text-slate-900">{{ number_format($spp->filter(fn ($item) => str_starts_with(strtoupper(trim((string) $item->status_spp)), $prefix))->sum('total')) }}</p>
+                    <div class="flex items-center gap-2 text-sm">
+                        <span class="text-slate-500">{{ $label }}</span>
+                        <strong class="text-slate-900">{{ number_format($spp->filter(fn ($item) => str_starts_with(strtoupper(trim((string) $item->status_spp)), $prefix))->sum('total')) }}</strong>
                     </div>
                 @endforeach
             </div>
@@ -50,13 +52,23 @@
             <h2 class="font-bold text-slate-900">SPP menurut status — {{ $year }}</h2>
             <p class="mb-5 mt-1 text-xs text-slate-500">Rekap dari sheet GRAFIK SPP.</p>
             @forelse($spp as $item)
-                <div class="mb-4 grid grid-cols-[110px_1fr_42px] items-center gap-3 text-sm"><span class="truncate text-slate-600">{{ $item->status_spp ?: 'Belum ada status' }}</span><div class="h-3 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-blue-600" style="width: {{ round($item->total / $sppMax * 100) }}%"></div></div><strong class="text-right text-slate-800">{{ $item->total }}</strong></div>
+                @php
+                    $statusKey = strtoupper(trim((string) $item->status_spp));
+                    $statusColor = match (true) {
+                        str_starts_with($statusKey, 'CANCEL') => '#EAB308',
+                        str_starts_with($statusKey, 'CLOSED'), str_starts_with($statusKey, 'CLOSE') => '#0EA5E9',
+                        str_starts_with($statusKey, 'RE-SPP') => '#D946EF',
+                        str_starts_with($statusKey, 'OPEN') => '#94A3B8',
+                        default => '#64748B',
+                    };
+                @endphp
+                <div class="mb-4 grid grid-cols-[minmax(72px,110px)_minmax(48px,1fr)_36px] items-center gap-3 text-sm"><span class="truncate text-slate-600">{{ $item->status_spp ?: 'Belum ada status' }}</span><div class="h-2.5 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full" style="width: {{ round($item->total / $sppMax * 100) }}%;background-color: {{ $statusColor }}"></div></div><strong class="text-right tabular-nums text-slate-800">{{ $item->total }}</strong></div>
             @empty<p class="py-8 text-center text-sm text-slate-500">Belum ada data SPP untuk tahun ini.</p>@endforelse
         </section>
 
         <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 class="font-bold text-slate-900">Kedatangan per bulan — {{ $year }}</h2>
-            <p class="mb-5 mt-1 text-xs text-slate-500">Jumlah baris kedatangan dari sheet GRAFIK KEDATANGAN.</p>
+            <p class="mb-5 mt-1 text-xs text-slate-500">Jumlah Number Reg unik pada tanggal penerimaan per bulan.</p>
             <div class="flex h-52 items-end gap-2 border-b border-slate-200 px-1">
                 @foreach($arrivals as $month)
                     <div class="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"><span class="text-[10px] text-slate-500">{{ $month['total'] ?: '' }}</span><div class="w-full max-w-8 rounded-t bg-emerald-500" style="height: {{ $month['total'] ? max(3, round($month['total'] / $arrivalMax * 75)) : 1 }}%"></div><span class="mb-1 text-[10px] text-slate-500">{{ $month['label'] }}</span></div>

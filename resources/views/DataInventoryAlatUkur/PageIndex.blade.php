@@ -15,6 +15,20 @@
 
         <div class="inventory-toolbar-controls mt-3">
             <form method="GET" class="grid min-w-0 grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap">
+                
+
+@if($route === 'spp')
+                    <label class="min-w-0 text-[10px] font-medium uppercase tracking-wide text-slate-600 sm:w-32">
+                        Status SPP
+                        <select name="status_spp" class="mt-1 min-w-0 w-full rounded-md border-slate-300 text-sm sm:text-xs">
+                            <option value="">Semua status</option>
+                            @foreach(['OPEN', 'CLOSED', 'CANCEL', 'RE-SPP'] as $statusOption)
+                                <option value="{{ $statusOption }}" @selected(($statusSpp ?? '') === $statusOption)>{{ $statusOption }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                @endif
+
                 @if($route === 'rekap-alat-ukur')
                     <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari kode / nama"
                            class="min-w-0 w-full rounded-md border-slate-300 text-sm sm:w-40 sm:text-xs">
@@ -70,8 +84,17 @@
                 </div>
             @endif
         </div>
-    </div>
+    
 </div>
+</div>
+
+@if(in_array($route, ['spp', 'kedatangan'], true))
+    <section class="mt-4 mb-5 flex min-w-0 flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0"><h2 class="text-sm font-semibold text-blue-900">Grafik {{ $route === 'spp' ? 'SPP' : 'Kedatangan' }} — {{ $tahun }}</h2><p class="mt-1 text-xs text-blue-800">Grafik mengikuti data List Up tahun yang dipilih.</p></div>
+        <a href="{{ route('DataInventoryAlatUkur.chart', ['jenis' => $route, 'tahun' => $tahun]) }}" class="inline-flex w-full shrink-0 items-center justify-center rounded bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 sm:w-auto">Lihat grafik {{ $route === 'spp' ? 'SPP' : 'Kedatangan' }}</a>
+    </section>
+@endif
+
 
 @if($route === 'spp')
     <div class="spp-status-legend mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm" aria-label="Legenda status SPP">
@@ -107,3 +130,10 @@
 
 @include('DataInventoryAlatUkur.TableGeneric')
 @endsection
+
+
+
+
+
+
+

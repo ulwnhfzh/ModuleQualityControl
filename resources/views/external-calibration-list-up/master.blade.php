@@ -62,6 +62,14 @@
     </div>
 </div>
 
+<div class="mb-4">
+    @include('verification.achievement-panel', [
+        'jenis' => 'kalibrasi_eksternal',
+        'tahun' => $year,
+        'company' => 'HAMATETSU',
+    ])
+</div>
+
 <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
     <header class="border-b border-slate-200 px-4 py-3">
         <h1 class="font-semibold text-slate-800">List Up Master Kalibrator</h1>
@@ -76,7 +84,7 @@
                     @endforeach
                     <th colspan="4" class="border border-blue-700 px-3 py-2 text-center">YEAR {{ $year }}</th>
                     <th rowspan="2" class="border border-blue-700 px-3 py-3 text-center">NOTE</th>
-                    @if(Auth::check() && Auth::user()->role === 'admin')<th rowspan="2" class="border border-blue-700 px-3 py-3 text-center">AKSI</th>@endif
+                    <th rowspan="2" class="border border-blue-700 px-3 py-3 text-center">AKSI</th>
                 </tr>
                 <tr class="bg-blue-100 text-slate-700">
                     @foreach(['CALIBRATION DATE','NEXT CALIBRATION DATE','JGM','NUMBER KALIBRASI'] as $heading)
@@ -105,16 +113,12 @@
                                 {{ $item->jgm ?: '-' }}
                             @endif
                         </td>
-                        <td class="border border-slate-200 px-3 py-2 text-center">{{ $item->calibration_number ?: '-' }}</td>
+                        <td class="border border-slate-200 px-3 py-2 text-center">@if($item->scan_path)<a href="{{ $item->scan_url }}" target="_blank" class="font-semibold text-blue-700 underline">{{ $item->calibration_number ?: 'Lihat scan' }}</a>@else{{ $item->calibration_number ?: '-' }}@endif</td>
                         <td class="max-w-xs whitespace-normal border border-slate-200 px-3 py-2">{{ $item->note ?: '-' }}</td>
-                        @if(Auth::check() && Auth::user()->role === 'admin')
-                            <td class="border border-slate-200 px-3 py-2 text-center">
-                                <form action="{{ route('external-list-up.master.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus data ini?')">@csrf @method('DELETE')<button class="rounded bg-rose-600 px-2 py-1 text-white">Hapus</button></form>
-                            </td>
-                        @endif
+                        <td class="border border-slate-200 px-3 py-2 text-center"><div class="flex justify-center gap-1"><a href="{{ route('external-list-up.master.edit', $item) }}" class="rounded bg-blue-600 px-2 py-1 text-white">Edit</a>@if(Auth::check() && Auth::user()->role === 'admin')<form action="{{ route('external-list-up.master.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus data ini?')">@csrf @method('DELETE')<button class="rounded bg-rose-600 px-2 py-1 text-white">Hapus</button></form>@endif</div></td>
                     </tr>
                 @empty
-                    <tr><td colspan="{{ Auth::check() && Auth::user()->role === 'admin' ? 12 : 11 }}" class="border border-slate-200 px-4 py-10 text-center text-slate-500">Belum ada data Master Kalibrator tahun {{ $year }}. Klik Import untuk mengunggah file Excel.</td></tr>
+                    <tr><td colspan="11" class="border border-slate-200 px-4 py-10 text-center text-slate-500">Belum ada data Master Kalibrator tahun {{ $year }}. Klik Import untuk mengunggah file Excel.</td></tr>
                 @endforelse
             </tbody>
         </table>
