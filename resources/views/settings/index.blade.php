@@ -13,81 +13,96 @@
     {{ session('error') }}
 </div>
 @endif
-
-<div class="feature-toolbar bg-white rounded-lg shadow-sm mb-3 md:mb-4 px-4 py-3">
-    <div class="feature-toolbar-layout flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div>
-            <h1 class="text-base font-bold text-gray-800">Settings</h1>
-            <p class="text-xs text-gray-500 mt-0.5">Kelola user & hak akses aplikasi</p>
-        </div>
-
-        <div class="flex items-center gap-2 flex-wrap">
-            <a href="{{ route('settings.notifikasi') }}"
-               class="bg-blue-600 text-white rounded font-semibold hover:bg-blue-700 transition inline-flex items-center gap-1 whitespace-nowrap
-                      px-3 py-2 text-xs sm:text-sm">
-                ⚙️ Setting Notification
-            </a>
-
-            <a href="{{ route('settings.user.create') }}"
-               class="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded bg-black px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-gray-800 sm:px-3 sm:py-2 sm:text-sm">
-                <span>+</span> Tambah User
-            </a>
-        </div>
-    </div>
+@if(session('warning'))
+<div class="bg-amber-50 border border-amber-200 text-amber-800 rounded mb-3 px-4 py-3 text-sm">
+    {{ session('warning') }}
 </div>
+@endif
 
-<div class="bg-white rounded-lg shadow-sm overflow-hidden">
-    <div class="overflow-x-auto table-sticky-scroll">
-        <table class="data-grid w-full text-xs text-left border-collapse">
-            <thead class="bg-gray-800 text-white uppercase">
-                <tr>
-                    <th class="px-4 py-3 text-[11px] md:text-xs">No</th>
-                    <th class="px-4 py-3 text-[11px] md:text-xs">Nama</th>
-                    <th class="px-4 py-3 text-[11px] md:text-xs">Email</th>
-                    <th class="px-4 py-3 text-[11px] md:text-xs text-center">Role</th>
-                    <th class="px-4 py-3 text-[11px] md:text-xs">Terdaftar</th>
-                    <th class="px-4 py-3 text-[11px] md:text-xs text-center">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($users as $index => $user)
-                <tr class="border-b hover:bg-blue-50">
-                    <td class="px-4 py-3 font-semibold">{{ $index + 1 }}</td>
-                    <td class="px-4 py-3 font-medium">{{ $user->name }}</td>
-                    <td class="px-4 py-3 text-gray-600">{{ $user->email }}</td>
-                    <td class="px-4 py-3 text-center">
-                        @if($user->role === 'admin')
-                            <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-[10px] font-semibold uppercase">Admin</span>
-                        @else
-                            <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-[10px] font-semibold uppercase">User</span>
-                        @endif
-                    </td>
-                    <td class="px-4 py-3 text-gray-600">{{ $user->created_at->format('d M Y') }}</td>
-                    <td class="px-4 py-3 text-center">
-                        <div class="flex justify-center gap-1">
-                            <a href="{{ route('settings.user.edit', $user->id) }}"
-                               class="rounded bg-blue-600 px-2 py-1 text-[10px] text-white transition hover:bg-blue-700">Edit</a>
+<header class="mb-5 border-b border-slate-200 pb-4">
+    <h1 class="text-xl font-semibold text-slate-900">Pengaturan</h1>
+    <p class="mt-1 text-sm text-slate-500">Akun administrator dan pengaturan notifikasi aplikasi.</p>
+</header>
 
-                            @if(Auth::id() !== $user->id)
-                            <form action="{{ route('settings.user.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus user ini?');" class="inline">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="rounded bg-rose-600 px-2 py-1 text-[10px] text-white transition hover:bg-rose-700">Hapus</button>
-                            </form>
-                            @else
-                            <span class="bg-gray-200 text-gray-500 px-2 py-1 text-[10px] rounded">Anda</span>
-                            @endif
-                        </div>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="6" class="text-center py-8 text-gray-500 text-sm">Belum ada user.</td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+<div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="border-b border-slate-100 pb-4">
+            <h2 class="text-sm font-semibold text-slate-900">Akun administrator</h2>
+            <p class="mt-1 text-xs text-slate-500">Informasi akun yang digunakan untuk masuk ke aplikasi.</p>
+        </div>
+
+        <dl class="divide-y divide-slate-100">
+            <div class="grid grid-cols-[120px_minmax(0,1fr)] gap-3 py-3">
+                <dt class="text-xs text-slate-500">Nama</dt>
+                <dd class="text-xs font-medium text-slate-800">{{ $user->name }}</dd>
+            </div>
+            <div class="grid grid-cols-[120px_minmax(0,1fr)] gap-3 py-3">
+                <dt class="text-xs text-slate-500">Email akun</dt>
+                <dd class="break-all text-xs font-medium text-slate-800">{{ $user->email }}</dd>
+            </div>
+            <div class="grid grid-cols-[120px_minmax(0,1fr)] gap-3 py-3">
+                <dt class="text-xs text-slate-500">Verifikasi</dt>
+                <dd class="text-xs font-medium {{ $user->hasVerifiedEmail() ? 'text-emerald-700' : 'text-amber-700' }}">{{ $user->hasVerifiedEmail() ? 'Terverifikasi' : 'Belum diverifikasi' }}</dd>
+            </div>
+            <div class="grid grid-cols-[120px_minmax(0,1fr)] gap-3 py-3">
+                <dt class="text-xs text-slate-500">Terdaftar</dt>
+                <dd class="text-xs font-medium text-slate-800">{{ $user->created_at?->format('d M Y') ?? '-' }}</dd>
+            </div>
+        </dl>
+
+        <div class="mt-2 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+            <a href="{{ route('settings.user.edit', $user) }}" class="inline-flex items-center rounded-md bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800">Edit akun</a>
+            @unless($user->hasVerifiedEmail())
+                <form action="{{ route('settings.user.verify-email', $user) }}" method="POST">
+                    @csrf
+                    <button type="submit" class="text-xs font-semibold text-blue-700 hover:underline">Kirim ulang verifikasi</button>
+                </form>
+            @endunless
+            <form action="{{ route('settings.user.password-reset', $user) }}" method="POST">
+                @csrf
+                <button type="submit" class="inline-flex items-center rounded-md bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800">Kirim tautan reset password</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+                <h2 class="text-sm font-semibold text-slate-900">Pengingat dan notifikasi</h2>
+                <p class="mt-1 text-xs text-slate-500">Ringkasan pengaturan reminder untuk aplikasi.</p>
+            </div>
+            <a href="{{ route('settings.notifikasi') }}" class="text-xs font-semibold text-blue-700 hover:underline">Ubah pengaturan</a>
+        </div>
+
+        <div class="py-4">
+            <h3 class="text-xs font-semibold text-slate-700">Penerima email reminder</h3>
+            @if($notificationSummary['uses_admin_default'])
+                <p class="mt-1 text-xs text-slate-600">Email dikirim ke akun administrator: {{ $user->email }}</p>
+            @else
+                <ul class="mt-2 space-y-1.5">
+                    @foreach($notificationSummary['recipients'] as $email)
+                        <li class="break-all text-xs text-slate-700">{{ $email }}</li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+
+        <div class="grid grid-cols-1 divide-y divide-slate-100 border-y border-slate-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+            <div class="py-3 sm:pr-4">
+                <p class="text-xs text-slate-500">Pengingat cepat</p>
+                <p class="mt-1 text-sm font-semibold text-slate-800">{{ $notificationSummary['warning_fast'] }} hari sebelum batas</p>
+            </div>
+            <div class="py-3 sm:pl-4">
+                <p class="text-xs text-slate-500">Pengingat standar</p>
+                <p class="mt-1 text-sm font-semibold text-slate-800">{{ $notificationSummary['warning_standard'] }} hari sebelum batas</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-x-5 gap-y-2 pt-4 text-xs text-slate-600">
+            <span>Dashboard: <strong class="font-semibold {{ $notificationSummary['dashboard'] ? 'text-emerald-700' : 'text-slate-500' }}">{{ $notificationSummary['dashboard'] ? 'Aktif' : 'Nonaktif' }}</strong></span>
+            <span>Header: <strong class="font-semibold {{ $notificationSummary['header'] ? 'text-emerald-700' : 'text-slate-500' }}">{{ $notificationSummary['header'] ? 'Aktif' : 'Nonaktif' }}</strong></span>
+        </div>
+    </section>
 </div>
 
 @endsection

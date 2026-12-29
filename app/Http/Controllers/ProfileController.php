@@ -32,7 +32,11 @@ class ProfileController extends Controller
             $request->user()->email_verified_at = null;
         }
 
+        $emailBerubah = $request->user()->isDirty('email');
         $request->user()->save();
+        if ($emailBerubah) {
+            $request->user()->sendEmailVerificationNotification();
+        }
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }

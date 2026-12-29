@@ -143,13 +143,13 @@
             </div>
             @endif
 
-            {{-- Jatuh Tempo Cepat --}}
+            {{-- Mendekati Batas Waktu --}}
             @if($kpi['jumlahJatuhTempo7'] > 0)
             <div class="bg-orange-50 border-l-4 border-orange-500 rounded-r-lg p-3">
                 <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center gap-2">
                         <span class="font-semibold text-orange-800 text-sm">
-                            {{ $kpi['jumlahJatuhTempo7'] }} alat akan jatuh tempo
+                            {{ $kpi['jumlahJatuhTempo7'] }} alat mendekati batas waktu
                         </span>
                     </div>
                     <span class="text-xs text-orange-600">Segera dipersiapkan</span>
@@ -173,13 +173,13 @@
             </div>
             @endif
 
-            {{-- Jatuh Tempo Standar --}}
+            {{-- Jadwal Mendatang --}}
             @if($kpi['jumlahJatuhTempo30'] > 0)
             <div class="bg-blue-50 border-l-4 border-blue-500 rounded-r-lg p-3">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <span class="font-semibold text-blue-800 text-sm">
-                            {{ $kpi['jumlahJatuhTempo30'] }} alat akan jatuh tempo dalam periode mendatang
+                            {{ $kpi['jumlahJatuhTempo30'] }} alat memiliki jadwal dalam periode mendatang
                         </span>
                     </div>
                     <a href="{{ route('mesin.index') }}" class="text-xs text-blue-600 underline hover:text-blue-800">

@@ -60,14 +60,12 @@
         </div>
 
         <!-- Remember Me -->
-        <div class="flex items-center mb-5">
-            <input id="remember_me"
-                   type="checkbox"
-                   name="remember"
-                   class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-            <label for="remember_me" class="ml-2 text-xs sm:text-sm text-slate-600">
-                Ingat saya
+        <div class="flex items-center justify-between gap-3 mb-5">
+            <label for="remember_me" class="flex items-center text-xs sm:text-sm text-slate-600">
+                <input id="remember_me" type="checkbox" name="remember" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                <span class="ml-2">Ingat saya</span>
             </label>
+            <a href="{{ route('password.request') }}" class="text-xs sm:text-sm font-semibold text-blue-600 hover:text-blue-800">Lupa password?</a>
         </div>
 
         <!-- Tombol Login -->
