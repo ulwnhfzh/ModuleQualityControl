@@ -32,9 +32,13 @@ class ProductionDataController extends Controller
         $selectedDivision = $request->get('division', 'ALL');
         $selectedCategory = $request->get('category', 'ALL');
         $searchTool = $request->get('tool_name');
+        if ($selectedDivision !== 'ALL' && !in_array($selectedDivision, $divisionList, true)) {
+            $selectedDivision = 'ALL';
+        }
         $categories = ProductionData::query()
             ->where('year', $selectedYear)
             ->where('is_year_template', false)
+            ->when($selectedDivision !== 'ALL', fn ($query) => $query->where('division', $selectedDivision))
             ->whereNotNull('category')
             ->distinct()
             ->orderBy('category')
@@ -45,9 +49,6 @@ class ProductionDataController extends Controller
             ) === 1)
             ->values();
 
-        if ($selectedDivision !== 'ALL' && !in_array($selectedDivision, $divisionList)) {
-            $selectedDivision = 'ALL';
-        }
         if ($selectedCategory !== 'ALL' && ! $categories->contains($selectedCategory)) {
             $selectedCategory = 'ALL';
         }

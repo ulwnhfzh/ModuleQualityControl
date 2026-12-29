@@ -22,7 +22,7 @@
 
                     <div class="flex min-w-0 flex-col gap-1 xl:flex-row xl:items-center xl:gap-1.5">
                         <label for="division-select" class="text-[10px] font-semibold uppercase tracking-wide text-slate-500 whitespace-nowrap">DIVISION</label>
-                        <select id="division-select" name="division" class="w-full min-w-0 rounded-md border-slate-300 bg-white py-1.5 pl-2 pr-8 text-xs focus:border-blue-500 focus:ring-blue-500 xl:w-[120px]">
+                        <select id="division-select" name="division" onchange="this.form.submit()" class="w-full min-w-0 rounded-md border-slate-300 bg-white py-1.5 pl-2 pr-8 text-xs focus:border-blue-500 focus:ring-blue-500 xl:w-[120px]">
                             <option value="ALL" {{ $selectedDivision === 'ALL' ? 'selected' : '' }}>ALL DIVISION</option>
                             @foreach($divisionList as $division)
                                 <option value="{{ $division }}" {{ $selectedDivision === $division ? 'selected' : '' }}>{{ $division }}</option>
@@ -32,7 +32,7 @@
 
                     <div class="flex min-w-0 flex-col gap-1 xl:flex-row xl:items-center xl:gap-1.5">
                         <label for="category-select" class="text-[10px] font-semibold uppercase tracking-wide text-slate-500 whitespace-nowrap">CATEGORY</label>
-                        <select id="category-select" name="category" class="w-full min-w-0 rounded-md border-slate-300 bg-white py-1.5 pl-2 pr-8 text-xs focus:border-blue-500 focus:ring-blue-500 xl:w-[140px]">
+                        <select id="category-select" name="category" onchange="this.form.submit()" class="w-full min-w-0 rounded-md border-slate-300 bg-white py-1.5 pl-2 pr-8 text-xs focus:border-blue-500 focus:ring-blue-500 xl:w-[140px]">
                             <option value="ALL" {{ $selectedCategory === 'ALL' ? 'selected' : '' }}>ALL CATEGORY</option>
                             @foreach($categories as $category)
                                 <option value="{{ $category }}" {{ $selectedCategory === $category ? 'selected' : '' }}>{{ $category }}</option>
