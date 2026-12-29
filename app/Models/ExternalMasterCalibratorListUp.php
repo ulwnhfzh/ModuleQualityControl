@@ -19,4 +19,9 @@ class ExternalMasterCalibratorListUp extends Model
         'calibration_date' => ValidDate::class,
         'next_calibration_date' => ValidDate::class,
     ];
+
+    public function getScanUrlAttribute(): ?string
+    {
+        return $this->scan_path ? route('external-list-up.master.scan', $this) : null;
+    }
 }

@@ -15,6 +15,44 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class ExternalMasterCalibratorListUpController extends Controller
 {
+    use \App\Http\Controllers\Concerns\HandlesCalibrationScan;
+
+    public function uploadScan(Request $request, ExternalMasterCalibratorListUp $item)
+    {
+        return $this->saveScan($request, $item, 'calibration_number');
+    }
+
+    public function scan(ExternalMasterCalibratorListUp $item)
+    {
+        return $this->showScanFile($item);
+    }
+
+    public function edit(ExternalMasterCalibratorListUp $item)
+    {
+        $toolNameList = ExternalMasterCalibratorListUp::where('tahun', $item->tahun)
+            ->orderBy('tool_name')->distinct()->pluck('tool_name');
+        $year = $item->tahun;
+
+        return view('external-calibration-list-up.master-edit', compact('item', 'toolNameList', 'year'));
+    }
+
+    public function update(Request $request, ExternalMasterCalibratorListUp $item)
+    {
+        $data = $request->validate([
+            'calibration_date' => 'nullable|date',
+            'next_calibration_date' => 'nullable|date|after_or_equal:calibration_date',
+            'jgm' => 'nullable|string|max:30',
+            'calibration_number' => 'nullable|string|max:100',
+            'note' => 'nullable|string|max:5000',
+            'scan' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'remove_scan' => 'nullable|boolean',
+        ]);
+        $item->update(collect($data)->except(['scan', 'remove_scan'])->all());
+        $this->saveScan($request, $item, 'calibration_number');
+
+        return redirect()->route('external-list-up.master', ['tahun' => $item->tahun])->with('success', 'Data berhasil diperbarui.');
+    }
+
     public function index(Request $request)
     {
         $filters = $request->validate([

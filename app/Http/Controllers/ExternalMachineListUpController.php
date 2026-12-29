@@ -13,6 +13,38 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class ExternalMachineListUpController extends Controller
 {
+    use \App\Http\Controllers\Concerns\HandlesCalibrationScan;
+
+    public function uploadScan(Request $request, ExternalMachineListUp $item)
+    {
+        return $this->saveScan($request, $item, 'certificate_number');
+    }
+
+    public function scan(ExternalMachineListUp $item)
+    {
+        return $this->showScanFile($item);
+    }
+
+    public function edit(ExternalMachineListUp $item)
+    {
+        return view('external-calibration-list-up.machine-edit', compact('item'));
+    }
+
+    public function update(Request $request, ExternalMachineListUp $item)
+    {
+        $data = $request->validate([
+            'jgm' => 'nullable|string|max:255',
+            'certificate_number' => 'nullable|string|max:255',
+            'note' => 'nullable|string|max:5000',
+            'scan' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10240',
+            'remove_scan' => 'nullable|boolean',
+        ]);
+        $item->update(collect($data)->except(['scan', 'remove_scan'])->all());
+        $this->saveScan($request, $item, 'certificate_number');
+
+        return redirect()->route('external-list-up.machine', ['tahun' => $item->tahun])->with('success', 'Data berhasil diperbarui.');
+    }
+
     public function index(Request $request)
     {
         $year = (int) $request->input('tahun', date('Y'));
@@ -98,10 +130,15 @@ class ExternalMachineListUpController extends Controller
 
     public function export(Request $request)
     {
-        $year = (int) $request->input('tahun', date('Y'));
+        $filters = $request->validate([
+            'tahun' => 'nullable|integer|between:2000,2100',
+            'shop' => 'nullable|string|max:100',
+            'tool_name' => 'nullable|string|max:150',
+        ]);
+        $year = (int) ($filters['tahun'] ?? date('Y'));
 
         return Excel::download(
-            new ExternalMachineExport($year),
+            new ExternalMachineExport($year, $filters['shop'] ?? null, $filters['tool_name'] ?? null),
             "list-up-machine-{$year}.xlsx"
         );
     }
