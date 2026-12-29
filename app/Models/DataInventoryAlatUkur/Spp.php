@@ -15,8 +15,13 @@ class Spp extends Model
         'progress_sign_asst_presdir', 'progress_sign_status', 'progress_po_received_spp',
         'progress_po_estimate_make_po', 'progress_po_purch', 'progress_po_presdir', 'progress_po_sign_po',
         'progress_po_status', 'po_qty_pcs', 'eta_hamatetsu', 'date_received', 'received_qty_pcs',
-        'note', 'status_order_final',
+        'note', 'status_order_final', 'scan_path',
     ];
+
+    public function getScanUrlAttribute(): ?string
+    {
+        return $this->scan_path ? route('DataInventoryAlatUkur.spp.scan', $this) : null;
+    }
 
     protected function casts(): array
     {

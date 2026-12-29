@@ -12,7 +12,7 @@ class Kedatangan extends Model
     protected $fillable = [
         'no', 'received_date', 'spp_number', 'tool_name', 'type', 'size', 'number_seri',
         'number_reg', 'part_name', 'part_number', 'process_name', 'status_order', 'maker', 'source_key',
-        'dept', 'status_ng_ok', 'status_ng_at', 'distribution_date', 'note',
+        'dept', 'status_ng_ok', 'status_ng_at', 'distribution_date', 'distribution_scan_path', 'note',
     ];
 
     protected static function booted(): void
@@ -40,5 +40,12 @@ class Kedatangan extends Model
             'status_ng_at' => 'datetime',
             'distribution_date' => 'date',
         ];
+    }
+
+    public function getDistributionScanUrlAttribute(): ?string
+    {
+        return $this->distribution_scan_path
+            ? route('DataInventoryAlatUkur.kedatangan.scan', $this)
+            : null;
     }
 }

@@ -44,7 +44,7 @@ class InventoryDashboardController extends Controller
             ->groupBy('status_spp')->orderBy('status_spp')->get();
 
         $arrivals = Kedatangan::query()->whereYear('received_date', $year)
-            ->selectRaw('MONTH(received_date) as month, COUNT(*) as total')
+            ->selectRaw("MONTH(received_date) as month, COUNT(DISTINCT NULLIF(TRIM(number_reg), '')) as total")
             ->groupByRaw('MONTH(received_date)')->pluck('total', 'month');
 
         return view('DataInventoryAlatUkur.Dashboard', [

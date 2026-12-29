@@ -8,7 +8,12 @@ class Keluar extends Model
 {
     protected $table = 'keluar';
 
-    protected $fillable = ['tanggal', 'kode_alat_ukur', 'jumlah_keluar', 'dept', 'penerima', 'source_key'];
+    protected $fillable = ['tanggal', 'kode_alat_ukur', 'jumlah_keluar', 'dept', 'penerima', 'source_key', 'scan_path'];
+
+    public function getScanUrlAttribute(): ?string
+    {
+        return $this->scan_path ? route('DataInventoryAlatUkur.keluar.scan', $this) : null;
+    }
 
     protected function casts(): array
     {

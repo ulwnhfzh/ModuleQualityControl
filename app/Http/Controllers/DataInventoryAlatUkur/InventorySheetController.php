@@ -118,6 +118,10 @@ class InventorySheetController extends Controller
         $modelClass = self::MODELS[$sheetKey];
         $query = $modelClass::query();
 
+        if ($sheetKey === 'spp' && in_array($request->input('status_spp'), ['OPEN', 'CLOSED', 'CANCEL', 'RE-SPP'], true)) {
+            $query->where('status_spp', $request->input('status_spp'));
+        }
+
         if ($sheetKey === 'rekap_alat_ukur') {
             $query->withSum('masuk as total_masuk', 'jumlah_masuk')
                 ->withSum('keluar as total_keluar', 'jumlah_keluar');

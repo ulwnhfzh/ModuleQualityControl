@@ -66,6 +66,10 @@ abstract class BaseInventoryController extends Controller
             return $query;
         }
 
+        if ($this->sheetKey() === 'spp' && in_array($request->input('status_spp'), ['OPEN', 'CLOSED', 'CANCEL', 'RE-SPP'], true)) {
+            $query->where('status_spp', $request->input('status_spp'));
+        }
+
         $tahun = $request->integer('tahun') ?: (int) date('Y');
         $bulan = $request->integer('bulan') ?: null;
 
@@ -97,6 +101,15 @@ abstract class BaseInventoryController extends Controller
     {
         $computed = $this->computedValues($model);
         $row = ['_id' => $model->getKey()];
+        if ($this->sheetKey() === 'spp' && $model->scan_path) {
+            $row['_scan_url'] = $model->scan_url;
+        }
+        if ($this->sheetKey() === 'kedatangan' && $model->distribution_scan_path) {
+            $row['_distribution_scan_url'] = $model->distribution_scan_url;
+        }
+        if ($this->sheetKey() === 'keluar' && $model->scan_path) {
+            $row['_keluar_scan_url'] = $model->scan_url;
+        }
 
         foreach ($this->columns() as $header => [$key, $type]) {
             $row[$header] = match ($type) {
@@ -148,7 +161,12 @@ abstract class BaseInventoryController extends Controller
                 : route("DataInventoryAlatUkur.{$route}.store"),
             'method' => $model ? 'PUT' : 'POST',
             'backUrl' => route($this->indexRoute()),
-            'extra' => $this->formExtra(),
+            'extra' => array_merge($this->formExtra(), match ($this->sheetKey()) {
+                'spp' => ['scanUrl' => $model?->scan_url],
+                'kedatangan' => ['scanUrl' => $model?->distribution_scan_url],
+                'keluar' => ['scanUrl' => $model?->scan_url],
+                default => [],
+            }),
         ]);
     }
 
