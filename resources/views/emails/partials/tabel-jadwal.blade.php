@@ -4,7 +4,7 @@
         <tr style="background:#e3edf9; color:#1e3a5f;">
             <th align="left" style="font-weight:bold;">Jenis</th>
             <th align="left" style="font-weight:bold;">Nama alat</th>
-            <th align="left" style="font-weight:bold;">Jatuh tempo</th>
+            <th align="left" style="font-weight:bold;">Batas waktu</th>
             <th align="left" style="font-weight:bold;">Keterangan</th>
         </tr>
         @foreach ($rows as $row)

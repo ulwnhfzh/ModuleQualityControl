@@ -24,8 +24,8 @@
         <div class="flex items-center gap-2 flex-wrap text-[10px]">
             <span class="text-gray-500 font-semibold">Keterangan Warna:</span>
             <span class="bg-rose-100 text-rose-700 px-2 py-1 rounded font-semibold">Terlambat</span>
-            <span class="bg-orange-100 text-orange-700 px-2 py-1 rounded font-semibold">Jatuh Tempo</span>
-            <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded font-semibold">Masih Lama</span>
+            <span class="bg-orange-100 text-orange-700 px-2 py-1 rounded font-semibold">Mendekati Batas Waktu</span>
+            <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded font-semibold">Jadwal Mendatang</span>
             <span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded font-semibold">Diproses</span>
             <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded font-semibold">Selesai</span>
             <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded font-semibold">Dibatalkan</span>
@@ -53,7 +53,7 @@
     <div class="bg-orange-50 border border-orange-200 rounded-xl p-4 shadow-sm">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-orange-700 uppercase tracking-wide">Jatuh Tempo</p>
+                <p class="text-xs font-semibold text-orange-700 uppercase tracking-wide">Mendekati Batas Waktu</p>
                 <p class="text-3xl font-bold text-orange-700 mt-1">{{ $alatJatuhTempo7->count() }}</p>
                 <p class="text-[10px] text-orange-600 mt-0.5">Segera dipersiapkan</p>
             </div>
@@ -68,7 +68,7 @@
     <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 shadow-sm">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-blue-700 uppercase tracking-wide">Masih Lama</p>
+                <p class="text-xs font-semibold text-blue-700 uppercase tracking-wide">Jadwal Mendatang</p>
                 <p class="text-3xl font-bold text-blue-700 mt-1">{{ $alatJatuhTempo30->count() }}</p>
                 <p class="text-[10px] text-blue-600 mt-0.5">Persiapan awal</p>
             </div>
@@ -83,7 +83,7 @@
     <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 shadow-sm">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-amber-700 uppercase tracking-wide">Expired H-5 (Verif & Kalibrasi)</p>
+                <p class="text-xs font-semibold text-amber-700 uppercase tracking-wide">Jadwal Perlu Tindak Lanjut</p>
                 <p class="text-3xl font-bold text-amber-700 mt-1">{{ isset($jadwalExpiredH5) ? $jadwalExpiredH5->count() : 0 }}</p>
                 <p class="text-[10px] text-amber-600 mt-0.5">Verifikasi, Kalibrasi Int & Eks</p>
             </div>
@@ -99,11 +99,29 @@
 <div class="mb-4 overflow-hidden rounded-lg border border-rose-200 bg-white shadow-sm">
     <div class="border-b border-rose-200 bg-rose-50 px-4 py-3 flex items-center justify-between">
         <div>
-            <h3 class="text-sm font-semibold text-rose-900">Pengingat Expired Verifikasi & Kalibrasi (H-5 & Terlambat)</h3>
-            <p class="mt-0.5 text-xs text-rose-700">Mencakup Verifikasi Reguler, Kalibrasi Internal, dan Kalibrasi Eksternal yang akan expired dalam ≤ 5 hari atau sudah lewat.</p>
+            <h3 class="text-sm font-semibold text-rose-900">Pengingat Expired Verifikasi & Kalibrasi (5 Hari ke Depan atau Terlambat)</h3>
+            <p class="mt-0.5 text-xs text-rose-700">Mencakup Verifikasi Reguler, Kalibrasi Internal, dan Kalibrasi Eksternal yang batas waktunya dalam 5 hari atau sudah terlewat.</p>
         </div>
         <span class="rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-bold text-white">{{ $jadwalExpiredH5->count() }} Alat</span>
     </div>
+    <form method="GET" action="{{ route('notifikasi.index') }}" class="flex flex-wrap gap-3 border-b border-rose-200 bg-white px-4 py-3">
+        <label class="text-xs font-semibold text-slate-600">Kategori
+            <select name="kategori" class="ml-2 rounded border-slate-300 text-xs" onchange="this.form.submit()">
+                <option value="semua" @selected($filterKategori === 'semua')>Semua Kategori</option>
+                @foreach(['kalibrasi-eksternal' => 'Kalibrasi Eksternal', 'verifikasi-internal' => 'Verifikasi Internal', 'kalibrasi-internal' => 'Kalibrasi Internal', 'qc2' => 'QC2'] as $value => $label)
+                    @if($kategoriNotifikasi->contains($value))<option value="{{ $value }}" @selected($filterKategori === $value)>{{ $label }}</option>@endif
+                @endforeach
+            </select>
+        </label>
+        <label class="text-xs font-semibold text-slate-600">Status
+            <select name="status" class="ml-2 rounded border-slate-300 text-xs" onchange="this.form.submit()">
+                <option value="semua" @selected($filterStatus === 'semua')>Semua Status</option>
+                <option value="terlambat" @selected($filterStatus === 'terlambat')>Terlambat</option>
+                <option value="jatuh-tempo" @selected($filterStatus === 'jatuh-tempo')>Mendekati Batas Waktu (H-5)</option>
+                <option value="masih-lama" @selected($filterStatus === 'masih-lama')>Jadwal Mendatang</option>
+            </select>
+        </label>
+    </form>
     <div class="overflow-x-auto table-sticky-scroll">
         <table class="w-full text-left text-xs text-slate-700">
             <thead class="bg-slate-800 text-white uppercase">
@@ -114,7 +132,7 @@
                     <th class="px-3 py-2.5 text-[10px]">Spec / Type</th>
                     <th class="px-3 py-2.5 text-[10px]">No. Reg / Seri</th>
                     <th class="px-3 py-2.5 text-[10px] text-center">Shop</th>
-                    <th class="px-3 py-2.5 text-[10px] text-center">Tanggal Expired</th>
+                        <th class="px-3 py-2.5 text-[10px] text-center">Tanggal Batas Waktu</th>
                     <th class="px-3 py-2.5 text-[10px] text-center">Status</th>
                     <th class="px-3 py-2.5 text-[10px] text-center">Aksi</th>
                 </tr>
@@ -136,16 +154,16 @@
                         <td class="px-3 py-2 text-center font-semibold">{{ \Carbon\Carbon::parse($sched->next_date)->format('d/m/Y') }}</td>
                         <td class="px-3 py-2 text-center">
                             @if($sched->sisa_hari < 0)
-                                <span class="rounded bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">Terlambat {{ abs($sched->sisa_hari) }} hari</span>
+                                <span class="rounded bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">Lewat {{ abs($sched->sisa_hari) }} hari</span>
                             @elseif($sched->sisa_hari === 0)
-                                <span class="rounded bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">Expired Hari Ini</span>
+                                <span class="rounded bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700">Batas Waktu Hari Ini</span>
                             @else
-                                <span class="rounded bg-orange-100 px-2 py-0.5 text-[10px] font-bold text-orange-700">H-{{ $sched->sisa_hari }} ({{ $sched->sisa_hari }} hari lagi)</span>
+                                <span class="rounded bg-orange-100 px-2 py-0.5 text-[10px] font-bold text-orange-700">{{ $sched->sisa_hari }} hari lagi</span>
                             @endif
                         </td>
                         <td class="px-3 py-2 text-center">
                             <a href="{{ $sched->route_url }}" class="inline-block rounded bg-blue-600 px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-blue-700">
-                                Perbarui Jadwal
+                                Buka Data
                             </a>
                         </td>
                     </tr>
@@ -161,8 +179,8 @@
 @php
     $tabelNotification = [
         ['title' => 'Alat Terlambat', 'items' => $alatTerlambat, 'bg' => 'bg-rose-50', 'text' => 'text-rose-800', 'border' => 'border-rose-200'],
-        ['title' => 'Alat Akan Jatuh Tempo', 'items' => $alatJatuhTempo7, 'bg' => 'bg-orange-50', 'text' => 'text-orange-800', 'border' => 'border-orange-200'],
-        ['title' => 'Alat Masih Lama', 'items' => $alatJatuhTempo30, 'bg' => 'bg-blue-50', 'text' => 'text-blue-800', 'border' => 'border-blue-200'],
+        ['title' => 'Alat Mendekati Batas Waktu', 'items' => $alatJatuhTempo7, 'bg' => 'bg-orange-50', 'text' => 'text-orange-800', 'border' => 'border-orange-200'],
+        ['title' => 'Jadwal Alat Mendatang', 'items' => $alatJatuhTempo30, 'bg' => 'bg-blue-50', 'text' => 'text-blue-800', 'border' => 'border-blue-200'],
     ];
 @endphp
 
@@ -180,7 +198,7 @@
                         <th class="px-3 py-2.5 text-[10px]">Nama Alat</th>
                         <th class="px-3 py-2.5 text-[10px]">Model</th>
                         <th class="px-3 py-2.5 text-[10px]">Merk</th>
-                        <th class="px-3 py-2.5 text-[10px] text-center">Jatuh Tempo</th>
+                        <th class="px-3 py-2.5 text-[10px] text-center">Tanggal Batas Waktu</th>
                         <th class="px-3 py-2.5 text-[10px] text-center">Sisa</th>
                         <th class="px-3 py-2.5 text-[10px] text-center">Status</th>
                         <th class="px-3 py-2.5 text-[10px] text-center">Aksi</th>

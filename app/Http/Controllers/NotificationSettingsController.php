@@ -17,21 +17,10 @@ class NotificationSettingsController extends Controller
             'warning_days_standar' => Setting::get('warning_days_standar', 30),
             'notif_dashboard'      => Setting::get('notif_dashboard', 1),
             'notif_header'         => Setting::get('notif_header', 1),
+            'reminder_emails'      => Setting::get('reminder_emails', ''),
         ];
 
-        $tahunIni = (int) date('Y');
-        $periodeWarna = [];
-        foreach ([$tahunIni, $tahunIni + 1] as $th) {
-            foreach ([1, 2] as $sem) {
-                $periodeWarna[] = [
-                    'kunci' => "{$th}_{$sem}",
-                    'label' => ($sem === 1 ? 'Jan – Jun ' : 'Jul – Des ') . $th,
-                    'warna' => Setting::warnaPeriode($th, $sem),
-                ];
-            }
-        }
-
-        return view('settings.notifications', compact('pengaturan', 'periodeWarna'));
+        return view('settings.notifications', compact('pengaturan'));
     }
 
     public function updateNotification(Request $request)
@@ -41,8 +30,15 @@ class NotificationSettingsController extends Controller
             'warning_days_standar' => 'required|integer|min:1|max:365',
             'notif_dashboard'      => 'nullable|in:1',
             'notif_header'         => 'nullable|in:1',
-            'warna'                => 'required|array',
-            'warna.*'              => ['regex:/^#[0-9A-Fa-f]{6}$/'],
+            'reminder_emails'      => ['nullable', 'string', 'max:2000', function ($attribute, $value, $fail) {
+                $emails = preg_split('/[\\s,;]+/', trim((string) $value), -1, PREG_SPLIT_NO_EMPTY);
+                foreach ($emails as $email) {
+                    if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        $fail('Setiap alamat email harus valid. Pisahkan beberapa email dengan koma.');
+                        return;
+                    }
+                }
+            }],
         ]);
 
         $dataLama = [
@@ -50,6 +46,7 @@ class NotificationSettingsController extends Controller
             'warning_days_standar' => Setting::get('warning_days_standar'),
             'notif_dashboard'      => Setting::get('notif_dashboard'),
             'notif_header'         => Setting::get('notif_header'),
+            'reminder_emails'      => Setting::get('reminder_emails', ''),
         ];
 
         // Validasi: warning standar harus > warning cepat
@@ -62,18 +59,16 @@ class NotificationSettingsController extends Controller
         Setting::set('warning_days_standar', $request->warning_days_standar);
         Setting::set('notif_dashboard', $request->has('notif_dashboard') ? '1' : '0');
         Setting::set('notif_header', $request->has('notif_header') ? '1' : '0');
-
-        foreach ($request->input('warna', []) as $kunci => $hex) {
-            if (preg_match('/^\d{4}_[12]$/', (string) $kunci)) {
-                Setting::set('warna_verif_' . $kunci, strtoupper($hex));
-            }
-        }
+        $reminderEmails = collect(preg_split('/[\\s,;]+/', trim((string) $request->input('reminder_emails', '')), -1, PREG_SPLIT_NO_EMPTY))
+            ->map(fn ($email) => mb_strtolower($email))->unique()->implode(',');
+        Setting::set('reminder_emails', $reminderEmails);
 
         $dataBaru = [
             'warning_days_cepat'   => $request->warning_days_cepat,
             'warning_days_standar' => $request->warning_days_standar,
             'notif_dashboard'      => $request->has('notif_dashboard') ? '1' : '0',
             'notif_header'         => $request->has('notif_header') ? '1' : '0',
+            'reminder_emails'      => $reminderEmails,
         ];
 
         // Log

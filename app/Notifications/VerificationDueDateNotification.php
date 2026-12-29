@@ -29,7 +29,7 @@ class VerificationDueDateNotification extends Notification
     {
         $overdue = $this->level === 'terlambat';
         $date = \Carbon\Carbon::parse($this->nextDate)->format('d/m/Y');
-        $status = $overdue ? 'TERLAMBAT' : 'EXPIRED H-' . max(0, $this->daysRemaining);
+        $status = $overdue ? 'TERLAMBAT' : 'MENDEKATI BATAS WAKTU';
 
         $mail = (new MailMessage)
             ->subject("[{$this->category}] Pengingat {$status}: {$this->toolName}")
@@ -41,10 +41,10 @@ class VerificationDueDateNotification extends Notification
         }
 
         return $mail
-            ->line("Tanggal Expired / Jatuh Tempo: **{$date}**")
+            ->line("Tanggal Batas Waktu: **{$date}**")
             ->line($overdue
-                ? 'Tenggat sudah lewat ' . abs($this->daysRemaining) . ' hari.'
-                : ($this->daysRemaining === 0 ? 'Jatuh tempo HARI INI.' : "Tersisa {$this->daysRemaining} hari lagi menuju expired."))
+                ? 'Batas waktu sudah terlewati ' . abs($this->daysRemaining) . ' hari.'
+                : ($this->daysRemaining === 0 ? 'Batas waktu HARI INI.' : "Tersisa {$this->daysRemaining} hari menuju batas waktu."))
             ->action('Lihat Daftar Notifikasi', url('/notifikasi'));
     }
 }

@@ -13,17 +13,17 @@
         <p>Selamat pagi. Berikut daftar yang perlu ditindaklanjuti hari ini.</p>
 
         <p>
-            Jatuh tempo dalam 5 hari: <b>{{ $counts['mendekati'] }}</b> jadwal.
+            Batas waktu dalam 5 hari: <b>{{ $counts['mendekati'] }}</b> jadwal.
             Terlambat 1 sampai 90 hari: <b>{{ $counts['terlambat'] }}</b> jadwal.
             @if ($counts['mesin_terlambat'] + $counts['mesin_jatuh_tempo'] > 0)
                 Mesin terlambat: <b>{{ $counts['mesin_terlambat'] }}</b>,
-                mesin jatuh tempo dalam 7 hari: <b>{{ $counts['mesin_jatuh_tempo'] }}</b>.
+                batas waktu mesin dalam 7 hari: <b>{{ $counts['mesin_jatuh_tempo'] }}</b>.
             @endif
         </p>
     @endif
 
     @include('emails.partials.tabel-jadwal', [
-        'judul' => 'Jatuh tempo dalam 5 hari',
+        'judul' => 'Batas waktu dalam 5 hari',
         'rows' => $sections['mendekati'],
         'total' => $counts['mendekati'],
     ])
@@ -52,7 +52,7 @@
     ])
 
     @include('emails.partials.tabel-jadwal', [
-        'judul' => 'Mesin yang jatuh tempo dalam 7 hari',
+        'judul' => 'Mesin dengan batas waktu dalam 7 hari',
         'rows' => $sections['mesin_jatuh_tempo'],
         'total' => $counts['mesin_jatuh_tempo'],
     ])
@@ -63,7 +63,7 @@
                 Ada {{ $counts['lebih90'] }} jadwal yang terlambat lebih dari 90 hari. Daftarnya dikirim setiap Senin.<br>
             @endif
             @if ($counts['mesin_lama'] > 0)
-                Ada {{ $counts['mesin_lama'] }} mesin yang masih lama (8 sampai 30 hari).<br>
+                Ada {{ $counts['mesin_lama'] }} mesin dengan jadwal mendatang (8 sampai 30 hari).<br>
             @endif
         </p>
     @endif

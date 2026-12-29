@@ -232,11 +232,7 @@ class ScheduleExpiryNotifier
                         nextDate: $nextDate,
                         actualDate: $this->startOfDayOrNull($row->calibration_date),
                         today: $today,
-                        routeUrl: route('external-list-up.index', [
-                            'tahun' => $row->tahun,
-                            'shop' => $row->shop,
-                            'tool_name' => $row->tool_name,
-                        ]) . '#schedule-' . $row->id,
+                        routeUrl: route('external-list-up.edit', $row),
                     ));
                 });
         }

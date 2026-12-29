@@ -27,7 +27,7 @@ class ToolDueDateNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $status = $this->sisaHari < 0 ? 'TERLAMBAT' : 'AKAN JATUH TEMPO';
+        $status = $this->sisaHari < 0 ? 'TERLAMBAT' : 'MENDEKATI BATAS WAKTU';
         
         return (new MailMessage)
                     ->subject("⚠️ Peringatan {$status}: {$this->tool->tool_name}")
@@ -35,8 +35,8 @@ class ToolDueDateNotification extends Notification
                     ->line("Alat ukur berikut memerlukan perhatian:")
                     ->line("Nama Alat: **{$this->tool->tool_name}**")
                     ->line("Kategori: {$this->tool->category}")
-                    ->line("Tanggal Jatuh Tempo: **" . \Carbon\Carbon::parse($this->tool->next_date)->format('d F Y') . "**")
-                    ->line("Status: " . ($this->sisaHari < 0 ? "Terlambat {$this->sisaHari} hari" : "Tersisa {$this->sisaHari} hari lagi"))
+                    ->line("Tanggal Batas Waktu: **" . \Carbon\Carbon::parse($this->tool->next_date)->format('d F Y') . "**")
+                    ->line("Status: " . ($this->sisaHari < 0 ? "Melewati batas waktu " . abs($this->sisaHari) . " hari" : "Tersisa {$this->sisaHari} hari lagi"))
                     ->action('Lihat Daftar Alat', url('/tools'))
                     ->line('Mohon segera lakukan tindakan untuk melakukan kalibrasi/verifikasi ulang.');
     }

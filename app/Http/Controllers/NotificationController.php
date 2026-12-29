@@ -76,6 +76,30 @@ class NotificationController extends Controller
         // jadwal yang belum diisi, sama seperti di email
         $jadwalExpiredH5 = app(ReminderService::class)->activeScheduleItems($hariIni);
 
+        $filterKategori = (string) request()->query('kategori', 'semua');
+        $filterStatus = (string) request()->query('status', 'semua');
+        $kategoriValid = ['semua', 'kalibrasi-eksternal', 'verifikasi-internal', 'kalibrasi-internal', 'qc2'];
+        $statusValid = ['semua', 'terlambat', 'jatuh-tempo', 'masih-lama'];
+        if (!in_array($filterKategori, $kategoriValid, true)) $filterKategori = 'semua';
+        if (!in_array($filterStatus, $statusValid, true)) $filterStatus = 'semua';
+
+        // Dropdown kategori mengikuti semua data aktif, tidak terpengaruh pilihan filter.
+        // Kategori hilang otomatis saat semua jadwal di dalamnya sudah ditindaklanjuti.
+        $kategoriNotifikasi = $jadwalExpiredH5->map(function ($item) {
+            return str_starts_with($item->unique_key, 'kal_eks:') ? 'kalibrasi-eksternal'
+                : (str_starts_with($item->unique_key, 'kal_int:') ? 'kalibrasi-internal'
+                : (str_starts_with($item->unique_key, 'verif_qc2:') ? 'qc2' : 'verifikasi-internal'));
+        })->unique()->values();
+
+        $jadwalExpiredH5 = $jadwalExpiredH5->filter(function ($item) use ($filterKategori, $filterStatus) {
+            $kategori = str_starts_with($item->unique_key, 'kal_eks:') ? 'kalibrasi-eksternal'
+                : (str_starts_with($item->unique_key, 'kal_int:') ? 'kalibrasi-internal'
+                : (str_starts_with($item->unique_key, 'verif_qc2:') ? 'qc2' : 'verifikasi-internal'));
+            $status = $item->sisa_hari < 0 ? 'terlambat' : ($item->sisa_hari <= 5 ? 'jatuh-tempo' : 'masih-lama');
+            return ($filterKategori === 'semua' || $kategori === $filterKategori)
+                && ($filterStatus === 'semua' || $status === $filterStatus);
+        })->values();
+
         return view('notifications.index', compact(
             'alatTerlambat',
             'alatJatuhTempo7',
@@ -84,7 +108,7 @@ class NotificationController extends Controller
             'hariIni',
             'warningCepat',
             'warningStandar'
-        ));
+        ) + ['filterKategori' => $filterKategori, 'filterStatus' => $filterStatus, 'kategoriNotifikasi' => $kategoriNotifikasi]);
     }
 
     public function tandaiDiproses(Request $request, $alatId)
